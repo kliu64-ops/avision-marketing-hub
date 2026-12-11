@@ -1,0 +1,37 @@
+color code:
+
+RBG:
+white: ffffff     
+secondary (7B838F)
+
+blue: 112041     
+secondary(939FB1)
+
+green: 323a38
+secondary(989C9B)
+
+darkGreen: 0A1E1A
+secondary(415A55)
+
+font color:
+white or 323232
+
+
+
+CMYK:
+white: ffffff
+secondary
+
+blue: 102040
+secondary
+
+green: 323a38
+secondary
+
+darkGreen: 0b1E1A
+secondary
+
+font color:
+white or 323232
+
+

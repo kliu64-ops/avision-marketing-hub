@@ -1,0 +1,2953 @@
+// AVISION HOME REALTY INC. — Brokerage Marketing & Design System (Emily-Style Layout + Official Avision Designs)
+const OFFICE = {
+  company: "AVISION HOME REALTY INC.",
+  sub: "Brokerage",
+  tel: "905-531-3388",
+  officeTel: "(905) 513-0808",
+  fax: "(905) 513-0608",
+  address: "1A-7100 Warden Ave, Markham, ON L3R 8B5",
+  addressUpper: "7100 WARDEN AVE #1A\nMARKHAM, Ontario L3R8B5",
+  disclaimer: "Not Intend to Solicit Properties Currently for Sale or Buyers Under Contract."
+};
+
+// Official Avision Color Palette (from avision color code-RGB-CMYK.txt)
+const COLORWAYS = {
+  blue: {
+    name: "Navy Blue",
+    label: "官方深海蓝 (#112041)",
+    primary: "#112041",
+    secondary: "#939FB1",
+    textOnPrimary: "#ffffff",
+    ink: "#323232"
+  },
+  white: {
+    name: "Pure White",
+    label: "官方纯净白 (#ffffff)",
+    primary: "#ffffff",
+    secondary: "#7B838F",
+    textOnPrimary: "#112041",
+    ink: "#323232"
+  },
+  green: {
+    name: "Charcoal Green",
+    label: "官方高级灰绿 (#323a38)",
+    primary: "#323a38",
+    secondary: "#989C9B",
+    textOnPrimary: "#ffffff",
+    ink: "#323232"
+  },
+  darkGreen: {
+    name: "Dark Green",
+    label: "官方墨玉绿 (#0A1E1A)",
+    primary: "#0A1E1A",
+    secondary: "#415A55",
+    textOnPrimary: "#ffffff",
+    ink: "#323232"
+  }
+};
+
+const MKT_GROUPS = [
+  {
+    id: "social",
+    label: "📱 社媒推广",
+    items: [
+      { id: "posters", label: "✨ 房源社媒" },
+      { id: "weekly", label: "📋 周选合集" },
+      { id: "holiday", label: "🎉 节日 / 干货" },
+      { id: "precon", label: "🏢 楼花推广" }
+    ]
+  },
+  {
+    id: "print",
+    label: "🖨️ 印刷与演示",
+    items: [
+      { id: "ppt", label: "📊 Listing PPT" },
+      { id: "brochure", label: "🏡 Open House 册" },
+      { id: "farming", label: "📬 Farming 传单" },
+      { id: "report", label: "📈 卖家战报" }
+    ]
+  },
+  {
+    id: "brand",
+    label: "💎 品牌与素材",
+    items: [
+      { id: "cards", label: "🪪 个人品牌 & 名片" },
+      { id: "signs", label: "🪧 For Sale & 路牌" },
+      { id: "vault", label: "🎨 官方原版设计库" },
+      { id: "saved", label: "📁 已存素材" }
+    ]
+  }
+];
+
+const LISTING_STATUSES = [
+  "即将上市",
+  "JUST LISTED",
+  "FOR SALE",
+  "FOR LEASE",
+  "OPEN HOUSE",
+  "SOLD",
+  "SOLD OVER ASKING"
+];
+
+const OFFICIAL_ASSETS = [
+  { category: "logo", filename: "avision_logo_transparent.png", url: "../design_assets/logo/avision_logo_transparent.png" },
+  { category: "business_card", filename: "name_card_01.jpg", url: "../design_assets/business_card/name_card_01.jpg" },
+  { category: "business_card", filename: "name_card_02.jpg", url: "../design_assets/business_card/name_card_02.jpg" },
+  { category: "business_card", filename: "name_card_03.jpg", url: "../design_assets/business_card/name_card_03.jpg" },
+  { category: "business_card", filename: "name_card_04.jpg", url: "../design_assets/business_card/name_card_04.jpg" },
+  { category: "for_sale_sign", filename: "for_sale_sign_01.jpg", url: "../design_assets/for_sale_sign/for_sale_sign_01.jpg" },
+  { category: "for_sale_sign", filename: "for_sale_sign_02.jpg", url: "../design_assets/for_sale_sign/for_sale_sign_02.jpg" },
+  { category: "for_sale_sign", filename: "for_sale_sign_03.jpg", url: "../design_assets/for_sale_sign/for_sale_sign_03.jpg" },
+  { category: "for_sale_sign", filename: "for_sale_sign_04.jpg", url: "../design_assets/for_sale_sign/for_sale_sign_04.jpg" },
+  { category: "oh_a_frame", filename: "oh_a_frame_01.jpg", url: "../design_assets/oh_a_frame/oh_a_frame_01.jpg" },
+  { category: "oh_a_frame", filename: "oh_a_frame_02.jpg", url: "../design_assets/oh_a_frame/oh_a_frame_02.jpg" },
+  { category: "oh_lawn", filename: "openhouse_lawn_01.jpg", url: "../design_assets/oh_lawn/openhouse_lawn_01.jpg" },
+  { category: "rider", filename: "rider_01.jpg", url: "../design_assets/rider/rider_01.jpg" },
+  { category: "wechat", filename: "wechat_moment_01.jpg", url: "../design_assets/wechat/wechat_moment_01.jpg" },
+  { category: "wechat", filename: "wechat_moment_02.jpg", url: "../design_assets/wechat/wechat_moment_02.jpg" },
+  { category: "social", filename: "comingSoon_avision_wechat.png", url: "../design_assets/social/comingSoon_avision_wechat.png" }
+];
+
+const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v4";
+const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
+
+const DEFAULT_AGENTS = [
+  {
+    id: 1,
+    name: "Kenny Liu",
+    title: "BROKER",
+    phone: "416-856-1997",
+    email: "kliu64@gmail.com",
+    instagram: "kennyliu.toronto",
+    wechat: "kennyliu001",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  }
+];
+
+// Avision Home Realty Inc. 真实挂牌与近期房源
+const DEFAULT_LISTINGS = [
+  {
+    id: 1,
+    mls_number: "C14250870",
+    address: "5F - 20 Prince Arthur Ave",
+    city: "多伦多 Toronto (Annex / Yorkville)",
+    price: "$2,550 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "1",
+    baths: "1",
+    parking: "0",
+    open_house_time: "By Appointment",
+    highlights: "Yorkville / Annex 核心地段精品公寓整租 (600-699 sqft)\n2026-12-11 最新挂牌，步行即达多伦多大学、地铁站与名品街\n格局方正采光好，高性价比市中心白领与学生首选\nAvision Home Realty Inc. 官方代理，欢迎预约看房",
+    photos: ["https://www.hollyburn.com/drive/uploads/2017/10/20-Prince-Arthur-Present.jpg"],
+    agent_id: 1
+  },
+  {
+    id: 2,
+    mls_number: "C14212374",
+    address: "155 Yorkville Ave #1817",
+    city: "多伦多 Toronto (C02 Yorkville)",
+    price: "$2,600 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "1+1",
+    baths: "1",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: "Yorkville 奢华转角单元 Corner Unit，610 sqft 全落地玻璃窗\n1 卧 + 书房 (Den)，配地下专属停车位 (Underground)\n步行至 Bloor-Yorkville 商圈、博物馆及多所高校\n大楼 24 小时礼宾及完善健身娱乐设施，即刻可预约入住",
+    photos: ["https://shared-s3.property.ca/public/images/buildings/1343/residences-of-yorkville-plaza-155-yorkville-ave-original-1.jpg"],
+    agent_id: 1
+  },
+  {
+    id: 3,
+    mls_number: "E13783600",
+    address: "270 Palmdale Dr #PH09",
+    city: "士嘉堡 Scarborough / Toronto",
+    price: "$479,000",
+    status: "FOR SALE",
+    deal_type: "sale",
+    beds: "2",
+    baths: "1",
+    parking: "1",
+    open_house_time: "Sat & Sun 2:00 PM - 4:00 PM",
+    highlights: "超值转角顶层 Penthouse 单位，1,000-1,199 sqft 超大空间\n2 卧 1 卫带 1 室内车库车位，视野开阔无遮挡\n地税仅 $1,650/年，管理费 $799/月，性价比极高\n近 401/404 高速、超市及社区公园，自住投资皆宜",
+    photos: ["https://shared-s3.property.ca/public/images/buildings/1828/270-palmdale-drive-condos-original-689ceeba868681.27933498.jpg"],
+    agent_id: 1
+  },
+  {
+    id: 4,
+    mls_number: "E14169122",
+    address: "3121 Sheppard Ave E #522",
+    city: "多伦多 Toronto (E05)",
+    price: "咨询经纪报价",
+    status: "FOR SALE",
+    deal_type: "sale",
+    beds: "2",
+    baths: "2",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: "2026-12-01 最新上市 Condo 公寓，Toronto E05 成熟社区\n紧邻 Sheppard Ave E 交通干道与 404/401 高速出入口\n周边华人超市、餐饮及生活配套一应俱全\nAvision Home Realty Inc. 独家代理挂牌，欢迎垂询详情",
+    photos: ["https://cdn.repliers.io/itso/IMG-40840420_1.jpg?class=small&v=1"],
+    agent_id: 1
+  },
+  {
+    id: 5,
+    mls_number: "N14136176",
+    address: "378 John St",
+    city: "万锦市 Markham (Thornhill)",
+    price: "$2,700 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "0",
+    baths: "1",
+    parking: "Visitor",
+    open_house_time: "By Appointment",
+    highlights: "Bayview Ave & John St 黄金旺铺商业/零售单元出租\n755 sqft 实用面积配 12 尺挑高天花，门面醒目\n自带访客停车位，适合诊所、办公室、美容或零售业态\n即租即用，万锦 Thornhill 成熟高消费社区",
+    photos: ["https://photos.zolo.ca/380-john-street-markham-N13869894-1-p480.jpg?2026-10-06+20%3A16%3A09"],
+    agent_id: 1
+  },
+  {
+    id: 6,
+    mls_number: "N13865452",
+    address: "391 Crosby Ave",
+    city: "列治文山 Richmond Hill",
+    price: "整租热推中",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "3",
+    baths: "2",
+    parking: "2",
+    open_house_time: "By Appointment",
+    highlights: "Bayview Secondary School 顶尖名校学区独立平房 Bungalow\n3 卧 2 卫全新升级：工程木地板、新台面、新水电与中央空调\n安静成熟社区，近 Go Train 站、Yonge 街及各大公园\n拎包入住品质，适合重视学区的家庭整租",
+    photos: ["https://photos.zolo.ca/391-crosby-avenue-richmond-hill-N13865452-2.jpg?2026-10-06+07%3A47%3A57"],
+    agent_id: 1
+  },
+  {
+    id: 7,
+    mls_number: "C14148674",
+    address: "75 Billes Heights #333",
+    city: "北约克 North York",
+    price: "已租 / 成交案例",
+    status: "SOLD",
+    deal_type: "lease",
+    beds: "2",
+    baths: "2",
+    parking: "1",
+    open_house_time: "",
+    highlights: "King's Landing @ Concord Park Place 奢华公寓 2 卧 2 卫\n727 sqft 室内 + 138 sqft 超大户外露台，全屋 Miele 高端厨电\n配 1 个地下车位，近 Leslie 地铁站、IKEA 与高速\nAvision Home Realty Inc. 高效成功出租案例",
+    photos: ["https://cdn.repliers.io/IMG-C14235218_7380198e85a2f62316e8139546d0c0ccb37f2af59a7ad6744bfb93205adac63c.jpg?class=medium&v=3"],
+    agent_id: 1
+  }
+];
+
+const KNOWN_MLS_DB = {};
+DEFAULT_LISTINGS.forEach(item => {
+  if (item.mls_number) KNOWN_MLS_DB[item.mls_number.toUpperCase()] = item;
+});
+
+const SOCIAL_SIZES = [
+  { id: "wx_1_1", label: "微信朋友圈 1:1 — 朋友圈 / 微信群", w: 1080, h: 1080 },
+  { id: "xhs_3_4", label: "小红书竖版 3:4 — 封面 / 详情图", w: 1242, h: 1656 },
+  { id: "ig_4_5", label: "Instagram 贴文 4:5 — IG Feed", w: 1080, h: 1350 },
+  { id: "story_9_16", label: "IG / 微信快拍 9:16 — Story / Reels", w: 1080, h: 1920 },
+  { id: "flyer_official", label: "官方原版传单 1275×1650 — 微信高清", w: 1275, h: 1650 },
+  { id: "fb_16_9", label: "Facebook 横幅 16:9 — FB / YouTube", w: 1600, h: 900 },
+  { id: "li_191_1", label: "LinkedIn 商务横图 1.91:1 — 专业动态", w: 1200, h: 628 },
+  { id: "xhs_4_3", label: "小红书横版 4:3 — 对比 / 合集", w: 1440, h: 1080 },
+  { id: "a4_print", label: "A4 打印传单 — 门店 / 派发", w: 1240, h: 1754 },
+  { id: "sq_1200", label: "方形海报 1200×1200 — 全平台通用", w: 1200, h: 1200 }
+];
+
+const SOCIAL_POST_TYPES = [
+  { id: "just_listed", label: "新上市 · JUST LISTED", badge: "JUST LISTED · 新上市", color: "#0f172a" },
+  { id: "coming_soon", label: "即将上市 · COMING SOON", badge: "COMING SOON · 即将上市", color: "#112041" },
+  { id: "open_house", label: "周末看房 · OPEN HOUSE", badge: "OPEN HOUSE · 周末看房", color: "#0b3b35" },
+  { id: "for_lease", label: "出租中 · FOR LEASE", badge: "FOR LEASE · 精选整租", color: "#1e3a8a" },
+  { id: "sold", label: "已成交 · SOLD", badge: "SOLD · 喜报成交", color: "#991b1b" },
+  { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badge: "SOLD OVER ASKING · 超叫价成交", color: "#b45309" }
+];
+
+const SOCIAL_TEMPLATES = [
+  { id: "gradient_panel", name: "渐变面板" },
+  { id: "photo_overlay", name: "照片叠字" },
+  { id: "magazine_bold", name: "杂志大字" },
+  { id: "four_grid", name: "四宫格" },
+  { id: "coming_soon", name: "官方 Coming Soon" },
+  { id: "wechat_moment", name: "官方 朋友圈方图" }
+];
+
+const state = {
+  mainTab: "listings", // listings | marketing | agents
+  listingFilter: "all", // all | sale | lease | coming | oh | sold
+  listingSearch: "",
+  editingListingId: null, // modal state
+  showListingModal: false,
+
+  mktGroup: "social", // social | print | brand
+  mktSub: "posters",  // posters | weekly | holiday | precon | ppt | brochure | farming | report | cards | signs | vault | saved
+  railTab: "edit",    // edit | sync | style | copy
+
+  // Social Media Studio (Emily-style)
+  socialType: "just_listed",
+  socialSize: "wx_1_1",
+  socialTemplate: "gradient_panel",
+  socialRailTab: "templates", // listings | photos | templates | text | elements | upload | copy
+  socialShowAvatar: true,
+  socialShowQr: false,
+  socialShowDisclaimer: false,
+  socialPhotoIndex: 0,
+
+  agents: [],
+  listings: [],
+  savedAssets: [],
+  selectedAgentId: 1,
+  selectedListingId: 1,
+
+  // Studio states
+  posterType: "coming_soon", // coming_soon | wechat_moment | just_listed_banner | open_house_poster | sold_celebration
+  posterColorway: "blue",
+  momentHeadlineTop: "READY\nTO SELL",
+  momentHeadlineBottom: "YOUR\nHOME",
+
+  weeklyTitle: "本周精选房源合集",
+  weeklySub: "AVISION HOME REALTY INC. · 周度推荐",
+  weeklyIds: [1, 2, 3, 4],
+
+  holidayTheme: "christmas", // christmas | lunar | rate_cut | buyer_tips
+  holidayTitle: "MERRY CHRISTMAS\n& HAPPY NEW YEAR",
+  holidayBody: "感谢您过去一年对 Avision Home 的信任与支持。\n新的一年，我们将继续为您提供最专业的大多伦多买卖与租赁服务。",
+
+  preconName: "SEATON PHASE 2",
+  preconDev: "Brookfield Residential",
+  preconCity: "Pickering, ON",
+  preconPrice: "From $799,900",
+  preconIncentives: "• 首付仅需 10% 分期付款\n• 免费升级全屋石英石台面与木地板\n• 赠送交房前免费转让权 & 封顶开发费\n• AVISION VIP 首批内部选盘通道已开启",
+  preconImg: "",
+
+  pptPage: 1,
+  pptStyle: "navy",
+  pptCustomTitle: "",
+  pptCustomBody: "",
+
+  brochurePage: 1,
+  farmingSide: "front",
+  farmingArea: "Markham Unionville & Cachet",
+  farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
+
+  reportImpressions: "24,800",
+  reportViews: "8,650",
+  reportShowings: "14",
+  reportVisitors: "26",
+  reportNotes: "本周已完成小红书、Instagram Reels、微信朋友圈三端推广，周六日 Open House 共接待 26 组有效买家，目前已有 2 组客户正在跟进出价意向。",
+
+  cardSide: "back",
+  cardColorway: "blue",
+  signType: "for_sale_sign",
+  signColorway: "blue",
+  signHeadline: "FOR SALE",
+  ohDirection: "right",
+
+  undoStack: [],
+  logoImg: null,
+  logoCache: {}
+};
+
+function toast(msg) {
+  let el = document.getElementById("toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.className = "toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function loadStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(fallback));
+}
+
+function saveStore(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+function pushUndo() {
+  const snap = JSON.stringify({
+    momentHeadlineTop: state.momentHeadlineTop,
+    momentHeadlineBottom: state.momentHeadlineBottom,
+    weeklyTitle: state.weeklyTitle,
+    weeklySub: state.weeklySub,
+    holidayTitle: state.holidayTitle,
+    holidayBody: state.holidayBody,
+    preconName: state.preconName,
+    preconPrice: state.preconPrice,
+    preconIncentives: state.preconIncentives,
+    pptCustomTitle: state.pptCustomTitle,
+    pptCustomBody: state.pptCustomBody,
+    signHeadline: state.signHeadline,
+    reportNotes: state.reportNotes
+  });
+  state.undoStack.push(snap);
+  if (state.undoStack.length > 15) state.undoStack.shift();
+}
+
+window.performUndo = function () {
+  if (!state.undoStack.length) return toast("没有可撤销的上一步修改");
+  const prev = JSON.parse(state.undoStack.pop());
+  Object.assign(state, prev);
+  toast("已撤销上一步文字修改");
+  renderApp();
+};
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    const useCors = window.location.protocol !== "file:" && !src.startsWith("data:");
+    if (useCors) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      if (useCors) {
+        const retry = new Image();
+        retry.onload = () => resolve(retry);
+        retry.onerror = () => resolve(null);
+        retry.src = src;
+      } else {
+        resolve(null);
+      }
+    };
+    img.src = src;
+  });
+}
+
+function getTintedLogo(color) {
+  if (!state.logoImg) return null;
+  if (state.logoCache[color]) return state.logoCache[color];
+  const c = document.createElement("canvas");
+  c.width = state.logoImg.width;
+  c.height = state.logoImg.height;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(state.logoImg, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, c.width, c.height);
+  state.logoCache[color] = c;
+  return c;
+}
+
+function drawCoverImage(ctx, img, x, y, w, h, placeholder = "请上传房源/经纪照片") {
+  if (!img) {
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 22px -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(placeholder, x + w / 2, y + h / 2);
+    ctx.textAlign = "left";
+    return;
+  }
+  const ir = img.width / img.height;
+  const rr = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (ir > rr) { sw = img.height * rr; sx = (img.width - sw) / 2; }
+  else { sh = img.width / rr; sy = (img.height - sh) / 2; }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rad = typeof r === "number" ? { tl: r, tr: r, br: r, bl: r } : r;
+  ctx.beginPath();
+  ctx.moveTo(x + rad.tl, y);
+  ctx.lineTo(x + w - rad.tr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad.tr);
+  ctx.lineTo(x + w, y + h - rad.br);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad.br, y + h);
+  ctx.lineTo(x + rad.bl, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad.bl);
+  ctx.lineTo(x, y + rad.tl);
+  ctx.quadraticCurveTo(x, y, x + rad.tl, y);
+  ctx.closePath();
+}
+
+function drawHalftoneWave(ctx, x, y, w, h, color, alpha = 0.16) {
+  ctx.save();
+  ctx.fillStyle = color;
+  const cols = 38, rows = 9, dx = w / cols, dy = h / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const wave = Math.sin((c / cols) * Math.PI * 2.2 + r * 0.35);
+      const radius = Math.max(1.2, (r / rows) * 4.5 + wave * 2.2);
+      ctx.globalAlpha = alpha * (0.4 + 0.6 * (r / rows));
+      ctx.beginPath();
+      ctx.arc(x + c * dx + dx / 2, y + r * dy + dy / 2, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawQR(ctx, text, x, y, size) {
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x, y, size, size);
+  const matrix = window.generateQRMatrix ? window.generateQRMatrix(text) : null;
+  if (!matrix) { ctx.restore(); return; }
+  const count = matrix.length, pad = size * 0.07, cell = (size - pad * 2) / count;
+  ctx.fillStyle = "#111827";
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (matrix[r][c]) ctx.fillRect(x + pad + c * cell, y + pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+  ctx.restore();
+}
+
+function drawIcon(ctx, type, x, y, size, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = Math.max(1.8, size * 0.09);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (type === "phone") {
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.25, y + size * 0.15);
+    ctx.quadraticCurveTo(x + size * 0.15, y + size * 0.5, x + size * 0.5, y + size * 0.85);
+    ctx.lineTo(x + size * 0.85, y + size * 0.72);
+    ctx.lineTo(x + size * 0.7, y + size * 0.55);
+    ctx.lineTo(x + size * 0.55, y + size * 0.62);
+    ctx.quadraticCurveTo(x + size * 0.38, y + size * 0.45, x + size * 0.45, y + size * 0.3);
+    ctx.lineTo(x + size * 0.3, y + size * 0.12);
+    ctx.stroke();
+  } else if (type === "email") {
+    ctx.strokeRect(x + size * 0.1, y + size * 0.22, size * 0.8, size * 0.56);
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.1, y + size * 0.22);
+    ctx.lineTo(x + size * 0.5, y + size * 0.54);
+    ctx.lineTo(x + size * 0.9, y + size * 0.22);
+    ctx.stroke();
+  } else if (type === "ig") {
+    roundRectPath(ctx, x + size * 0.14, y + size * 0.14, size * 0.72, size * 0.72, size * 0.18);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.5, size * 0.18, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + size * 0.71, y + size * 0.29, size * 0.045, 0, Math.PI * 2); ctx.fill();
+  } else if (type === "wechat") {
+    ctx.beginPath(); ctx.ellipse(x + size * 0.42, y + size * 0.44, size * 0.28, size * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x + size * 0.66, y + size * 0.62, size * 0.22, size * 0.17, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (type === "pin") {
+    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.24, Math.PI, 0);
+    ctx.lineTo(x + size * 0.5, y + size * 0.88); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.08, 0, Math.PI * 2); ctx.fill();
+  } else if (type === "bed") {
+    ctx.strokeRect(x + size * 0.12, y + size * 0.48, size * 0.76, size * 0.26);
+    ctx.strokeRect(x + size * 0.18, y + size * 0.3, size * 0.26, size * 0.18);
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.12, y + size * 0.74); ctx.lineTo(x + size * 0.12, y + size * 0.86);
+    ctx.moveTo(x + size * 0.88, y + size * 0.74); ctx.lineTo(x + size * 0.88, y + size * 0.86);
+    ctx.stroke();
+  } else if (type === "bath") {
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.14, y + size * 0.52); ctx.lineTo(x + size * 0.86, y + size * 0.52);
+    ctx.quadraticCurveTo(x + size * 0.84, y + size * 0.8, x + size * 0.5, y + size * 0.8);
+    ctx.quadraticCurveTo(x + size * 0.16, y + size * 0.8, x + size * 0.14, y + size * 0.52);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + size * 0.24, y + size * 0.52); ctx.lineTo(x + size * 0.24, y + size * 0.24);
+    ctx.quadraticCurveTo(x + size * 0.34, y + size * 0.18, x + size * 0.4, y + size * 0.28); ctx.stroke();
+  } else if (type === "parking") {
+    ctx.strokeRect(x + size * 0.16, y + size * 0.16, size * 0.68, size * 0.68);
+    ctx.font = `800 ${Math.round(size * 0.46)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("P", x + size * 0.5, y + size * 0.52);
+  }
+  ctx.restore();
+}
+
+function getCurrentAgent() {
+  return state.agents.find(a => a.id === state.selectedAgentId) || state.agents[0] || DEFAULT_AGENTS[0];
+}
+
+function getCurrentListing() {
+  return state.listings.find(l => l.id === state.selectedListingId) || state.listings[0] || DEFAULT_LISTINGS[0];
+}
+
+function getSocialMeta(listing) {
+  const sz = SOCIAL_SIZES.find(s => s.id === state.socialSize) || SOCIAL_SIZES[0];
+  const pt = SOCIAL_POST_TYPES.find(t => t.id === state.socialType) || SOCIAL_POST_TYPES[0];
+  return {
+    W: sz.w,
+    H: sz.h,
+    badge: pt.badge,
+    badgeColor: pt.color,
+    specs: `${listing.beds || 1} Bed · ${listing.baths || 1} Bath · ${listing.parking || 0} Parking`
+  };
+}
+
+async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
+  if (!state.socialShowAvatar) return;
+  const avImg = await loadImage(agent.avatar_data || "");
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = Math.round(r * 0.25);
+  ctx.shadowOffsetY = Math.round(r * 0.08);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  if (avImg) {
+    drawCoverImage(ctx, avImg, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    const grd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grd.addColorStop(0, accent || "#112041");
+    grd.addColorStop(1, "#0b3b35");
+    ctx.fillStyle = grd;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 ${Math.round(r * 0.72)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const initials = (agent.name || "AH").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    ctx.fillText(initials, cx, cy + 2);
+  }
+  ctx.restore();
+}
+
+// =====================================================================
+// MASTER STUDIO CANVAS RENDERER
+// =====================================================================
+async function renderActiveStudioCanvas() {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  const listing = getCurrentListing();
+  const agent = getCurrentAgent();
+  const cw = COLORWAYS[state.posterColorway] || COLORWAYS.blue;
+
+  if (state.mktSub === "posters") {
+    if (state.socialTemplate === "coming_soon") return renderComingSoonPoster(canvas, listing, agent, cw);
+    if (state.socialTemplate === "wechat_moment") return renderWechatMoment(canvas, listing, agent, cw);
+    if (state.socialTemplate === "photo_overlay") return renderPhotoOverlay(canvas, listing, agent, cw);
+    if (state.socialTemplate === "magazine_bold") return renderMagazineBold(canvas, listing, agent, cw);
+    if (state.socialTemplate === "four_grid") return renderFourGrid(canvas, listing, agent, cw);
+    return renderGradientPanel(canvas, listing, agent, cw);
+  }
+  if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
+  if (state.mktSub === "holiday") return renderHolidayPoster(canvas, agent, cw);
+  if (state.mktSub === "precon") return renderPreconPoster(canvas, agent, cw);
+  if (state.mktSub === "ppt") return renderListingPpt(canvas, listing, agent);
+  if (state.mktSub === "brochure") return renderOpenHouseBrochure(canvas, listing, agent, cw);
+  if (state.mktSub === "farming") return renderFarmingFlyer(canvas, listing, agent, cw);
+  if (state.mktSub === "report") return renderSellerReport(canvas, listing, agent, cw);
+  if (state.mktSub === "cards") return renderBusinessCard(canvas, agent);
+  if (state.mktSub === "signs") return renderSign(canvas, agent, listing);
+}
+
+// Emily-Style Template 1: 渐变面板 (Gradient Panel)
+async function renderGradientPanel(canvas, listing, agent, cw) {
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const scale = Math.min(W, H) / 1080;
+  const isWide = W > H * 1.2;
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(0, 0, W, H);
+
+  const photos = listing.photos && listing.photos.length ? listing.photos : [];
+  const mainPhoto = await loadImage(photos[state.socialPhotoIndex % Math.max(1, photos.length)] || "");
+
+  if (isWide) {
+    const splitX = Math.round(W * 0.54);
+    drawCoverImage(ctx, mainPhoto, 0, 0, splitX + 40, H);
+    const grd = ctx.createLinearGradient(splitX - 100, 0, splitX + 40, 0);
+    grd.addColorStop(0, "rgba(255,255,255,0)");
+    grd.addColorStop(1, "#ffffff");
+    ctx.fillStyle = grd;
+    ctx.fillRect(splitX - 100, 0, 140, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(splitX + 38, 0, W - splitX, H);
+
+    const lx = splitX + Math.round(36 * scale);
+    const padY = Math.round(64 * scale);
+    ctx.save();
+    roundRectPath(ctx, lx, padY, Math.round(320 * scale), Math.round(44 * scale), 22 * scale);
+    ctx.fillStyle = "#0f172a"; ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.round(21 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(badge, lx + 20 * scale, padY + 29 * scale);
+    ctx.restore();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `900 ${Math.round(68 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(listing.price || "", lx, padY + 130 * scale);
+    ctx.font = `800 ${Math.round(32 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText((listing.address || "").toUpperCase(), lx, padY + 188 * scale);
+    ctx.fillStyle = "#475569";
+    ctx.font = `600 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(listing.city || "", lx, padY + 226 * scale);
+    ctx.fillText(specs, lx, padY + 272 * scale);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = `700 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(`${agent.name} · ${OFFICE.company}`, lx, H - 92 * scale);
+    ctx.fillStyle = "#64748b";
+    ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(`${agent.phone} · ${agent.email}`, lx, H - 56 * scale);
+
+    await drawAgentCircleAvatar(ctx, agent, W - 92 * scale, H - 100 * scale, 64 * scale, accent);
+    return;
+  }
+
+  const photoH = Math.round(H * 0.62);
+  drawCoverImage(ctx, mainPhoto, 0, 0, W, photoH);
+  const grd = ctx.createLinearGradient(0, photoH - Math.round(140 * scale), 0, photoH + 10);
+  grd.addColorStop(0, "rgba(255,255,255,0)");
+  grd.addColorStop(0.75, "rgba(255,255,255,0.92)");
+  grd.addColorStop(1, "#ffffff");
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, photoH - Math.round(140 * scale), W, Math.round(150 * scale));
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, photoH, W, H - photoH);
+
+  const lx = Math.round(54 * scale);
+  const topY = photoH - Math.round(20 * scale);
+
+  ctx.save();
+  ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = Math.max(260 * scale, ctx.measureText(badge).width + 44 * scale);
+  roundRectPath(ctx, lx, topY, bw, Math.round(46 * scale), 23 * scale);
+  ctx.fillStyle = "#0f172a"; ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(badge, lx + 22 * scale, topY + 30 * scale);
+  ctx.restore();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `900 ${Math.round(74 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(listing.price || "", lx, topY + 122 * scale);
+
+  ctx.font = `800 ${Math.round(32 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText((listing.address || "").toUpperCase(), lx, topY + 174 * scale);
+
+  ctx.fillStyle = "#475569";
+  ctx.font = `600 ${Math.round(25 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.city || ""}  ·  ${specs}`, lx, topY + 216 * scale);
+
+  const sepY = H - Math.round(135 * scale);
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(lx, sepY); ctx.lineTo(W - lx - 180 * scale, sepY); ctx.stroke();
+
+  ctx.fillStyle = accent;
+  ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.name} · ${OFFICE.company}`, lx, sepY + 42 * scale);
+  ctx.fillStyle = "#64748b";
+  ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · WeChat: ${agent.wechat || "-"} · ${agent.email}`, lx, sepY + 76 * scale);
+
+  if (state.socialShowDisclaimer) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = `500 ${Math.round(14 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(OFFICE.disclaimer, lx, H - 18 * scale);
+  }
+
+  const avR = Math.round(88 * scale);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+  if (state.socialShowQr) {
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - lx - avR * 2 - 110 * scale, H - Math.round(170 * scale), Math.round(92 * scale));
+  }
+}
+
+// Emily-Style Template 2: 照片叠字 (Photo Overlay)
+async function renderPhotoOverlay(canvas, listing, agent, cw) {
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const scale = Math.min(W, H) / 1080;
+
+  const photos = listing.photos && listing.photos.length ? listing.photos : [];
+  const mainPhoto = await loadImage(photos[state.socialPhotoIndex % Math.max(1, photos.length)] || "");
+  drawCoverImage(ctx, mainPhoto, 0, 0, W, H);
+
+  const grd = ctx.createLinearGradient(0, Math.round(H * 0.34), 0, H);
+  grd.addColorStop(0, "rgba(15, 23, 42, 0)");
+  grd.addColorStop(0.45, "rgba(15, 23, 42, 0.58)");
+  grd.addColorStop(1, "rgba(10, 18, 32, 0.92)");
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, Math.round(H * 0.34), W, Math.round(H * 0.66));
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) {
+    const lh = Math.round(52 * scale), lw = (logo.width / logo.height) * lh;
+    ctx.save(); ctx.globalAlpha = 0.92;
+    ctx.drawImage(logo, 48 * scale, 42 * scale, lw, lh);
+    ctx.restore();
+  }
+
+  const lx = Math.round(54 * scale);
+  const by = H - Math.round(335 * scale);
+
+  ctx.save();
+  ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = Math.max(250 * scale, ctx.measureText(badge).width + 40 * scale);
+  roundRectPath(ctx, lx, by, bw, Math.round(44 * scale), 22 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(badge, lx + 20 * scale, by + 29 * scale);
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 ${Math.round(76 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(listing.price || "", lx, by + 122 * scale);
+  ctx.font = `800 ${Math.round(32 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText((listing.address || "").toUpperCase(), lx, by + 174 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.86)";
+  ctx.font = `600 ${Math.round(24 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.city || ""}  ·  ${specs}`, lx, by + 214 * scale);
+
+  ctx.fillStyle = "#facc15";
+  ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.name} · ${OFFICE.company}`, lx, H - 78 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · ${agent.email}`, lx, H - 44 * scale);
+
+  const avR = Math.round(86 * scale);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+}
+
+// Emily-Style Template 3: 杂志大字 (Magazine Bold)
+async function renderMagazineBold(canvas, listing, agent, cw) {
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const scale = Math.min(W, H) / 1080;
+
+  const photos = listing.photos && listing.photos.length ? listing.photos : [];
+  const mainPhoto = await loadImage(photos[state.socialPhotoIndex % Math.max(1, photos.length)] || "");
+  const splitY = Math.round(H * 0.56);
+  drawCoverImage(ctx, mainPhoto, 0, 0, W, splitY);
+
+  ctx.fillStyle = "#0b0f17";
+  ctx.fillRect(0, splitY, W, H - splitY);
+
+  const lx = Math.round(54 * scale);
+  const headText = badge.split("·")[0].trim();
+  ctx.fillStyle = "#facc15";
+  ctx.font = `900 ${Math.round(78 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.fillText(headText, lx, splitY + 86 * scale);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 ${Math.round(58 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(listing.price || "", lx, splitY + 154 * scale);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = `700 ${Math.round(28 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${(listing.address || "").toUpperCase()} · ${listing.city || ""}`, lx, splitY + 204 * scale);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = `600 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${specs}  |  MLS# ${listing.mls_number || "-"}`, lx, splitY + 244 * scale);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${Math.round(23 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.name} · ${OFFICE.company} · ${agent.phone}`, lx, H - 46 * scale);
+
+  const avR = Math.round(84 * scale);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+}
+
+// Emily-Style Template 4: 四宫格 (Four Grid)
+async function renderFourGrid(canvas, listing, agent, cw) {
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const scale = Math.min(W, H) / 1080;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  const photos = listing.photos && listing.photos.length ? listing.photos : [];
+  const gridH = Math.round(H * 0.56);
+  const gap = Math.round(12 * scale);
+  const cellW = Math.round((W - gap * 3) / 2);
+  const cellH = Math.round((gridH - gap * 3) / 2);
+
+  for (let i = 0; i < 4; i++) {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = gap + col * (cellW + gap);
+    const y = gap + row * (cellH + gap);
+    const imgSrc = photos[i % Math.max(1, photos.length)] || "";
+    const img = await loadImage(imgSrc);
+    ctx.save();
+    roundRectPath(ctx, x, y, cellW, cellH, 10 * scale);
+    ctx.clip();
+    drawCoverImage(ctx, img, x, y, cellW, cellH, `照片 ${i + 1}`);
+    ctx.restore();
+  }
+
+  const lx = Math.round(54 * scale);
+  const topY = gridH + Math.round(28 * scale);
+
+  ctx.save();
+  ctx.font = `800 ${Math.round(21 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = Math.max(250 * scale, ctx.measureText(badge).width + 40 * scale);
+  roundRectPath(ctx, lx, topY, bw, Math.round(44 * scale), 22 * scale);
+  ctx.fillStyle = "#0f172a"; ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(badge, lx + 20 * scale, topY + 29 * scale);
+  ctx.restore();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = `900 ${Math.round(70 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(listing.price || "", lx, topY + 116 * scale);
+  ctx.font = `800 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText((listing.address || "").toUpperCase(), lx, topY + 168 * scale);
+  ctx.fillStyle = "#475569";
+  ctx.font = `600 ${Math.round(24 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.city || ""}  ·  ${specs}`, lx, topY + 208 * scale);
+
+  ctx.fillStyle = accent;
+  ctx.font = `800 ${Math.round(23 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.name} · ${OFFICE.company}`, lx, H - 76 * scale);
+  ctx.fillStyle = "#64748b";
+  ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · ${agent.email}`, lx, H - 42 * scale);
+
+  const avR = Math.round(86 * scale);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(122 * scale), avR, accent);
+}
+
+// 1A. Official Coming Soon / Just Listed Poster (exact comingSoon_avision_wechat.png)
+async function renderComingSoonPoster(canvas, listing, agent, cw) {
+  const W = 1275, H = 1650;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  if (state.posterColorway === "blue") { grad.addColorStop(0, "#112041"); grad.addColorStop(0.45, "#4b5a75"); grad.addColorStop(1, "#112041"); }
+  else if (state.posterColorway === "darkGreen") { grad.addColorStop(0, "#0A1E1A"); grad.addColorStop(0.5, "#415A55"); grad.addColorStop(1, "#0A1E1A"); }
+  else { grad.addColorStop(0, "#4e5661"); grad.addColorStop(0.45, "#87909c"); grad.addColorStop(1, "#323a38"); }
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+  ctx.save(); ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.beginPath(); ctx.arc(140, 140, 220, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(1120, 1180, 260, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 42px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(listing.address || "", 64, 92);
+  ctx.font = "500 38px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillText(listing.city || "", 445, 165);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.42)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 104px -apple-system, 'PingFang SC', sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(listing.status || "即将上市", W - 56, 152);
+  ctx.restore();
+
+  const photoImg = await loadImage((listing.photos && listing.photos[0]) || "");
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  roundRectPath(ctx, 56, 206, W - 112, 835, 34);
+  ctx.fillStyle = "#e2e8f0"; ctx.fill(); ctx.clip();
+  drawCoverImage(ctx, photoImg, 56, 206, W - 112, 835);
+  ctx.restore();
+
+  if (listing.price) {
+    ctx.save();
+    roundRectPath(ctx, 84, 954, 380, 62, 16);
+    ctx.fillStyle = "rgba(17, 32, 65, 0.88)"; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+    ctx.fillText(listing.price, 110, 996);
+    ctx.restore();
+  }
+
+  ctx.save();
+  roundRectPath(ctx, 88, 1082, W - 176, 300, 28);
+  ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
+  ctx.restore();
+
+  const lines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  ctx.fillStyle = "#323232";
+  ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
+  lines.forEach((line, idx) => {
+    const ly = 1138 + idx * 42;
+    ctx.beginPath(); ctx.arc(135, ly - 9, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(line.slice(0, 44), 160, ly);
+  });
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+  ctx.fillRect(0, 1420, W, 230);
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 132, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 52, 1468, lw, lh); }
+
+  const specX = 415;
+  drawIcon(ctx, "bath", specX, 1456, 38, "#ffffff");
+  drawIcon(ctx, "bed", specX, 1516, 38, "#ffffff");
+  drawIcon(ctx, "parking", specX, 1576, 38, "#ffffff");
+  ctx.fillStyle = "#ffffff"; ctx.font = "600 30px -apple-system, sans-serif";
+  ctx.fillText(`|   ${listing.baths || 2}`, specX + 52, 1486);
+  ctx.fillText(`|   ${listing.beds || 3}`, specX + 52, 1546);
+  ctx.fillText(`|   ${listing.parking || 1}`, specX + 52, 1606);
+
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(OFFICE.company, 650, 1474);
+  ctx.font = "italic 600 22px -apple-system, sans-serif";
+  ctx.fillText(`${OFFICE.sub} · ${agent.name} (${agent.phone})`, 650, 1506);
+  ctx.font = "700 54px -apple-system, sans-serif";
+  ctx.fillText(OFFICE.tel, 650, 1572);
+  ctx.font = "500 22px -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.fillText(OFFICE.address, 650, 1612);
+}
+
+// 1B. Official WeChat Moment Square (exact wechat_moment_01.jpg)
+async function renderWechatMoment(canvas, listing, agent, cw) {
+  const W = 1080, H = 1080;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  drawHalftoneWave(ctx, 20, 40, 320, 320, cw.secondary || "#939FB1", 0.25);
+  drawHalftoneWave(ctx, 640, 620, 400, 380, cw.secondary || "#939FB1", 0.25);
+
+  ctx.fillStyle = accent;
+  ctx.font = "900 94px Impact, 'Arial Narrow', -apple-system, sans-serif";
+  (state.momentHeadlineTop || "READY\nTO SELL").split("\n").forEach((ln, i) => ctx.fillText(ln, 58, 142 + i * 96));
+
+  const photo1 = await loadImage((listing.photos && listing.photos[0]) || "");
+  const photo2 = await loadImage((listing.photos && (listing.photos[1] || listing.photos[0])) || "");
+  ctx.save(); ctx.strokeStyle = accent; ctx.lineWidth = 8;
+  roundRectPath(ctx, 430, 130, 560, 400, { tl: 140, tr: 0, br: 140, bl: 0 }); ctx.stroke();
+  roundRectPath(ctx, 405, 110, 560, 400, { tl: 140, tr: 0, br: 140, bl: 0 }); ctx.clip();
+  drawCoverImage(ctx, photo1, 405, 110, 560, 400); ctx.restore();
+
+  ctx.save(); ctx.strokeStyle = accent; ctx.lineWidth = 8;
+  roundRectPath(ctx, 90, 580, 560, 400, { tl: 140, tr: 0, br: 140, bl: 0 }); ctx.stroke();
+  roundRectPath(ctx, 68, 560, 560, 400, { tl: 140, tr: 0, br: 140, bl: 0 }); ctx.clip();
+  drawCoverImage(ctx, photo2, 68, 560, 560, 400); ctx.restore();
+
+  ctx.fillStyle = accent; ctx.font = "900 94px Impact, 'Arial Narrow', -apple-system, sans-serif";
+  (state.momentHeadlineBottom || "YOUR\nHOME").split("\n").forEach((ln, i) => ctx.fillText(ln, 680, 760 + i * 96));
+
+  ctx.fillStyle = "#323232"; ctx.font = "700 24px -apple-system, sans-serif";
+  ctx.fillText(`${listing.address || ""} · ${agent.name} ${agent.phone}`, 68, 1036);
+  const logo = getTintedLogo(accent);
+  if (logo) { const lh = 56, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, W - lw - 48, 995, lw, lh); }
+}
+
+// 1C. [NEW TEMPLATE] Just Listed Minimalist Luxury Poster
+async function renderJustListedBanner(canvas, listing, agent, cw) {
+  const W = 1200, H = 1500;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 240);
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 90, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 75, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "right";
+  ctx.font = "900 68px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText((listing.status || "JUST LISTED").toUpperCase(), W - 60, 125);
+  ctx.font = "600 28px -apple-system, sans-serif";
+  ctx.fillText(`${listing.city || ""} · ${listing.price || ""}`, W - 60, 180);
+  ctx.textAlign = "left";
+
+  const photo = await loadImage((listing.photos && listing.photos[0]) || "");
+  drawCoverImage(ctx, photo, 60, 290, W - 120, 680);
+
+  ctx.fillStyle = accent; ctx.font = "900 54px -apple-system, sans-serif";
+  ctx.fillText(listing.address || "", 60, 1045);
+  ctx.fillStyle = "#475569"; ctx.font = "700 28px -apple-system, sans-serif";
+  ctx.fillText(`${listing.beds} Beds  |  ${listing.baths} Baths  |  ${listing.parking} Parking  |  MLS# ${listing.mls_number || "-"}`, 60, 1095);
+
+  ctx.fillStyle = "#334155"; ctx.font = "500 24px -apple-system, 'PingFang SC', sans-serif";
+  (listing.highlights || "").split("\n").filter(Boolean).slice(0, 4).forEach((ln, i) => {
+    ctx.fillText("• " + ln, 60, 1160 + i * 40);
+  });
+
+  ctx.fillStyle = "#f1f5f9"; ctx.fillRect(0, 1340, W, 160);
+  ctx.fillStyle = accent; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(`${agent.name} (${agent.title})  ·  ${agent.phone}`, 60, 1410);
+  ctx.fillStyle = "#64748b"; ctx.font = "600 22px -apple-system, sans-serif";
+  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 60, 1455);
+  drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 180, 1358, 124);
+}
+
+// 1D. [NEW TEMPLATE] Open House Weekend Poster
+async function renderOpenHousePoster(canvas, listing, agent, cw) {
+  const W = 1200, H = 1500;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H);
+  drawHalftoneWave(ctx, 0, 0, W, 240, "#ffffff", 0.12);
+
+  ctx.fillStyle = "#facc15"; ctx.font = "900 105px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText("OPEN HOUSE", 60, 140);
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 36px -apple-system, sans-serif";
+  ctx.fillText(listing.open_house_time || "Sat & Sun 2:00 PM - 4:00 PM", 60, 200);
+
+  const photo = await loadImage((listing.photos && listing.photos[0]) || "");
+  ctx.save(); roundRectPath(ctx, 60, 250, W - 120, 680, 26); ctx.clip();
+  drawCoverImage(ctx, photo, 60, 250, W - 120, 680); ctx.restore();
+
+  ctx.save(); roundRectPath(ctx, 60, 965, W - 120, 310, 22);
+  ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
+
+  ctx.fillStyle = accent; ctx.font = "900 46px -apple-system, sans-serif";
+  ctx.fillText(`${listing.address} · ${listing.price}`, 96, 1030);
+  ctx.fillStyle = "#475569"; ctx.font = "600 26px -apple-system, sans-serif";
+  ctx.fillText(`${listing.city}  |  ${listing.beds} Beds · ${listing.baths} Baths · ${listing.parking} Parking`, 96, 1080);
+
+  ctx.fillStyle = "#1e293b"; ctx.font = "500 24px -apple-system, 'PingFang SC', sans-serif";
+  (listing.highlights || "").split("\n").filter(Boolean).slice(0, 3).forEach((ln, i) => {
+    ctx.fillText("✓ " + ln, 96, 1140 + i * 40);
+  });
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 95, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1340, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 30px -apple-system, sans-serif";
+  ctx.fillText(`${agent.name} · ${agent.phone}`, 420, 1380);
+  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · ${agent.email}`, 420, 1425);
+  drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 190, 1325, 130);
+}
+
+// 1E. [NEW TEMPLATE] Sold / Sold Over Asking Poster
+async function renderSoldPoster(canvas, listing, agent, cw) {
+  const W = 1200, H = 1500;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#f59e0b"; ctx.font = "900 108px Impact, 'Arial Narrow', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(listing.status && listing.status.includes("SOLD") ? listing.status.toUpperCase() : "SOLD OVER ASKING", W / 2, 150);
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 34px -apple-system, sans-serif";
+  ctx.fillText(`${listing.address} · ${listing.city}`, W / 2, 215);
+  ctx.textAlign = "left";
+
+  const photo = await loadImage((listing.photos && listing.photos[0]) || "");
+  ctx.save(); roundRectPath(ctx, 70, 265, W - 140, 700, 24); ctx.clip();
+  drawCoverImage(ctx, photo, 70, 265, W - 140, 700); ctx.restore();
+
+  ctx.save(); roundRectPath(ctx, 180, 910, W - 360, 110, 55);
+  ctx.fillStyle = "#f59e0b"; ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#111827"; ctx.textAlign = "center"; ctx.font = "900 44px -apple-system, sans-serif";
+  ctx.fillText(`成交价 / 挂牌价：${listing.price || "$1,820,000"}`, W / 2, 980);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
+  (listing.highlights || "").split("\n").filter(Boolean).slice(0, 4).forEach((ln, i) => {
+    ctx.fillText("★ " + ln, 80, 1085 + i * 44);
+  });
+
+  ctx.fillStyle = accent; ctx.fillRect(0, 1300, W, 200);
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 95, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1352, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(`Represented by ${agent.name} · ${agent.phone}`, 430, 1390);
+  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · Thinking of Selling? Call Today!`, 430, 1438);
+}
+
+// 2. Weekly Picks Multi-Listing Collage
+async function renderWeeklyPicks(canvas, agent, cw) {
+  const W = 1200, H = 1600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 220);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 84, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, 68, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "right";
+  ctx.font = "900 54px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(state.weeklyTitle || "本周精选房源合集", W - 54, 118);
+  ctx.font = "600 24px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(state.weeklySub || OFFICE.company, W - 54, 168);
+  ctx.textAlign = "left";
+
+  const picks = state.listings.slice(0, 4);
+  for (let i = 0; i < picks.length; i++) {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = 54 + col * 560, y = 260 + row * 560, cardW = 532, cardH = 520;
+    const item = picks[i];
+    ctx.save(); roundRectPath(ctx, x, y, cardW, cardH, 22);
+    ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+
+    const img = await loadImage((item.photos && item.photos[0]) || "");
+    ctx.save(); roundRectPath(ctx, x + 16, y + 16, cardW - 32, 310, 16); ctx.clip();
+    drawCoverImage(ctx, img, x + 16, y + 16, cardW - 32, 310, item.address); ctx.restore();
+
+    ctx.save(); roundRectPath(ctx, x + 30, y + 30, 175, 40, 20);
+    ctx.fillStyle = accent; ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 18px -apple-system, sans-serif";
+    ctx.fillText(item.status || "FOR SALE", x + 48, y + 57);
+
+    ctx.fillStyle = accent; ctx.font = "800 30px -apple-system, sans-serif";
+    ctx.fillText(item.address, x + 22, y + 372);
+    ctx.fillStyle = "#0b3b35"; ctx.font = "900 32px -apple-system, sans-serif";
+    ctx.fillText(item.price || "", x + 22, y + 418);
+    ctx.fillStyle = "#64748b"; ctx.font = "600 22px -apple-system, sans-serif";
+    ctx.fillText(`${item.city} · ${item.beds}卧 ${item.baths}卫 ${item.parking}车位`, x + 22, y + 468);
+  }
+
+  ctx.fillStyle = accent; ctx.fillRect(0, 1420, W, 180);
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(`预约看房联系：${agent.name} (${agent.title})  ·  ${agent.phone}`, 54, 1495);
+  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 54, 1540);
+  drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 184, 1445, 130);
+}
+
+// 3. Holiday & Real Estate Tips Poster
+async function renderHolidayPoster(canvas, agent, cw) {
+  const W = 1200, H = 1500;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const bgMap = { christmas: "#0A1E1A", lunar: "#7f1d1d", rate_cut: "#112041", buyer_tips: "#323a38" };
+  ctx.fillStyle = bgMap[state.holidayTheme] || "#112041";
+  ctx.fillRect(0, 0, W, H);
+  drawHalftoneWave(ctx, 0, 80, W, 320, "#facc15", 0.14);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 110, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 110, lw, lh); }
+
+  ctx.fillStyle = "#facc15"; ctx.textAlign = "center";
+  ctx.font = "900 76px Impact, 'Arial Narrow', -apple-system, sans-serif";
+  (state.holidayTitle || "").split("\n").forEach((ln, i) => ctx.fillText(ln, W / 2, 360 + i * 94));
+
+  ctx.save(); roundRectPath(ctx, 110, 580, W - 220, 540, 28);
+  ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill(); ctx.restore();
+
+  ctx.fillStyle = "#1e293b"; ctx.font = "500 32px -apple-system, 'PingFang SC', sans-serif";
+  (state.holidayBody || "").split("\n").forEach((ln, i) => {
+    ctx.fillText(ln.slice(0, 34), W / 2, 680 + i * 56);
+  });
+
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 34px -apple-system, sans-serif";
+  ctx.fillText(`${agent.name} · ${agent.phone}`, W / 2, 1280);
+  ctx.font = "500 24px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, W / 2, 1335);
+  ctx.textAlign = "left";
+}
+
+// 4. Pre-Construction VIP Poster
+async function renderPreconPoster(canvas, agent, cw) {
+  const W = 1200, H = 1600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#facc15"; ctx.font = "800 28px -apple-system, sans-serif";
+  ctx.fillText("VIP PLATINUM PRE-CONSTRUCTION ACCESS", 60, 88);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 68px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(state.preconName || "NEW PROJECT", 60, 168);
+  ctx.font = "600 30px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${state.preconDev}  ·  ${state.preconCity}  ·  ${state.preconPrice}`, 60, 222);
+
+  const img = await loadImage(state.preconImg || "");
+  ctx.save(); roundRectPath(ctx, 60, 260, W - 120, 620, 24); ctx.clip();
+  drawCoverImage(ctx, img, 60, 260, W - 120, 620, "请上传楼花项目效果图"); ctx.restore();
+
+  ctx.save(); roundRectPath(ctx, 60, 920, W - 120, 410, 24);
+  ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
+  ctx.fillStyle = accent; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText("🔥 VVIP 限时优惠与核心卖点", 96, 980);
+  ctx.fillStyle = "#334155"; ctx.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
+  (state.preconIncentives || "").split("\n").filter(Boolean).slice(0, 6).forEach((ln, i) => {
+    ctx.fillText(ln, 96, 1040 + i * 48);
+  });
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 95, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1400, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(`VVIP 内部登记：${agent.name} · ${agent.phone}`, 410, 1440);
+  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · WeChat: ${agent.wechat || "-"}`, 410, 1488);
+  drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 190, 1390, 130);
+}
+
+// 5. Listing PPT (8-Page Presentation Deck)
+async function renderListingPpt(canvas, listing, agent) {
+  const W = 1600, H = 900;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const bg = state.pptStyle === "darkGreen" ? "#0A1E1A" : (state.pptStyle === "charcoal" ? "#323a38" : "#112041");
+  const pages = [
+    { title: `LISTING PRESENTATION\n${listing.address}`, sub: `${listing.city} · Prepared Exclusively for Seller`, body: `Presented by ${agent.name} (${agent.title})\n${OFFICE.company}\n${agent.phone} · ${agent.email}` },
+    { title: "WHO WE ARE\nAVISION HOME REALTY INC.", sub: "Brokerage Excellence Across Greater Toronto Area", body: "• 资深双语地产经纪团队，深耕 Markham / Richmond Hill / Toronto\n• 自有全媒体营销中心：小红书、Instagram、微信、YouTube 视频矩阵\n• 标准化上市前准备：Staging 软装、航拍视频、印刷级画册" },
+    { title: "PROPERTY OVERVIEW\n房源核心优势定位", sub: `${listing.address} · ${listing.price}`, body: listing.highlights || "" },
+    { title: "MARKET & PRICING STRATEGY\n精准定价与竞争分析", sub: "Data-Driven Valuation Strategy", body: "• 结合过去 90 天同小区 Active / Sold 成交数据进行科学定价\n• 阶梯式曝光策略：Coming Soon 预热 → 周末 Open House → 集中收 Offer\n• 最大化制造买家竞争，争取最优成交价格与交割条件" },
+    { title: "360° MARKETING PLAN\n全方位推广矩阵", sub: "Online + Offline Integrated Campaign", body: "• 线上：MLS 同步全网、小红书/Instagram 爆款短视频、微信朋友圈精准触达\n• 线下：定制 Avision 原版 For Sale 路牌、Open House 4页精装手册、周边 500 户 Farming 派发" },
+    { title: "OPEN HOUSE & BUYER EXPERIENCE\n开放屋体验与客户跟进", sub: "Turning Visitors Into Qualified Offers", body: `• 开放屋安排：${listing.open_house_time || "Sat & Sun 2:00 PM - 4:00 PM"}\n• 现场二维码一键登记 + 当日跟进回访机制\n• 专业讲解学区、交通、房屋维护与周边升值潜力` },
+    { title: "WEEKLY SELLER REPORTING\n每周透明化战报反馈", sub: "Real-Time Transparency Every Week", body: "• 每周向您汇报社媒曝光量、视频播放量、带看组数与买家反馈\n• 实时追踪同区最新挂牌与成交动态，灵活优化推广节奏" },
+    { title: "NEXT STEPS & TIMELINE\n上市筹备时间表", sub: "Let's Get Your Home Sold", body: `1. 签署 Listing Agreement 并确认上市日期\n2. 安排专业摄影、3D Virtual Tour 与宣传物料制作\n3. 正式上市推广\n\n联系顾问：${agent.name} · ${agent.phone}` }
+  ];
+  const p = pages[(state.pptPage - 1) % pages.length];
+  const titleText = state.pptCustomTitle || p.title;
+  const bodyText = state.pptCustomBody || p.body;
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 560, H);
+  drawHalftoneWave(ctx, 0, 620, 560, 260, "#ffffff", 0.14);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 95, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, 60, lw, lh); }
+  ctx.fillStyle = "#facc15"; ctx.font = "800 24px -apple-system, sans-serif";
+  ctx.fillText(`PAGE ${state.pptPage} / 8`, 54, 240);
+  ctx.fillStyle = "#ffffff"; ctx.font = "900 48px -apple-system, 'PingFang SC', sans-serif";
+  titleText.split("\n").forEach((ln, i) => ctx.fillText(ln, 54, 320 + i * 64));
+  ctx.fillStyle = "#cbd5e1"; ctx.font = "500 24px -apple-system, sans-serif";
+  ctx.fillText(p.sub, 54, 520);
+
+  if (state.pptPage === 1 || state.pptPage === 3) {
+    const img = await loadImage((listing.photos && listing.photos[0]) || "");
+    ctx.save(); roundRectPath(ctx, 620, 80, 910, 420, 20); ctx.clip();
+    drawCoverImage(ctx, img, 620, 80, 910, 420); ctx.restore();
+    ctx.fillStyle = "#1e293b"; ctx.font = "500 28px -apple-system, 'PingFang SC', sans-serif";
+    bodyText.split("\n").filter(Boolean).slice(0, 5).forEach((ln, i) => ctx.fillText(ln, 620, 570 + i * 48));
+  } else {
+    ctx.fillStyle = "#1e293b"; ctx.font = "500 32px -apple-system, 'PingFang SC', sans-serif";
+    bodyText.split("\n").filter(Boolean).slice(0, 8).forEach((ln, i) => ctx.fillText(ln, 630, 190 + i * 68));
+  }
+  ctx.fillStyle = "#94a3b8"; ctx.font = "600 20px -apple-system, sans-serif";
+  ctx.fillText(`${OFFICE.company} · ${agent.name} (${agent.phone})`, 630, H - 46);
+}
+
+// 6. Open House 4-Page Brochure
+async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
+  const W = 1200, H = 1600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  if (state.brochurePage === 1) {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 260);
+    ctx.fillStyle = "#facc15"; ctx.font = "800 28px -apple-system, sans-serif";
+    ctx.fillText("OPEN HOUSE BROCHURE · PAGE 1 (COVER)", 60, 78);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 64px -apple-system, sans-serif";
+    ctx.fillText(listing.address || "", 60, 155);
+    ctx.font = "600 30px -apple-system, sans-serif";
+    ctx.fillText(`${listing.city}  |  ${listing.price}`, 60, 212);
+
+    const img = await loadImage((listing.photos && listing.photos[0]) || "");
+    drawCoverImage(ctx, img, 60, 300, W - 120, 860);
+    const logo = getTintedLogo(accent);
+    if (logo) { const lh = 100, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1260, lw, lh); }
+    ctx.fillStyle = accent; ctx.font = "800 34px -apple-system, sans-serif";
+    ctx.fillText(`${agent.name} · ${agent.title}`, 440, 1300);
+    ctx.fillStyle = "#475569"; ctx.font = "600 28px -apple-system, sans-serif";
+    ctx.fillText(`${agent.phone} · ${agent.email}`, 440, 1350);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 210, 1230, 150);
+  } else if (state.brochurePage === 2) {
+    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
+    ctx.fillText("PROPERTY HIGHLIGHTS · 房源核心亮点", 60, 110);
+    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(60, 150, W - 120, 110);
+    ctx.fillStyle = accent; ctx.font = "800 32px -apple-system, sans-serif";
+    ctx.fillText(`${listing.beds} Beds  |  ${listing.baths} Baths  |  ${listing.parking} Parking  |  MLS# ${listing.mls_number || "-"}`, 90, 218);
+    ctx.fillStyle = "#1e293b"; ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
+    (listing.highlights || "").split("\n").filter(Boolean).forEach((ln, i) => {
+      ctx.fillText("✓ " + ln, 60, 340 + i * 64);
+    });
+    const img2 = await loadImage((listing.photos && (listing.photos[1] || listing.photos[0])) || "");
+    drawCoverImage(ctx, img2, 60, 820, W - 120, 680);
+  } else if (state.brochurePage === 3) {
+    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
+    ctx.fillText("INTERIOR GALLERY · 室内实景图集", 60, 110);
+    for (let i = 0; i < 4; i++) {
+      const col = i % 2, row = Math.floor(i / 2);
+      const img = await loadImage((listing.photos && (listing.photos[i] || listing.photos[0])) || "");
+      drawCoverImage(ctx, img, 60 + col * 550, 170 + row * 640, 530, 600, `照片 ${i + 1}`);
+    }
+  } else {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H);
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 160, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 220, lw, lh); }
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+    ctx.font = "900 54px -apple-system, sans-serif";
+    ctx.fillText(agent.name, W / 2, 540);
+    ctx.font = "700 30px -apple-system, sans-serif"; ctx.fillStyle = "#facc15";
+    ctx.fillText(`${agent.title} · ${agent.phone}`, W / 2, 600);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "500 28px -apple-system, sans-serif";
+    ctx.fillText(`${agent.email}  |  WeChat: ${agent.wechat || "-"}`, W / 2, 660);
+    ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, W / 2, 1380);
+    ctx.textAlign = "left";
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", (W - 240) / 2, 780, 240);
+  }
+}
+
+// 7. Farming Flyer (Front & Back)
+async function renderFarmingFlyer(canvas, listing, agent, cw) {
+  const W = 1200, H = 1600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  if (state.farmingSide === "front") {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 240);
+    ctx.fillStyle = "#facc15"; ctx.font = "800 26px -apple-system, sans-serif";
+    ctx.fillText("NEIGHBOURHOOD MARKET UPDATE", 60, 76);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 62px -apple-system, sans-serif";
+    ctx.fillText(state.farmingArea || "Markham Community", 60, 165);
+
+    const img = await loadImage((listing.photos && listing.photos[0]) || "");
+    drawCoverImage(ctx, img, 60, 280, W - 120, 640);
+    ctx.fillStyle = accent; ctx.font = "900 44px -apple-system, sans-serif";
+    ctx.fillText(`${listing.status}: ${listing.address} · ${listing.price}`, 60, 1000);
+    ctx.fillStyle = "#334155"; ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText(state.farmingStats || "", 60, 1065);
+    (listing.highlights || "").split("\n").filter(Boolean).slice(0, 3).forEach((ln, i) => {
+      ctx.fillText("• " + ln, 60, 1140 + i * 48);
+    });
+  } else {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 300);
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 56px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText("想知道您的房子现在值多少钱？", 60, 135);
+    ctx.fillStyle = "#facc15"; ctx.font = "700 32px -apple-system, sans-serif";
+    ctx.fillText("扫码预约免费上门专业估价 · Free Home Evaluation", 60, 210);
+    ctx.fillStyle = "#1e293b"; ctx.font = "600 30px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText(state.farmingStats || "", 60, 420);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", (W - 320) / 2, 540, 320);
+  }
+  ctx.fillStyle = accent; ctx.fillRect(0, 1360, W, 240);
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 100, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1430, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 34px -apple-system, sans-serif";
+  ctx.fillText(`${agent.name} · ${agent.phone}`, 430, 1465);
+  ctx.font = "500 24px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 430, 1515);
+}
+
+// 8. Weekly Seller Marketing Report (卖家战报)
+async function renderSellerReport(canvas, listing, agent, cw) {
+  const W = 1200, H = 1600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 240);
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 84, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, 72, lw, lh); }
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "right";
+  ctx.font = "900 48px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("卖家每周营销战报", W - 54, 115);
+  ctx.font = "600 26px -apple-system, sans-serif"; ctx.fillStyle = "#facc15";
+  ctx.fillText(`${listing.address} · ${listing.city}`, W - 54, 168);
+  ctx.textAlign = "left";
+
+  const metrics = [
+    ["社媒总曝光量", state.reportImpressions],
+    ["短视频播放量", state.reportViews],
+    ["本周预约带看", state.reportShowings + " 组"],
+    ["Open House 访客", state.reportVisitors + " 组"]
+  ];
+  metrics.forEach(([lbl, val], i) => {
+    const x = 54 + (i % 2) * 560, y = 280 + Math.floor(i / 2) * 190;
+    ctx.save(); roundRectPath(ctx, x, y, 532, 160, 20);
+    ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = "#64748b"; ctx.font = "700 24px -apple-system, sans-serif";
+    ctx.fillText(lbl, x + 30, y + 54);
+    ctx.fillStyle = accent; ctx.font = "900 56px -apple-system, sans-serif";
+    ctx.fillText(val, x + 30, y + 126);
+  });
+
+  ctx.save(); roundRectPath(ctx, 54, 690, W - 108, 280, 20);
+  ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  ctx.fillStyle = accent; ctx.font = "800 30px -apple-system, sans-serif";
+  ctx.fillText("📋 本周推广进展与买家反馈总结", 88, 745);
+  ctx.fillStyle = "#334155"; ctx.font = "500 25px -apple-system, 'PingFang SC', sans-serif";
+  const note = state.reportNotes || "";
+  for (let i = 0; i < 4; i++) {
+    const chunk = note.slice(i * 34, (i + 1) * 34);
+    if (chunk) ctx.fillText(chunk, 88, 800 + i * 42);
+  }
+
+  ctx.save(); roundRectPath(ctx, 54, 1000, W - 108, 330, 20);
+  ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  ctx.fillStyle = accent; ctx.font = "800 30px -apple-system, sans-serif";
+  ctx.fillText("✅ 已完成推广渠道清单", 88, 1058);
+  const doneList = [
+    "✓ MLS / Realtor.ca 全网同步与高清图集上线",
+    "✓ 小红书 & Instagram Reels 房源推广视频发布",
+    "✓ 微信朋友圈九宫格 & Avision 经纪网络群发",
+    "✓ 本周末 Open House 现场接待与潜在买家登记"
+  ];
+  ctx.fillStyle = "#0b3b35"; ctx.font = "600 26px -apple-system, 'PingFang SC', sans-serif";
+  doneList.forEach((d, i) => ctx.fillText(d, 88, 1118 + i * 50));
+
+  ctx.fillStyle = accent; ctx.fillRect(0, 1390, W, 210);
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
+  ctx.fillText(`专属服务顾问：${agent.name} · ${agent.phone}`, 54, 1480);
+  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 54, 1530);
+}
+
+// 9. Official Business Card Front & Back (exact name_card_01..04)
+async function renderBusinessCard(canvas, agent) {
+  const W = 1050, H = 600;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const cw = COLORWAYS[state.cardColorway] || COLORWAYS.blue;
+
+  if (state.cardSide === "front") {
+    ctx.fillStyle = cw.primary; ctx.fillRect(0, 0, W, H);
+    drawHalftoneWave(ctx, 0, 350, W, 220, cw.secondary, 0.25);
+    const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : "#ffffff");
+    if (logo) { const lh = 220, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 145, lw, lh); }
+    ctx.fillStyle = cw.textOnPrimary; ctx.font = "500 22px -apple-system, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`${OFFICE.address}  |  Tel: ${OFFICE.tel}`, W / 2, H - 36);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.moveTo(0, 500 + i * 16);
+    ctx.bezierCurveTo(350, 450 + i * 14, 700, 580 + i * 10, W, 480 + i * 14); ctx.stroke();
+  }
+  ctx.restore();
+
+  const avatar = await loadImage(agent.avatar_data || "");
+  ctx.save(); roundRectPath(ctx, 56, 72, 315, 392, { tl: 0, tr: 120, br: 0, bl: 0 });
+  ctx.fillStyle = "#e5e7eb"; ctx.fill(); ctx.clip();
+  drawCoverImage(ctx, avatar, 56, 72, 315, 392); ctx.restore();
+
+  const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : cw.primary);
+  if (logo) { const lh = 76, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 495, lw, lh); }
+
+  const rx = 470;
+  ctx.fillStyle = "#323232"; ctx.font = "900 72px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(agent.name || "Kenny Liu", rx, 165);
+  ctx.font = "800 22px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, 204);
+  drawIcon(ctx, "phone", rx - 6, 250, 48, "#7B838F");
+  ctx.fillStyle = "#1e293b"; ctx.font = "500 50px -apple-system, sans-serif";
+  ctx.fillText(agent.phone || "", rx + 50, 294);
+
+  [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
+    .filter(x => x.val).forEach((it, idx) => {
+      const iy = 352 + idx * 52;
+      drawIcon(ctx, it.icon, rx + 46, iy, 32, "#7B838F");
+      ctx.fillStyle = "#323232"; ctx.font = "500 26px -apple-system, sans-serif";
+      ctx.fillText(it.val, rx + 90, iy + 25);
+    });
+}
+
+// 10. Official For Sale / Open House / Lawn / Rider Sign
+async function renderSign(canvas, agent, listing) {
+  const cw = COLORWAYS[state.signColorway] || COLORWAYS.blue;
+  const type = state.signType;
+
+  if (type === "rider") {
+    const W = 1600, H = 450;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const bg = cw.primary === "#ffffff" ? "#ffffff" : cw.primary;
+    const fg = bg === "#ffffff" ? "#112041" : "#ffffff";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    drawHalftoneWave(ctx, 0, 260, W, 190, cw.secondary, 0.18);
+    const logo = getTintedLogo(fg);
+    if (logo) { const lh = 210, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 120, lw, lh); }
+    ctx.fillStyle = fg; ctx.textAlign = "center";
+    ctx.font = "900 120px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText((state.signHeadline || "OPEN HOUSE").toUpperCase(), W / 2 + 60, 200);
+    ctx.font = "700 44px -apple-system, sans-serif";
+    ctx.fillText(`${agent.name}  ·  ${agent.phone}`, W / 2 + 60, 300);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  const isSquare = type === "for_sale_square", isLawn = type === "oh_lawn";
+  const W = isLawn ? 1600 : 1200;
+  const H = isSquare ? 1200 : (isLawn ? 1200 : (type === "oh_a_frame" ? 1800 : 1600));
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  const topDark = (cw.primary !== "#ffffff" && state.signColorway !== "blue") ? cw.primary : "#ffffff";
+  const isDarkTop = topDark !== "#ffffff";
+  ctx.fillStyle = topDark; ctx.fillRect(0, 0, W, H);
+  const headColor = isDarkTop ? "#ffffff" : "#112041";
+  const bodyColor = isDarkTop ? "#ffffff" : "#323232";
+  const mutedColor = isDarkTop ? "#cbd5e1" : "#64748b";
+
+  ctx.fillStyle = headColor;
+  if (type === "oh_a_frame" || type === "oh_lawn") {
+    ctx.font = "900 175px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText("OPEN", 68, 210); ctx.fillText("HOUSE", 68, 385);
+    const dir = state.ohDirection === "left" ? -1 : 1;
+    for (let i = 0; i < 3; i++) {
+      const cx = 620 + i * 160, cy = 225;
+      ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.28)" : `rgba(17, 32, 65, ${0.15 + i * 0.12})`;
+      ctx.beginPath();
+      if (dir === 1) { ctx.moveTo(cx, cy - 110); ctx.lineTo(cx + 85, cy - 110); ctx.lineTo(cx + 175, cy); ctx.lineTo(cx + 85, cy + 110); ctx.lineTo(cx, cy + 110); ctx.lineTo(cx + 90, cy); }
+      else { ctx.moveTo(cx + 175, cy - 110); ctx.lineTo(cx + 90, cy - 110); ctx.lineTo(cx, cy); ctx.lineTo(cx + 90, cy + 110); ctx.lineTo(cx + 175, cy + 110); ctx.lineTo(cx + 85, cy); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, 445); }
+  } else {
+    ctx.font = `900 ${isSquare ? 185 : 230}px Impact, 'Arial Narrow', sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText((state.signHeadline || "FOR SALE").toUpperCase(), W / 2, isSquare ? 225 : 275);
+    ctx.textAlign = "left";
+  }
+
+  const bandY = H - (isSquare ? 260 : 310);
+  const midY = type === "oh_a_frame" ? 470 : (isSquare ? 270 : 340);
+
+  ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.12)" : "#8c96a4";
+  ctx.beginPath(); ctx.arc(160, bandY, bandY - midY + 40, -Math.PI * 0.55, 0.15);
+  ctx.lineTo(0, bandY); ctx.closePath(); ctx.fill(); ctx.restore();
+
+  const avatar = await loadImage(agent.avatar_data || "");
+  const avW = isSquare ? 410 : 470, avH = bandY - midY;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, midY, avW + 40, avH); ctx.clip();
+  drawCoverImage(ctx, avatar, 20, midY + 10, avW, avH - 10); ctx.restore();
+
+  const rx = isLawn ? 640 : 510;
+  ctx.fillStyle = bodyColor; ctx.font = `900 ${isSquare ? 88 : 104}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.name || "Kenny Liu", rx, midY + 125);
+  ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, midY + 175);
+  drawIcon(ctx, "phone", rx - 10, midY + 225, 64, mutedColor);
+  ctx.font = `900 ${isSquare ? 78 : 92}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.phone || "", rx + 58, midY + 292);
+
+  [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
+    .filter(x => x.val).forEach((c, idx) => {
+      const cy = midY + 365 + idx * 72;
+      drawIcon(ctx, c.icon, rx + 70, cy, 44, mutedColor);
+      ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText(c.val, rx + 130, cy + 36);
+    });
+
+  const bandBg = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  ctx.fillStyle = bandBg; ctx.fillRect(0, bandY, W, H - bandY);
+  drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, cw.secondary, 0.22);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, bandY + 54, lw, lh); }
+
+  const ox = isLawn ? 520 : 395;
+  drawIcon(ctx, "phone", ox, bandY + 50, 38, "#ffffff");
+  drawIcon(ctx, "email", ox, bandY + 106, 38, "#ffffff");
+  drawIcon(ctx, "pin", ox, bandY + 162, 38, "#ffffff");
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 28px -apple-system, sans-serif";
+  ctx.fillText(OFFICE.officeTel, ox + 52, bandY + 78);
+  ctx.fillText(OFFICE.fax, ox + 52, bandY + 134);
+  ctx.font = "700 24px -apple-system, sans-serif";
+  ctx.fillText("7100 WARDEN AVE #1A", ox + 52, bandY + 186);
+  ctx.fillText("MARKHAM, Ontario L3R8B5", ox + 52, bandY + 218);
+
+  const qrSize = 180, qrX = W - qrSize - 46, qrY = bandY + 42;
+  if (agent.qr_data) {
+    const qImg = await loadImage(agent.qr_data);
+    if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize);
+    else drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
+  } else {
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 18px -apple-system, sans-serif";
+  ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 22); ctx.textAlign = "left";
+}
+
+// =====================================================================
+// ACTIONS, SHORTCUTS & STORAGE
+// =====================================================================
+window.switchMainTab = function (t) { state.mainTab = t; renderApp(); };
+window.switchMktGroup = function (gid) {
+  state.mktGroup = gid;
+  const g = MKT_GROUPS.find(x => x.id === gid);
+  if (g && !g.items.some(i => i.id === state.mktSub)) state.mktSub = g.items[0].id;
+  renderApp();
+};
+window.switchMktSub = function (sid) {
+  state.mktSub = sid;
+  for (const g of MKT_GROUPS) {
+    if (g.items.some(i => i.id === sid)) { state.mktGroup = g.id; break; }
+  }
+  renderApp();
+};
+
+window.quickLaunch = function (listingId, targetSub) {
+  state.selectedListingId = Number(listingId);
+  const l = getCurrentListing();
+  if (l && l.agent_id && state.agents.some(a => a.id === l.agent_id)) {
+    state.selectedAgentId = l.agent_id;
+  }
+  if (targetSub === "signs") {
+    state.signHeadline = (l.status || "FOR SALE").toUpperCase();
+  }
+  state.mainTab = "marketing";
+  window.switchMktSub(targetSub);
+  toast(`已载入「${l.address}」（经纪：${getCurrentAgent().name}）`);
+};
+
+window.switchActiveAgent = function (agentId) {
+  state.selectedAgentId = Number(agentId);
+  const a = getCurrentAgent();
+  toast(`已切换当前出图经纪为：${a.name} (${a.title})`);
+  renderApp();
+};
+
+window.deleteAgentProfile = function (agentId) {
+  if (state.agents.length <= 1) return toast("至少保留一位经纪人档案");
+  state.agents = state.agents.filter(a => a.id !== Number(agentId));
+  saveStore(STORAGE_AGENTS_KEY, state.agents);
+  if (state.selectedAgentId === Number(agentId)) state.selectedAgentId = state.agents[0].id;
+  toast("已删除该经纪人档案");
+  renderApp();
+};
+
+window.clearAgentFormForNew = function () {
+  ["aName", "aTitle", "aPhone", "aEmail", "aIg", "aWechat"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = id === "aTitle" ? "SALES REPRESENTATIVE" : "";
+  });
+  const qr = document.getElementById("aQrUrl");
+  if (qr) qr.value = "https://www.avisionhome.com";
+  toast("已清空表单，请填写新经纪资料后点「➕ 另存为新经纪人」");
+};
+
+window.changeListingStatus = function (listingId, newStatus) {
+  state.listings = state.listings.map(l => {
+    if (l.id === Number(listingId)) {
+      const dealType = newStatus === "FOR LEASE" ? "lease" : "sale";
+      return { ...l, status: newStatus, deal_type: dealType };
+    }
+    return l;
+  });
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  toast(`状态已更新为：${newStatus}`);
+  renderApp();
+};
+
+window.openListingModal = function (id) {
+  state.editingListingId = id ? Number(id) : null;
+  state.showListingModal = true;
+  renderApp();
+};
+window.closeListingModal = function () { state.showListingModal = false; renderApp(); };
+
+function parseMlsPrefixInfo(mls) {
+  const code = (mls || "").trim().toUpperCase();
+  let city = "大多伦多 GTA";
+  if (code.startsWith("C") || code.startsWith("W")) city = "多伦多 Toronto";
+  else if (code.startsWith("E")) city = "多伦多东区 / 士嘉堡";
+  else if (code.startsWith("N")) city = "约克区 Markham / Richmond Hill";
+  return { code, city };
+}
+
+window.lookupMlsAndFill = function (rawMls) {
+  const code = (rawMls || (document.getElementById("mQuickMls") && document.getElementById("mQuickMls").value) || "").trim().toUpperCase();
+  if (!code) return toast("请先输入 MLS# 编号，例如 C14250870");
+  const known = KNOWN_MLS_DB[code];
+  const mlsEl = document.getElementById("mMls");
+  if (mlsEl) mlsEl.value = code;
+  if (known) {
+    if (document.getElementById("mAddr")) document.getElementById("mAddr").value = known.address;
+    if (document.getElementById("mCity")) document.getElementById("mCity").value = known.city;
+    if (document.getElementById("mPrice")) document.getElementById("mPrice").value = known.price;
+    if (document.getElementById("mStatus")) document.getElementById("mStatus").value = known.status;
+    if (document.getElementById("mBeds")) document.getElementById("mBeds").value = known.beds;
+    if (document.getElementById("mBaths")) document.getElementById("mBaths").value = known.baths;
+    if (document.getElementById("mPark")) document.getElementById("mPark").value = known.parking;
+    if (document.getElementById("mOh")) document.getElementById("mOh").value = known.open_house_time || "";
+    if (document.getElementById("mHigh")) document.getElementById("mHigh").value = known.highlights || "";
+    toast(`已从公司 MLS 库自动填充 ${code}（${known.address}）！`);
+  } else {
+    const info = parseMlsPrefixInfo(code);
+    if (document.getElementById("mCity") && !document.getElementById("mCity").value) {
+      document.getElementById("mCity").value = info.city;
+    }
+    if (document.getElementById("mAddr") && !document.getElementById("mAddr").value) {
+      document.getElementById("mAddr").value = `MLS# ${code} 待补全地址`;
+    }
+    toast(`已填入 MLS# ${code}（已按前缀识别区域，可直接点「仅凭 MLS# 建立」或粘贴挂牌文本解析）`);
+  }
+};
+
+window.parseMlsPastedText = function () {
+  const rawEl = document.getElementById("mPasteRaw");
+  const text = (rawEl ? rawEl.value : "").trim();
+  if (!text) return toast("请先粘贴 MLS / 挂牌页面复制的房源文字");
+
+  const mlsMatch = text.match(/\b([CNEW]\d{7,8}|[A-Z]\d{7,8})\b/i);
+  const priceMatch = text.match(/\$\s?[\d,]+(?:\s?\/\s?mo(?:nth)?)?/i);
+  const bedMatch = text.match(/(\d+(?:\+\d+)?)\s*(?:Bed(?:room)?s?|卧|房)/i);
+  const bathMatch = text.match(/(\d+)\s*(?:Bath(?:room)?s?|卫|浴)/i);
+  const parkMatch = text.match(/(\d+)\s*(?:Parking|Garage|车位)/i);
+  const firstLine = text.split(/\n|\|/)[0].trim();
+
+  if (mlsMatch && document.getElementById("mMls")) document.getElementById("mMls").value = mlsMatch[1].toUpperCase();
+  if (priceMatch && document.getElementById("mPrice")) {
+    const p = priceMatch[0].replace(/\s+/g, "");
+    document.getElementById("mPrice").value = p;
+    if (p.toLowerCase().includes("/mo") && document.getElementById("mStatus")) {
+      document.getElementById("mStatus").value = "FOR LEASE";
+    }
+  }
+  if (bedMatch && document.getElementById("mBeds")) document.getElementById("mBeds").value = bedMatch[1];
+  if (bathMatch && document.getElementById("mBaths")) document.getElementById("mBaths").value = bathMatch[1];
+  if (parkMatch && document.getElementById("mPark")) document.getElementById("mPark").value = parkMatch[1];
+  if (firstLine && firstLine.length < 80 && document.getElementById("mAddr")) {
+    document.getElementById("mAddr").value = firstLine.replace(/\$\s?[\d,]+.*/, "").trim();
+  }
+  if (/Markham/i.test(text)) document.getElementById("mCity").value = "万锦市 Markham";
+  else if (/Richmond Hill/i.test(text)) document.getElementById("mCity").value = "列治文山 Richmond Hill";
+  else if (/North York/i.test(text)) document.getElementById("mCity").value = "北约克 North York";
+  else if (/Scarborough/i.test(text)) document.getElementById("mCity").value = "士嘉堡 Scarborough";
+  else if (/Toronto/i.test(text)) document.getElementById("mCity").value = "多伦多 Toronto";
+
+  toast("已智能提取 MLS#、价格、卧室/卫浴与城市信息！");
+};
+
+window.quickCreateByMls = function (rawInput) {
+  const code = (rawInput || (document.getElementById("mQuickMls") && document.getElementById("mQuickMls").value) || "").trim().toUpperCase();
+  if (!code) return toast("请输入 MLS# 编号后再建档");
+
+  const existing = state.listings.find(l => (l.mls_number || "").toUpperCase() === code);
+  if (existing) {
+    state.selectedListingId = existing.id;
+    state.showListingModal = false;
+    toast(`MLS# ${code} 已在房源库中，已为您定位到该房源！`);
+    renderApp();
+    return;
+  }
+
+  const known = KNOWN_MLS_DB[code];
+  const info = parseMlsPrefixInfo(code);
+  const newId = Math.max(0, ...state.listings.map(x => x.id || 0)) + 1;
+  const record = known ? {
+    ...JSON.parse(JSON.stringify(known)),
+    id: newId,
+    agent_id: getCurrentAgent().id
+  } : {
+    id: newId,
+    mls_number: code,
+    address: `MLS# ${code} 新建房源`,
+    city: info.city,
+    price: "待补充报价",
+    status: "FOR SALE",
+    deal_type: "sale",
+    beds: "2",
+    baths: "2",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: `MLS# ${code} 快速建档房源\n可通过「✏️ 编辑」补充地址、售价与上传实景照片\nAvision Home Realty Inc. 经纪推广专用`,
+    photos: [],
+    agent_id: getCurrentAgent().id
+  };
+
+  state.listings.unshift(record);
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  state.selectedListingId = record.id;
+  state.showListingModal = false;
+  toast(known ? `已凭 MLS# ${code} 自动建档完整房源！` : `已凭 MLS# ${code} 直接建立房源卡片，可随时点 ✏️ 补充详情！`);
+  renderApp();
+};
+
+window.resetToCompanyListings = function () {
+  state.listings = JSON.parse(JSON.stringify(DEFAULT_LISTINGS));
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  if (state.listings[0]) state.selectedListingId = state.listings[0].id;
+  toast("已同步 Avision Home 最新公司挂牌房源！");
+  renderApp();
+};
+
+window.saveListingModal = async function () {
+  const isNew = !state.editingListingId;
+  const existing = isNew ? { photos: [] } : (state.listings.find(l => l.id === state.editingListingId) || { photos: [] });
+  const statusVal = document.getElementById("mStatus").value;
+  const mAgentEl = document.getElementById("mAgent");
+  const record = {
+    id: isNew ? (Math.max(0, ...state.listings.map(x => x.id || 0)) + 1) : existing.id,
+    mls_number: document.getElementById("mMls").value.trim().toUpperCase(),
+    address: document.getElementById("mAddr").value,
+    city: document.getElementById("mCity").value,
+    price: document.getElementById("mPrice").value,
+    status: statusVal,
+    deal_type: statusVal === "FOR LEASE" ? "lease" : "sale",
+    beds: document.getElementById("mBeds").value,
+    baths: document.getElementById("mBaths").value,
+    parking: document.getElementById("mPark").value,
+    open_house_time: document.getElementById("mOh").value,
+    highlights: document.getElementById("mHigh").value,
+    photos: window._modalPhotos || existing.photos || [],
+    agent_id: mAgentEl ? Number(mAgentEl.value) : getCurrentAgent().id
+  };
+  if (isNew) state.listings.unshift(record);
+  else state.listings = state.listings.map(l => l.id === record.id ? record : l);
+  window._modalPhotos = null;
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  state.selectedListingId = record.id;
+  state.showListingModal = false;
+  toast(isNew ? "已添加公司新房源！" : "房源信息已更新！");
+  renderApp();
+};
+
+window.deleteListing = function (id) {
+  if (state.listings.length <= 1) return toast("至少保留一条房源记录");
+  state.listings = state.listings.filter(l => l.id !== Number(id));
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  if (state.selectedListingId === Number(id)) state.selectedListingId = state.listings[0].id;
+  toast("房源已删除");
+  renderApp();
+};
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.readAsDataURL(file);
+  });
+}
+
+window.onUploadModalPhotos = async function (input) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  const urls = [];
+  for (const f of files) urls.push(await readFileAsDataURL(f));
+  window._modalPhotos = urls;
+  toast(`已加载 ${urls.length} 张房源照片，点击保存即可`);
+};
+
+window.onUploadStudioPhoto = async function (input) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  const urls = [];
+  for (const f of files) urls.push(await readFileAsDataURL(f));
+  const l = getCurrentListing();
+  l.photos = urls.concat(l.photos || []).slice(0, 6);
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  toast(`已更新「${l.address}」的房源照片`);
+  renderActiveStudioCanvas();
+};
+
+window.onUploadPreconImg = async function (input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  state.preconImg = await readFileAsDataURL(f);
+  toast("楼花效果图已载入");
+  renderActiveStudioCanvas();
+};
+
+window.onUploadAgentImg = async function (input, field) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const a = getCurrentAgent();
+  a[field] = await readFileAsDataURL(f);
+  saveStore(STORAGE_AGENTS_KEY, state.agents);
+  toast("图片已保存");
+  renderApp();
+};
+
+window.saveAgentProfile = function (asNew) {
+  const cur = getCurrentAgent();
+  const payload = {
+    id: asNew ? (Math.max(0, ...state.agents.map(x => x.id || 0)) + 1) : cur.id,
+    name: document.getElementById("aName").value,
+    title: document.getElementById("aTitle").value,
+    phone: document.getElementById("aPhone").value,
+    email: document.getElementById("aEmail").value,
+    instagram: document.getElementById("aIg").value,
+    wechat: document.getElementById("aWechat").value,
+    qr_url: document.getElementById("aQrUrl").value,
+    avatar_data: cur.avatar_data || "",
+    qr_data: cur.qr_data || ""
+  };
+  if (asNew) state.agents.push(payload);
+  else state.agents = state.agents.map(a => a.id === payload.id ? payload : a);
+  saveStore(STORAGE_AGENTS_KEY, state.agents);
+  state.selectedAgentId = payload.id;
+  toast(asNew ? "已新增经纪人！" : "经纪人资料已保存！");
+  renderApp();
+};
+
+window.downloadStudioCanvas = function () {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  const l = getCurrentListing();
+  const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.png`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = canvas.toDataURL("image/png", 1.0);
+  a.click();
+  toast("已导出高清 PNG：" + fname);
+};
+
+window.saveToVaultSnapshots = function () {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  const l = getCurrentListing();
+  const item = {
+    id: Date.now(),
+    title: `${l.address} · ${state.mktSub}`,
+    date: new Date().toLocaleString(),
+    dataUrl: canvas.toDataURL("image/png", 0.9)
+  };
+  state.savedAssets.unshift(item);
+  saveStore(STORAGE_SAVED_KEY, state.savedAssets);
+  toast("已保存到「📁 已存素材」！");
+};
+
+window.deleteSavedSnapshot = function (id) {
+  state.savedAssets = state.savedAssets.filter(x => x.id !== Number(id));
+  saveStore(STORAGE_SAVED_KEY, state.savedAssets);
+  renderApp();
+};
+
+function generateSocialCopy(listing, agent) {
+  const pts = (listing.highlights || "").split("\n").filter(Boolean).map(s => "✅ " + s).join("\n");
+  const xhs = `🏡 ${listing.status} | ${listing.city}\n📍 ${listing.address}\n💰 ${listing.price}\n🛏 ${listing.beds}房 · 🛁 ${listing.baths}卫 · 🚗 ${listing.parking}车位\n\n${pts}\n\n📩 预约看房：\n${agent.name} (${agent.title}) · 📞 ${agent.phone}\n🏢 ${OFFICE.company}\n#AvisionHome #多伦多买房 #大多伦多地产`;
+  const wx = `【${listing.status}】${listing.city} · ${listing.address}（${listing.price}）\n${listing.beds}卧${listing.baths}卫${listing.parking}车位，欢迎联系 ${agent.name} ${agent.phone} 预约看房！`;
+  const sellerRpt = `您好，为您汇报 ${listing.address} 本周营销战报：\n📊 社媒曝光 ${state.reportImpressions} 次 | 视频播放 ${state.reportViews} 次 | 预约带看 ${state.reportShowings} 组 | Open House 访客 ${state.reportVisitors} 组。\n${state.reportNotes}`;
+  return { xhs, wx, sellerRpt };
+}
+
+window.copyTextVal = function (id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.select(); document.execCommand("copy");
+  toast("已复制到剪贴板！");
+};
+
+// =====================================================================
+// UI RENDERER
+// =====================================================================
+function getFilteredListings() {
+  return state.listings.filter(l => {
+    const s = (l.status || "").toUpperCase();
+    if (state.listingFilter === "sale" && (l.deal_type === "lease" || s.includes("LEASE") || s.includes("SOLD"))) return false;
+    if (state.listingFilter === "lease" && !(l.deal_type === "lease" || s.includes("LEASE"))) return false;
+    if (state.listingFilter === "coming" && !s.includes("即将") && !s.includes("COMING")) return false;
+    if (state.listingFilter === "oh" && !s.includes("OPEN HOUSE")) return false;
+    if (state.listingFilter === "sold" && !s.includes("SOLD")) return false;
+    if (state.listingSearch) {
+      const q = state.listingSearch.toLowerCase();
+      return (l.address + " " + l.city + " " + l.mls_number).toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderDrawerContent() {
+  const l = getCurrentListing();
+  const a = getCurrentAgent();
+  const copy = generateSocialCopy(l, a);
+
+  if (state.railTab === "sync") {
+    return `
+      <div class="drawer-heading">🔄 同步公司房源与经纪</div>
+      <div class="fg"><label>选择公司房源</label>
+        <select class="inp" onchange="state.selectedListingId=Number(this.value); renderApp();">
+          ${state.listings.map(x => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>${x.address} (${x.status})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>选择 Brokerage 经纪人</label>
+        <select class="inp" onchange="state.selectedAgentId=Number(this.value); renderApp();">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>快捷更改当前房源 Status</label>
+        <select class="inp" onchange="changeListingStatus(${l.id}, this.value)">
+          ${LISTING_STATUSES.map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>上传/替换当前房源照片</label>
+        <input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:6px;" onclick="renderActiveStudioCanvas(); toast('已同步最新房源与经纪数据');">🔄 立即刷新画布</button>
+    `;
+  }
+
+  if (state.railTab === "style") {
+    return `
+      <div class="drawer-heading">🎨 官方配色与版式风格</div>
+      <div class="fg"><label>Avision 官方原版色系（不可改设计）</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `
+            <button class="color-pill ${(state.mktSub === "cards" ? state.cardColorway : (state.mktSub === "signs" ? state.signColorway : state.posterColorway)) === k ? "active" : ""}"
+              onclick="if(state.mktSub==='cards') state.cardColorway='${k}'; else if(state.mktSub==='signs') state.signColorway='${k}'; else state.posterColorway='${k}'; renderApp();">
+              <span class="swatch" style="background:${v.primary};"></span>${v.name}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+      ${state.mktSub === "posters" ? `
+        <div class="fg"><label>选择海报模板（含原版 + 新增）</label>
+          <select class="inp" onchange="state.posterType=this.value; renderApp();">
+            <option value="coming_soon" ${state.posterType === "coming_soon" ? "selected" : ""}>★ 官方原版 Coming Soon / Just Listed</option>
+            <option value="wechat_moment" ${state.posterType === "wechat_moment" ? "selected" : ""}>★ 官方原版 朋友圈 / IG 方图</option>
+            <option value="just_listed_banner" ${state.posterType === "just_listed_banner" ? "selected" : ""}>🆕 Just Listed 极简横幅海报</option>
+            <option value="open_house_poster" ${state.posterType === "open_house_poster" ? "selected" : ""}>🆕 Open House 周末看房海报</option>
+            <option value="sold_celebration" ${state.posterType === "sold_celebration" ? "selected" : ""}>🆕 Sold Over Asking 成交喜报</option>
+          </select>
+        </div>
+      ` : ""}
+      ${state.mktSub === "ppt" ? `
+        <div class="fg"><label>PPT 封面/侧栏风格</label>
+          <select class="inp" onchange="state.pptStyle=this.value; renderActiveStudioCanvas();">
+            <option value="navy" ${state.pptStyle === "navy" ? "selected" : ""}>Avision 深海蓝</option>
+            <option value="darkGreen" ${state.pptStyle === "darkGreen" ? "selected" : ""}>Avision 墨玉绿</option>
+            <option value="charcoal" ${state.pptStyle === "charcoal" ? "selected" : ""}>Avision 高级灰绿</option>
+          </select>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  if (state.railTab === "copy") {
+    return `
+      <div class="drawer-heading">✍️ 一键复制社媒/汇报文案</div>
+      <div class="fg"><label>小红书 / IG 文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwXhs')">复制</button></label>
+        <textarea id="drwXhs" style="min-height:160px;">${copy.xhs}</textarea>
+      </div>
+      <div class="fg"><label>微信朋友圈文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwWx')">复制</button></label>
+        <textarea id="drwWx" style="min-height:90px;">${copy.wx}</textarea>
+      </div>
+      ${state.mktSub === "report" ? `
+        <div class="fg"><label>发给卖家的周报话术 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwRpt')">复制</button></label>
+          <textarea id="drwRpt" style="min-height:110px;">${copy.sellerRpt}</textarea>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  // Default: "edit" drawer tailored to active workshop
+  if (state.mktSub === "posters") {
+    return `
+      <div class="drawer-heading">✏️ 房源海报内容编辑</div>
+      <div class="fg"><label>海报模板</label>
+        <select class="inp" onchange="state.posterType=this.value; renderApp();">
+          <option value="coming_soon" ${state.posterType === "coming_soon" ? "selected" : ""}>★ 官方原版 Coming Soon / Just Listed</option>
+          <option value="wechat_moment" ${state.posterType === "wechat_moment" ? "selected" : ""}>★ 官方原版 朋友圈 / IG 方图</option>
+          <option value="just_listed_banner" ${state.posterType === "just_listed_banner" ? "selected" : ""}>🆕 Just Listed 极简横幅海报</option>
+          <option value="open_house_poster" ${state.posterType === "open_house_poster" ? "selected" : ""}>🆕 Open House 周末看房海报</option>
+          <option value="sold_celebration" ${state.posterType === "sold_celebration" ? "selected" : ""}>🆕 Sold Over Asking 成交喜报</option>
+        </select>
+      </div>
+      <div class="fg"><label>房源状态 Status</label>
+        <select class="inp" onchange="changeListingStatus(${l.id}, this.value)">
+          ${LISTING_STATUSES.map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
+        </select>
+      </div>
+      ${state.posterType === "wechat_moment" ? `
+        <div class="fg"><label>左上角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineTop=this.value; renderActiveStudioCanvas();">${state.momentHeadlineTop}</textarea></div>
+        <div class="fg"><label>右下角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineBottom=this.value; renderActiveStudioCanvas();">${state.momentHeadlineBottom}</textarea></div>
+      ` : `
+        <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>房源卖点（每行一条）</label><textarea class="inp" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
+      `}
+      <div class="fg"><label>更换房源照片</label><input type="file" accept="image/*" class="inp" onchange="onUploadStudioPhoto(this)" /></div>
+    `;
+  }
+  if (state.mktSub === "weekly") {
+    return `
+      <div class="drawer-heading">📋 周选合集设置</div>
+      <div class="fg"><label>合集主标题</label><input class="inp" value="${state.weeklyTitle}" onfocus="pushUndo()" oninput="state.weeklyTitle=this.value; renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>副标题</label><input class="inp" value="${state.weeklySub}" onfocus="pushUndo()" oninput="state.weeklySub=this.value; renderActiveStudioCanvas();" /></div>
+      <p style="font-size:0.76rem;color:#64748b;">自动展示公司房源库前 4 套在售/在租精选房源。</p>
+    `;
+  }
+  if (state.mktSub === "holiday") {
+    return `
+      <div class="drawer-heading">🎉 节日 / 干货模板</div>
+      <div class="fg"><label>主题预设</label>
+        <select class="inp" onchange="state.holidayTheme=this.value; if(this.value==='lunar'){state.holidayTitle='HAPPY LUNAR\nNEW YEAR';}else if(this.value==='rate_cut'){state.holidayTitle='BANK OF CANADA\nRATE UPDATE';}else if(this.value==='buyer_tips'){state.holidayTitle='5 TIPS FOR\nGTA BUYERS';}else{state.holidayTitle='MERRY CHRISTMAS\n& HAPPY NEW YEAR';} renderApp();">
+          <option value="christmas" ${state.holidayTheme === "christmas" ? "selected" : ""}>🎄 圣诞 & 新年问候</option>
+          <option value="lunar" ${state.holidayTheme === "lunar" ? "selected" : ""}>🧧 农历新年祝福</option>
+          <option value="rate_cut" ${state.holidayTheme === "rate_cut" ? "selected" : ""}>🏦 央行利率速递</option>
+          <option value="buyer_tips" ${state.holidayTheme === "buyer_tips" ? "selected" : ""}>💡 买家置业干货</option>
+        </select>
+      </div>
+      <div class="fg"><label>大标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.holidayTitle=this.value; renderActiveStudioCanvas();">${state.holidayTitle}</textarea></div>
+      <div class="fg"><label>正文内容</label><textarea class="inp" style="min-height:110px;" onfocus="pushUndo()" oninput="state.holidayBody=this.value; renderActiveStudioCanvas();">${state.holidayBody}</textarea></div>
+    `;
+  }
+  if (state.mktSub === "precon") {
+    return `
+      <div class="drawer-heading">🏢 楼花推广项目</div>
+      <div class="fg"><label>项目名称</label><input class="inp" value="${state.preconName}" oninput="state.preconName=this.value; renderActiveStudioCanvas();" /></div>
+      <div class="row-2">
+        <div class="fg"><label>开发商</label><input class="inp" value="${state.preconDev}" oninput="state.preconDev=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>城市</label><input class="inp" value="${state.preconCity}" oninput="state.preconCity=this.value; renderActiveStudioCanvas();" /></div>
+      </div>
+      <div class="fg"><label>起步价</label><input class="inp" value="${state.preconPrice}" oninput="state.preconPrice=this.value; renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>VVIP 优惠与卖点</label><textarea class="inp" style="min-height:100px;" oninput="state.preconIncentives=this.value; renderActiveStudioCanvas();">${state.preconIncentives}</textarea></div>
+      <div class="fg"><label>上传楼花效果图</label><input type="file" accept="image/*" class="inp" onchange="onUploadPreconImg(this)" /></div>
+    `;
+  }
+  if (state.mktSub === "ppt") {
+    return `
+      <div class="drawer-heading">📊 Listing PPT 编辑 (第 ${state.pptPage}/8 页)</div>
+      <div class="fg"><label>覆盖本页标题（留空则使用默认）</label><textarea class="inp" onfocus="pushUndo()" oninput="state.pptCustomTitle=this.value; renderActiveStudioCanvas();" placeholder="输入自定义标题...">${state.pptCustomTitle}</textarea></div>
+      <div class="fg"><label>覆盖本页正文（留空则自动同步房源）</label><textarea class="inp" style="min-height:130px;" onfocus="pushUndo()" oninput="state.pptCustomBody=this.value; renderActiveStudioCanvas();" placeholder="输入自定义要点...">${state.pptCustomBody}</textarea></div>
+      <button class="btn btn-outline btn-sm" onclick="state.pptCustomTitle=''; state.pptCustomBody=''; renderApp();">恢复本页默认数据</button>
+    `;
+  }
+  if (state.mktSub === "brochure") {
+    return `
+      <div class="drawer-heading">🏡 Open House 册 (第 ${state.brochurePage}/4 页)</div>
+      <div class="fg"><label>切换页面</label>
+        <div class="colorway-pills">
+          ${[1, 2, 3, 4].map(n => `<button class="color-pill ${state.brochurePage === n ? "active" : ""}" onclick="state.brochurePage=${n}; renderApp();">第 ${n} 页</button>`).join("")}
+        </div>
+      </div>
+      <div class="fg"><label>开放屋时间</label><input class="inp" value="${l.open_house_time || ""}" oninput="getCurrentListing().open_house_time=this.value; renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>上传多张房源照片</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
+    `;
+  }
+  if (state.mktSub === "farming") {
+    return `
+      <div class="drawer-heading">📬 Farming 社区传单</div>
+      <div class="fg"><label>正反面切换</label>
+        <div class="colorway-pills">
+          <button class="color-pill ${state.farmingSide === "front" ? "active" : ""}" onclick="state.farmingSide='front'; renderApp();">正面（房源主打）</button>
+          <button class="color-pill ${state.farmingSide === "back" ? "active" : ""}" onclick="state.farmingSide='back'; renderApp();">背面（免费估价 CTA）</button>
+        </div>
+      </div>
+      <div class="fg"><label>目标派发社区</label><input class="inp" value="${state.farmingArea}" oninput="state.farmingArea=this.value; renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>区域成交战绩</label><textarea class="inp" oninput="state.farmingStats=this.value; renderActiveStudioCanvas();">${state.farmingStats}</textarea></div>
+    `;
+  }
+  if (state.mktSub === "report") {
+    return `
+      <div class="drawer-heading">📈 卖家每周战报数据</div>
+      <div class="row-2">
+        <div class="fg"><label>社媒曝光</label><input class="inp" value="${state.reportImpressions}" oninput="state.reportImpressions=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>视频播放</label><input class="inp" value="${state.reportViews}" oninput="state.reportViews=this.value; renderActiveStudioCanvas();" /></div>
+      </div>
+      <div class="row-2">
+        <div class="fg"><label>带看组数</label><input class="inp" value="${state.reportShowings}" oninput="state.reportShowings=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>开放屋访客</label><input class="inp" value="${state.reportVisitors}" oninput="state.reportVisitors=this.value; renderActiveStudioCanvas();" /></div>
+      </div>
+      <div class="fg"><label>本周反馈总结</label><textarea class="inp" style="min-height:110px;" oninput="state.reportNotes=this.value; renderActiveStudioCanvas();">${state.reportNotes}</textarea></div>
+    `;
+  }
+  if (state.mktSub === "cards") {
+    return `
+      <div class="drawer-heading">🪪 官方原版名片 (3.5" × 2")</div>
+      <div class="fg"><label>名片面</label>
+        <div class="colorway-pills">
+          <button class="color-pill ${state.cardSide === "back" ? "active" : ""}" onclick="state.cardSide='back'; renderApp();">背面（经纪信息）</button>
+          <button class="color-pill ${state.cardSide === "front" ? "active" : ""}" onclick="state.cardSide='front'; renderApp();">正面（公司 Logo）</button>
+        </div>
+      </div>
+      <div class="fg"><label>官方 4 色配色</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.cardColorway === k ? "active" : ""}" onclick="state.cardColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        </div>
+      </div>
+      <div class="fg"><label>切换经纪人</label>
+        <select class="inp" onchange="state.selectedAgentId=Number(this.value); renderApp();">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+    `;
+  }
+  if (state.mktSub === "signs") {
+    return `
+      <div class="drawer-heading">🪧 官方原版路牌 & A-Frame</div>
+      <div class="fg"><label>路牌版式（100% 还原原稿）</label>
+        <select class="inp" onchange="state.signType=this.value; renderApp();">
+          <option value="for_sale_sign" ${state.signType === "for_sale_sign" ? "selected" : ""}>For Sale Sign 竖版 (3:4)</option>
+          <option value="for_sale_square" ${state.signType === "for_sale_square" ? "selected" : ""}>For Sale Square 方版 (1:1)</option>
+          <option value="oh_a_frame" ${state.signType === "oh_a_frame" ? "selected" : ""}>Open House A-Frame (2:3)</option>
+          <option value="oh_lawn" ${state.signType === "oh_lawn" ? "selected" : ""}>Open House Lawn 草地横牌</option>
+          <option value="rider" ${state.signType === "rider" ? "selected" : ""}>Rider 顶部挂牌</option>
+        </select>
+      </div>
+      ${(state.signType === "oh_a_frame" || state.signType === "oh_lawn") ? `
+        <div class="fg"><label>箭头方向</label>
+          <div class="colorway-pills">
+            <button class="color-pill ${state.ohDirection === "right" ? "active" : ""}" onclick="state.ohDirection='right'; renderApp();">向右 &gt;&gt;&gt;</button>
+            <button class="color-pill ${state.ohDirection === "left" ? "active" : ""}" onclick="state.ohDirection='left'; renderApp();">向左 &lt;&lt;&lt;</button>
+          </div>
+        </div>
+      ` : `
+        <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
+      `}
+      <div class="fg"><label>官方 4 色配色</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+  return `<div class="drawer-heading">工具面板</div>`;
+}
+
+function renderSocialThumbPreview(tplId, l) {
+  const photo = (l.photos && l.photos[0]) || "";
+  const bgStyle = photo ? `background-image:url('${photo}');background-size:cover;background-position:center;` : `background:linear-gradient(135deg,#cbd5e1,#94a3b8);`;
+  if (tplId === "gradient_panel") {
+    return `<div class="tpl-thumb" style="display:flex;flex-direction:column;background:#fff;">
+      <div style="height:60%;${bgStyle}"></div>
+      <div style="padding:5px 7px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,0.85),#fff);margin-top:-10px;">
+        <div style="display:inline-block;background:#0f172a;color:#fff;font-size:6px;padding:1px 4px;border-radius:6px;font-weight:800;">JUST LISTED</div>
+        <div style="font-size:9px;font-weight:900;color:#0f172a;margin-top:2px;">${l.price || "$2,550"}</div>
+        <div style="font-size:6px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "photo_overlay") {
+    return `<div class="tpl-thumb" style="${bgStyle}position:relative;">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.05) 30%,rgba(10,18,32,0.88) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:7px;text-align:left;">
+        <div style="font-size:6px;color:#facc15;font-weight:800;">JUST LISTED</div>
+        <div style="font-size:9px;color:#fff;font-weight:900;">${l.price || "$2,550"}</div>
+        <div style="font-size:6px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "magazine_bold") {
+    return `<div class="tpl-thumb" style="display:flex;flex-direction:column;background:#0b0f17;">
+      <div style="height:56%;${bgStyle}"></div>
+      <div style="padding:5px 7px;text-align:left;">
+        <div style="font-size:8px;font-weight:900;color:#facc15;letter-spacing:0.3px;">JUST LISTED</div>
+        <div style="font-size:8px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
+        <div style="font-size:6px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "four_grid") {
+    return `<div class="tpl-thumb" style="display:flex;flex-direction:column;background:#fff;padding:3px;gap:3px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;height:56%;">
+        <div style="${bgStyle}border-radius:3px;"></div>
+        <div style="${bgStyle}border-radius:3px;"></div>
+        <div style="${bgStyle}border-radius:3px;"></div>
+        <div style="${bgStyle}border-radius:3px;"></div>
+      </div>
+      <div style="padding:2px 4px;text-align:left;">
+        <div style="font-size:8px;font-weight:900;color:#0f172a;">${l.price || "$2,550"}</div>
+        <div style="font-size:6px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "coming_soon") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#112041,#4b5a75);padding:5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="font-size:7px;font-weight:900;color:#fff;text-align:right;">官方原版</div>
+      <div style="height:54%;${bgStyle}border-radius:5px;"></div>
+      <div style="background:rgba(255,255,255,0.92);border-radius:4px;padding:3px 5px;font-size:6px;color:#112041;font-weight:700;">Coming Soon 传单</div>
+    </div>`;
+  }
+  return `<div class="tpl-thumb" style="background:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+    <div style="font-size:8px;font-weight:900;color:#112041;line-height:1.1;">READY<br/>TO SELL</div>
+    <div style="height:44%;${bgStyle}border-radius:14px 0 14px 0;border:2px solid #112041;"></div>
+    <div style="font-size:7px;font-weight:900;color:#112041;text-align:right;">YOUR HOME</div>
+  </div>`;
+}
+
+function renderSocialDrawerContent() {
+  const l = getCurrentListing();
+  const a = getCurrentAgent();
+  const copy = generateSocialCopy(l, a);
+  const tab = state.socialRailTab || "templates";
+
+  if (tab === "listings") {
+    return `
+      <div class="drawer-heading">🏠 选择公司房源</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${state.listings.map(x => `
+          <button type="button" onclick="state.selectedListingId=${x.id}; state.socialPhotoIndex=0; renderApp();"
+            style="text-align:left;padding:9px 10px;border-radius:10px;border:${x.id === l.id ? "2px solid #0b3b35" : "1px solid #e2e8f0"};background:${x.id === l.id ? "#f0fdf4" : "#fff"};cursor:pointer;">
+            <div style="font-size:0.8rem;font-weight:800;color:#0f172a;">${x.address}</div>
+            <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">${x.status} · ${x.price || ""} · MLS# ${x.mls_number || "-"}</div>
+          </button>
+        `).join("")}
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;" onclick="switchMainTab('listings')">➕ 去官网与房源新增 / 按 MLS# 建档</button>
+    `;
+  }
+
+  if (tab === "photos") {
+    const photos = l.photos || [];
+    return `
+      <div class="drawer-heading">🖼️ 房源照片（点击切换主图）</div>
+      ${photos.length === 0 ? `<p style="font-size:0.78rem;color:#64748b;margin-bottom:10px;">当前房源暂无照片，请点击下方上传。</p>` : `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          ${photos.map((src, idx) => `
+            <div onclick="state.socialPhotoIndex=${idx}; renderApp();"
+              style="border-radius:8px;overflow:hidden;border:${(state.socialPhotoIndex % photos.length) === idx ? "2px solid #0b3b35" : "1px solid #e2e8f0"};cursor:pointer;aspect-ratio:4/3;">
+              <img src="${src}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+          `).join("")}
+        </div>
+      `}
+      <div class="fg"><label>上传 / 追加房源照片</label>
+        <input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" />
+      </div>
+    `;
+  }
+
+  if (tab === "text") {
+    return `
+      <div class="drawer-heading">T 文字内容实时编辑</div>
+      ${state.socialTemplate === "wechat_moment" ? `
+        <div class="fg"><label>左上角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineTop=this.value; renderActiveStudioCanvas();">${state.momentHeadlineTop}</textarea></div>
+        <div class="fg"><label>右下角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineBottom=this.value; renderActiveStudioCanvas();">${state.momentHeadlineBottom}</textarea></div>
+      ` : `
+        <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>街道地址</label><input class="inp" value="${l.address || ""}" oninput="getCurrentListing().address=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>城市 / 区域</label><input class="inp" value="${l.city || ""}" oninput="getCurrentListing().city=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        <div class="row-3">
+          <div class="fg"><label>卧</label><input class="inp" value="${l.beds || ""}" oninput="getCurrentListing().beds=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+          <div class="fg"><label>卫</label><input class="inp" value="${l.baths || ""}" oninput="getCurrentListing().baths=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+          <div class="fg"><label>车位</label><input class="inp" value="${l.parking || ""}" oninput="getCurrentListing().parking=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        </div>
+        ${state.socialTemplate === "coming_soon" ? `
+          <div class="fg"><label>房源卖点（每行一条）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
+        ` : ""}
+      `}
+    `;
+  }
+
+  if (tab === "elements") {
+    return `
+      <div class="drawer-heading">🧩 元素开关与官方配色</div>
+      <div class="fg" style="display:flex;flex-direction:column;gap:10px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowAvatar ? "checked" : ""} onchange="state.socialShowAvatar=this.checked; renderActiveStudioCanvas();" />
+          显示出图经纪圆形头像（${a.name}）
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowQr ? "checked" : ""} onchange="state.socialShowQr=this.checked; renderActiveStudioCanvas();" />
+          显示个人二维码
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowDisclaimer ? "checked" : ""} onchange="state.socialShowDisclaimer=this.checked; renderActiveStudioCanvas();" />
+          显示底部经纪协会合规声明
+        </label>
+      </div>
+      <div class="fg" style="margin-top:14px;"><label>Avision 官方色系</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `
+            <button class="color-pill ${state.posterColorway === k ? "active" : ""}"
+              onclick="state.posterColorway='${k}'; renderApp();">
+              <span class="swatch" style="background:${v.primary};"></span>${v.name}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (tab === "upload") {
+    return `
+      <div class="drawer-heading">⬆️ 上传房源图 / 经纪头像</div>
+      <div class="fg"><label>上传当前房源照片（支持多选）</label>
+        <input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" />
+      </div>
+      <div class="fg"><label>上传 / 更换「${a.name}」的头像</label>
+        <input type="file" accept="image/*" class="inp" onchange="onUploadAgentImg(this, 'avatar_data')" />
+      </div>
+      <div class="fg"><label>上传「${a.name}」自定义二维码</label>
+        <input type="file" accept="image/*" class="inp" onchange="onUploadAgentImg(this, 'qr_data')" />
+      </div>
+    `;
+  }
+
+  if (tab === "copy") {
+    return `
+      <div class="drawer-heading">✍️ 一键生成社媒文案</div>
+      <div class="fg"><label>小红书 / IG 文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwXhs')">复制</button></label>
+        <textarea id="drwXhs" style="min-height:170px;">${copy.xhs}</textarea>
+      </div>
+      <div class="fg"><label>微信朋友圈文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwWx')">复制</button></label>
+        <textarea id="drwWx" style="min-height:100px;">${copy.wx}</textarea>
+      </div>
+    `;
+  }
+
+  // Default: "templates"
+  return `
+    <div class="drawer-heading">模板</div>
+    <div class="tpl-grid-2">
+      ${SOCIAL_TEMPLATES.map(tpl => `
+        <button type="button" class="tpl-card ${state.socialTemplate === tpl.id ? "active" : ""}"
+          onclick="state.socialTemplate='${tpl.id}'; renderApp();">
+          ${renderSocialThumbPreview(tpl.id, l)}
+          <div class="tpl-name">${tpl.name}</div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderMarketingSection() {
+  const activeGroup = MKT_GROUPS.find(g => g.id === state.mktGroup) || MKT_GROUPS[0];
+  const activeSub = activeGroup.items.find(i => i.id === state.mktSub) || activeGroup.items[0];
+  const isVault = state.mktSub === "vault";
+  const isSaved = state.mktSub === "saved";
+  const isSocialStudio = state.mktSub === "posters";
+  const curAgent = getCurrentAgent();
+  const curListing = getCurrentListing();
+
+  const hasPaging = state.mktSub === "ppt" || state.mktSub === "brochure" || state.mktSub === "farming";
+  let pageLabel = "";
+  if (state.mktSub === "ppt") pageLabel = `第 ${state.pptPage} / 8 页`;
+  if (state.mktSub === "brochure") pageLabel = `第 ${state.brochurePage} / 4 页`;
+  if (state.mktSub === "farming") pageLabel = state.farmingSide === "front" ? "第 1 / 2 页（正面）" : "第 2 / 2 页（背面）";
+
+  return `
+    <!-- Two-Tier Emily-Style Navigation -->
+    <div class="mkt-nav-shell no-print">
+      <div class="mkt-tier1">
+        ${MKT_GROUPS.map(g => `
+          <button class="tier1-btn ${state.mktGroup === g.id ? "active" : ""}" onclick="switchMktGroup('${g.id}')">
+            <span>${g.label}</span>
+            <span class="tier1-count">${g.items.length}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div class="mkt-tier2">
+        ${activeGroup.items.map(it => `
+          <button class="tier2-btn ${state.mktSub === it.id ? "active" : ""}" onclick="switchMktSub('${it.id}')">${it.label}</button>
+        `).join("")}
+      </div>
+    </div>
+
+    ${isVault ? `
+      <div class="card">
+        <h2>🎨 Avision Home 官方原版设计资产库（直接同步自 Google Drive / Avision Home，零修改）</h2>
+        <div class="assets-grid">
+          ${OFFICIAL_ASSETS.map(a => `
+            <div class="asset-card">
+              <img src="${a.url}" alt="${a.filename}" />
+              <div class="meta">
+                <div><span class="badge">${a.category}</span><div style="margin-top:4px;font-weight:700;">${a.filename}</div></div>
+                <a class="btn btn-sm btn-outline" href="${a.url}" download="${a.filename}">下载</a>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : isSaved ? `
+      <div class="card">
+        <h2>📁 已存营销素材快照（${state.savedAssets.length}）</h2>
+        ${state.savedAssets.length === 0 ? `<p style="color:#64748b;font-size:0.88rem;">暂无保存的素材。在任意设计工坊点击右上角「💾 存到素材库」即可保存到这里。</p>` : `
+          <div class="assets-grid">
+            ${state.savedAssets.map(s => `
+              <div class="asset-card">
+                <img src="${s.dataUrl}" alt="${s.title}" />
+                <div class="meta">
+                  <div><div style="font-weight:700;">${s.title}</div><div style="color:#64748b;font-size:0.7rem;">${s.date}</div></div>
+                  <div style="display:flex;gap:4px;">
+                    <a class="btn btn-sm btn-outline" href="${s.dataUrl}" download="Avision_${s.id}.png">下载</a>
+                    <button class="btn btn-sm btn-danger" onclick="deleteSavedSnapshot(${s.id})">删</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      </div>
+    ` : isSocialStudio ? `
+      <div class="studio-shell">
+        <div class="studio-banner no-print">
+          <div>
+            <div class="studio-banner-title">✨ 房源社交媒体设计工作台（Avision Home 品牌版）</div>
+            <div class="studio-banner-sub">自动同步 Avision 团队真实房源 · 10 种平台尺寸（朋友圈 / 小红书 / IG / FB）· 自由切换模板与样式 · 一键生成文案与高清图</div>
+          </div>
+          <div class="studio-banner-actions">
+            <button class="btn-banner" onclick="performUndo()">↩️ 撤销</button>
+            <button class="btn-banner" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
+            <button class="btn-banner-gold" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+          </div>
+        </div>
+        <div class="studio-controls-bar no-print">
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">类型</span>
+            <select class="ctrl-pill-dark" onchange="state.socialType=this.value; renderApp();">
+              ${SOCIAL_POST_TYPES.map(pt => `<option value="${pt.id}" ${state.socialType === pt.id ? "selected" : ""}>${pt.label}</option>`).join("")}
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">尺寸</span>
+            <select class="ctrl-pill-blue" onchange="state.socialSize=this.value; renderApp();">
+              ${SOCIAL_SIZES.map(sz => `<option value="${sz.id}" ${state.socialSize === sz.id ? "selected" : ""}>${sz.label}</option>`).join("")}
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">出图经纪</span>
+            <select class="ctrl-pill-agent" onchange="switchActiveAgent(this.value)">
+              ${state.agents.map(ag => `<option value="${ag.id}" ${ag.id === curAgent.id ? "selected" : ""}>${ag.name} (${ag.title})</option>`).join("")}
+            </select>
+          </div>
+          <span style="margin-left:auto;font-size:0.78rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>
+        </div>
+        <div class="studio-body">
+          <div class="icon-rail no-print">
+            <button class="rail-btn ${state.socialRailTab === "listings" ? "active" : ""}" onclick="state.socialRailTab='listings'; renderApp();"><span class="rico">🏠</span><span>房源</span></button>
+            <button class="rail-btn ${state.socialRailTab === "photos" ? "active" : ""}" onclick="state.socialRailTab='photos'; renderApp();"><span class="rico">🖼️</span><span>照片</span></button>
+            <button class="rail-btn ${state.socialRailTab === "templates" ? "active" : ""}" onclick="state.socialRailTab='templates'; renderApp();"><span class="rico">🎛️</span><span>模板</span></button>
+            <button class="rail-btn ${state.socialRailTab === "text" ? "active" : ""}" onclick="state.socialRailTab='text'; renderApp();"><span class="rico">T</span><span>文字</span></button>
+            <button class="rail-btn ${state.socialRailTab === "elements" ? "active" : ""}" onclick="state.socialRailTab='elements'; renderApp();"><span class="rico">🧩</span><span>元素</span></button>
+            <button class="rail-btn ${state.socialRailTab === "upload" ? "active" : ""}" onclick="state.socialRailTab='upload'; renderApp();"><span class="rico">⬆️</span><span>上传</span></button>
+            <button class="rail-btn ${state.socialRailTab === "copy" ? "active" : ""}" onclick="state.socialRailTab='copy'; renderApp();"><span class="rico">✍️</span><span>文案</span></button>
+          </div>
+          <div class="studio-drawer no-print">
+            ${renderSocialDrawerContent()}
+          </div>
+          <div class="checker-stage">
+            <canvas id="studioCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    ` : `
+      <div class="studio-shell">
+        <div class="studio-topbar no-print">
+          <div class="studio-title">
+            <span>${activeSub.label}</span>
+            ${hasPaging ? `
+              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else state.farmingSide='front'; renderApp();">‹ 上一页</button>
+              <span style="font-size:0.84rem;color:#475569;">${pageLabel}</span>
+              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else state.farmingSide='back'; renderApp();">下一页 ›</button>
+            ` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`}
+          </div>
+          <div class="studio-actions">
+            <div class="ctrl-group" style="margin-right:4px;">
+              <span class="ctrl-lbl">出图经纪</span>
+              <select class="ctrl-pill-agent" onchange="switchActiveAgent(this.value)">
+                ${state.agents.map(ag => `<option value="${ag.id}" ${ag.id === curAgent.id ? "selected" : ""}>${ag.name} (${ag.title})</option>`).join("")}
+              </select>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
+            <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
+            <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
+            <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+          </div>
+        </div>
+        <div class="studio-body">
+          <div class="icon-rail no-print">
+            <button class="rail-btn ${state.railTab === "edit" ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            <button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>
+            <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
+            <button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>
+          </div>
+          <div class="studio-drawer no-print">
+            ${renderDrawerContent()}
+          </div>
+          <div class="checker-stage">
+            <canvas id="studioCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    `}
+  `;
+}
+
+function renderListingsHomepage() {
+  const filtered = getFilteredListings();
+  const saleCount = state.listings.filter(l => l.deal_type !== "lease" && !(l.status || "").includes("SOLD")).length;
+  const leaseCount = state.listings.filter(l => l.deal_type === "lease" || (l.status || "").includes("LEASE")).length;
+  const soldCount = state.listings.filter(l => (l.status || "").includes("SOLD")).length;
+
+  return `
+    <div class="stats-row">
+      <div class="stat-card"><div class="lbl">公司正在出售（For Sale）</div><div class="val">${saleCount}</div><div class="sub">含即将上市 / Open House</div></div>
+      <div class="stat-card"><div class="lbl">公司正在出租（For Lease）</div><div class="val">${leaseCount}</div><div class="sub">住宅 / 公寓整租</div></div>
+      <div class="stat-card"><div class="lbl">近期已成交（Sold）</div><div class="val">${soldCount}</div><div class="sub">可用于喜报与战报展示</div></div>
+      <div class="stat-card"><div class="lbl">Brokerage 经纪团队</div><div class="val">${state.agents.length}</div><div class="sub">当前执业经纪：${getCurrentAgent().name}</div></div>
+    </div>
+
+    <div class="toolbar-card">
+      <div class="filter-pills">
+        ${[
+          ["all", `全部房源 (${state.listings.length})`],
+          ["sale", "🏷️ 出售中 For Sale"],
+          ["lease", "🔑 出租中 For Lease"],
+          ["coming", "✨ 即将上市"],
+          ["oh", "🏡 Open House"],
+          ["sold", "🏆 已成交 Sold"]
+        ].map(([id, lbl]) => `
+          <button class="filter-pill ${state.listingFilter === id ? "active" : ""}" onclick="state.listingFilter='${id}'; renderApp();">${lbl}</button>
+        `).join("")}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input class="inp" style="width:185px;" placeholder="搜索地址 / 城市 / MLS#..." value="${state.listingSearch}" oninput="state.listingSearch=this.value; renderApp();" />
+        <div style="display:flex;gap:6px;align-items:center;background:#f8fafc;padding:4px 6px;border-radius:10px;border:1px solid #cbd5e1;">
+          <input id="homeQuickMls" class="inp" style="width:150px;padding:6px 10px;border:none;background:transparent;" placeholder="输入 MLS# 直接建档..." onkeydown="if(event.key==='Enter') quickCreateByMls(this.value)" />
+          <button class="btn btn-sm btn-gold" onclick="quickCreateByMls(document.getElementById('homeQuickMls').value)">⚡ 按 MLS# 建立</button>
+        </div>
+        <button class="btn btn-primary" onclick="openListingModal(null)">➕ 新增公司房源</button>
+        <button class="btn btn-outline btn-sm" onclick="resetToCompanyListings()" title="重置为公司最新挂牌">🔄 同步公司挂牌</button>
+      </div>
+    </div>
+
+    <div class="listings-grid">
+      ${filtered.map(l => {
+        const s = (l.status || "").toUpperCase();
+        const badgeCls = s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : ""));
+        const thumb = (l.photos && l.photos[0]) ? `<img src="${l.photos[0]}" alt="${l.address}" />` : `<span>📷 暂未上传照片（可点编辑上传）</span>`;
+        return `
+          <div class="listing-card">
+            <div class="listing-thumb">
+              ${thumb}
+              <span class="status-badge ${badgeCls}">${l.status}</span>
+              ${l.price ? `<span class="price-tag">${l.price}</span>` : ""}
+            </div>
+            <div class="listing-body">
+              <div>
+                <div class="listing-title">${l.address}</div>
+                <div class="listing-sub">${l.city}  ·  MLS# ${l.mls_number || "-"}</div>
+              </div>
+              <div class="listing-specs">
+                <span>🛏 ${l.beds} 卧</span>
+                <span>🛁 ${l.baths} 卫</span>
+                <span>🚗 ${l.parking} 车位</span>
+                ${l.open_house_time ? `<span>⏰ ${l.open_house_time}</span>` : ""}
+              </div>
+              <div class="listing-status-row">
+                <label>快速改 Status：</label>
+                <select class="inp" onchange="changeListingStatus(${l.id}, this.value)">
+                  ${LISTING_STATUSES.map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                </select>
+              </div>
+              <div class="shortcut-bar">
+                <button class="btn btn-sm btn-primary" onclick="quickLaunch(${l.id}, 'posters')">✨ 生成海报</button>
+                <button class="btn btn-sm btn-outline" onclick="quickLaunch(${l.id}, 'brochure')">🏡 OH 册</button>
+                <button class="btn btn-sm btn-outline" onclick="quickLaunch(${l.id}, 'signs')">🪧 路牌</button>
+                <button class="btn btn-sm btn-outline" onclick="quickLaunch(${l.id}, 'report')">📈 战报</button>
+                <button class="btn btn-sm btn-outline" onclick="openListingModal(${l.id})">✏️</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteListing(${l.id})">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderAgentsTab() {
+  const a = getCurrentAgent();
+  return `
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin-bottom:2px;">👥 Avision Home 经纪人 Profile 库（助理出图一键切换）</h2>
+          <p style="font-size:0.8rem;color:#64748b;">点击任意经纪人卡片上的「✅ 设为当前出图经纪」，即可在海报、名片、For Sale 路牌、Open House 册、PPT 中自动套用该经纪人资料与头像。</p>
+        </div>
+        <button class="btn btn-sm btn-navy" onclick="clearAgentFormForNew()">➕ 准备新建经纪档案</button>
+      </div>
+      <div class="agents-roster-grid">
+        ${state.agents.map(ag => {
+          const isCur = ag.id === a.id;
+          const av = ag.avatar_data
+            ? `<img src="${ag.avatar_data}" alt="${ag.name}" class="agent-av-img" />`
+            : `<div class="agent-av-ph">${(ag.name || "A").slice(0, 2).toUpperCase()}</div>`;
+          return `
+            <div class="agent-roster-card ${isCur ? "active" : ""}">
+              <div style="display:flex;gap:12px;align-items:center;">
+                ${av}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;font-size:0.96rem;color:var(--navy);display:flex;align-items:center;gap:6px;">
+                    <span>${ag.name}</span>
+                    ${isCur ? `<span class="badge" style="background:var(--emily-green);color:#fff;">当前出图</span>` : ""}
+                  </div>
+                  <div style="font-size:0.74rem;color:#64748b;font-weight:700;">${ag.title || "BROKER"}</div>
+                  <div style="font-size:0.78rem;color:#334155;margin-top:4px;">📞 ${ag.phone || "-"} · 💬 ${ag.wechat || "-"}</div>
+                  <div style="font-size:0.74rem;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✉️ ${ag.email || "-"}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                <button class="btn btn-sm ${isCur ? "btn-primary" : "btn-outline"}" style="flex:1;" onclick="switchActiveAgent(${ag.id})">${isCur ? "✅ 当前使用中" : "🔄 切换为该经纪"}</button>
+                <button class="btn btn-sm btn-outline" onclick="switchActiveAgent(${ag.id})">✏️</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteAgentProfile(${ag.id})">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:20px;">
+      <div class="card">
+        <h2>✏️ 编辑当前经纪人 Profile（${a.name}）</h2>
+        <div class="fg"><label>切换要编辑的经纪人</label>
+          <select class="inp" onchange="switchActiveAgent(this.value)">
+            ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="fg"><label>姓名 Name</label><input id="aName" class="inp" value="${a.name || ""}"></div>
+          <div class="fg"><label>头衔 Title</label><input id="aTitle" class="inp" value="${a.title || "BROKER"}"></div>
+        </div>
+        <div class="row-2">
+          <div class="fg"><label>电话 Phone</label><input id="aPhone" class="inp" value="${a.phone || ""}"></div>
+          <div class="fg"><label>邮箱 Email</label><input id="aEmail" class="inp" value="${a.email || ""}"></div>
+        </div>
+        <div class="row-2">
+          <div class="fg"><label>Instagram</label><input id="aIg" class="inp" value="${a.instagram || ""}"></div>
+          <div class="fg"><label>微信号 WeChat</label><input id="aWechat" class="inp" value="${a.wechat || ""}"></div>
+        </div>
+        <div class="fg"><label>个人网站 / 二维码跳转链接</label><input id="aQrUrl" class="inp" value="${a.qr_url || "https://www.avisionhome.com"}"></div>
+        <div class="row-2">
+          <div class="fg"><label>上传经纪头像（用于名片与路牌）</label><input type="file" accept="image/*" class="inp" onchange="onUploadAgentImg(this, 'avatar_data')"></div>
+          <div class="fg"><label>上传自定义二维码（可选）</label><input type="file" accept="image/*" class="inp" onchange="onUploadAgentImg(this, 'qr_data')"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveAgentProfile(false)">💾 保存修改到当前经纪</button>
+          <button class="btn btn-navy" onclick="saveAgentProfile(true)">➕ 另存为新经纪人</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🏢 公司 Brokerage 固定信息</h2>
+        <p style="font-size:0.86rem;color:#475569;line-height:1.8;">
+          <strong>公司名称：</strong>${OFFICE.company} (${OFFICE.sub})<br/>
+          <strong>公司总机：</strong>${OFFICE.tel} / ${OFFICE.officeTel}<br/>
+          <strong>传真：</strong>${OFFICE.fax}<br/>
+          <strong>地址：</strong>${OFFICE.address}<br/>
+          <strong>合规免责声明：</strong>${OFFICE.disclaimer}
+        </p>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="switchMainTab('marketing'); switchMktSub('cards');">🪪 生成 ${a.name} 的官方名片</button>
+          <button class="btn btn-outline" onclick="switchMainTab('marketing'); switchMktSub('signs');">🪧 生成 ${a.name} 的 For Sale 路牌</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderListingModal() {
+  if (!state.showListingModal) return "";
+  const isNew = !state.editingListingId;
+  const l = isNew ? { address: "", city: "万锦市 Markham", price: "", status: "FOR SALE", mls_number: "", beds: "3", baths: "2", parking: "1", open_house_time: "", highlights: "", agent_id: getCurrentAgent().id }
+    : (state.listings.find(x => x.id === state.editingListingId) || {});
+  return `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeListingModal()">
+      <div class="modal-box">
+        <h2 style="margin-bottom:12px;color:var(--navy);">${isNew ? "➕ 新增公司出售 / 出租房源" : "✏️ 编辑房源信息"}</h2>
+
+        ${isNew ? `
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+            <div style="font-size:0.82rem;font-weight:800;color:#0b3b35;margin-bottom:8px;">⚡ 方式一：输入 MLS# 快速建档</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="mQuickMls" class="inp" style="flex:1;min-width:160px;background:#fff;" placeholder="输入 MLS#，如 C14250870 或 N14136176" onkeydown="if(event.key==='Enter') lookupMlsAndFill(this.value)" />
+              <button type="button" class="btn btn-sm btn-outline" onclick="lookupMlsAndFill()">🔍 查询填充</button>
+              <button type="button" class="btn btn-sm btn-gold" onclick="quickCreateByMls()">⚡ 仅凭 MLS# 直接建立</button>
+            </div>
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span style="font-size:0.74rem;color:#475569;font-weight:600;">📋 或从 MLS / 挂牌页面复制整段文字粘贴到这里，自动提取字段：</span>
+                <button type="button" class="btn btn-sm btn-outline" style="padding:3px 10px;font-size:0.72rem;" onclick="parseMlsPastedText()">✨ 智能解析填充</button>
+              </div>
+              <textarea id="mPasteRaw" class="inp" style="min-height:48px;background:#fff;font-size:0.76rem;" placeholder="粘贴例如：20 Prince Arthur Ave #5F, Toronto, ON · $2,550/mo · MLS® C14250870 · 1 Bed 1 Bath"></textarea>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="row-2">
+          <div class="fg"><label>街道地址 Address</label><input id="mAddr" class="inp" value="${l.address || ""}"></div>
+          <div class="fg"><label>城市 City</label><input id="mCity" class="inp" value="${l.city || ""}"></div>
+        </div>
+        <div class="row-3">
+          <div class="fg"><label>状态 Status</label>
+            <select id="mStatus" class="inp">
+              ${LISTING_STATUSES.map(s => `<option ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div class="fg"><label>价格 Price</label><input id="mPrice" class="inp" value="${l.price || ""}" placeholder="$1,680,000 或 $3,500/mo"></div>
+          <div class="fg"><label>MLS#</label><input id="mMls" class="inp" value="${l.mls_number || ""}"></div>
+        </div>
+        <div class="row-3">
+          <div class="fg"><label>卧室 Beds</label><input id="mBeds" class="inp" value="${l.beds || "3"}"></div>
+          <div class="fg"><label>卫浴 Baths</label><input id="mBaths" class="inp" value="${l.baths || "2"}"></div>
+          <div class="fg"><label>车位 Parking</label><input id="mPark" class="inp" value="${l.parking || "1"}"></div>
+        </div>
+        <div class="row-2">
+          <div class="fg"><label>Open House 时间（可选）</label><input id="mOh" class="inp" value="${l.open_house_time || ""}"></div>
+          <div class="fg"><label>负责经纪人 Agent</label>
+            <select id="mAgent" class="inp">
+              ${state.agents.map(ag => `<option value="${ag.id}" ${(l.agent_id || getCurrentAgent().id) === ag.id ? "selected" : ""}>${ag.name} (${ag.title})</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>核心卖点（每行一条）</label><textarea id="mHigh">${l.highlights || ""}</textarea></div>
+        <div class="fg"><label>上传房源照片（支持多选）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadModalPhotos(this)"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button class="btn btn-outline" onclick="closeListingModal()">取消</button>
+          <button class="btn btn-primary" onclick="saveListingModal()">💾 保存房源</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderApp() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <header class="topbar no-print">
+      <div class="brand">
+        <img src="${window.AVISION_LOGO_DATA_URL || '../design_assets/logo/avision_logo_transparent.png'}" alt="AVISION HOME" />
+        <div class="brand-text">
+          <h1>AVISION HOME REALTY INC.</h1>
+          <p>Brokerage 房源中心 & 营销设计工作台（保留公司原版设计）</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab ${state.mainTab === "listings" ? "active" : ""}" onclick="switchMainTab('listings')">🏠 官网与房源</button>
+        <button class="nav-tab ${state.mainTab === "marketing" ? "active" : ""}" onclick="switchMainTab('marketing')">📣 营销与设计</button>
+        <button class="nav-tab ${state.mainTab === "agents" ? "active" : ""}" onclick="switchMainTab('agents')">👤 经纪 Profile</button>
+      </nav>
+    </header>
+    <main class="container ${state.mainTab === "marketing" ? "container-fullscreen" : ""}">
+      ${state.mainTab === "listings" ? renderListingsHomepage() : ""}
+      ${state.mainTab === "marketing" ? renderMarketingSection() : ""}
+      ${state.mainTab === "agents" ? renderAgentsTab() : ""}
+    </main>
+    ${renderListingModal()}
+  `;
+
+  if (state.mainTab === "marketing" && state.mktSub !== "vault" && state.mktSub !== "saved") {
+    renderActiveStudioCanvas();
+  }
+}
+
+(async function init() {
+  state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
+  state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
+  state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
+  state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
+  if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
+  if (state.listings[0]) state.selectedListingId = state.listings[0].id;
+  renderApp();
+})();
