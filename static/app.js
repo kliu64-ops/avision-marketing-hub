@@ -1043,6 +1043,25 @@ function getSocialMeta(listing, tplOverride) {
   const pt = SOCIAL_POST_TYPES.find(t => t.id === state.socialType) || SOCIAL_POST_TYPES[0];
   const customBadge = (state.socialCustomBadge || "").trim();
   const lang = getSocialLang(tplOverride);
+  const activeTpl = tplOverride || state.socialTemplate;
+  const isComingSoon = state.socialType === "coming_soon" || activeTpl === "coming_soon";
+  const askVal = formatPriceForLang(listing.price, lang);
+  const soldRaw = (listing.sold_price || "").trim() || listing.price;
+  const soldVal = formatPriceForLang(soldRaw, lang);
+
+  let price = askVal;
+  let priceSub = "";
+  if (isComingSoon) {
+    price = "";
+    priceSub = "";
+  } else if (state.socialType === "sold") {
+    price = soldVal ? (lang === "en" ? `SOLD ${soldVal}` : `成交价 ${soldVal}`) : "";
+    priceSub = "";
+  } else if (state.socialType === "sold_over") {
+    price = soldVal ? (lang === "en" ? `SOLD ${soldVal}` : `成交价 ${soldVal}`) : "";
+    priceSub = askVal ? (lang === "en" ? `Asking ${askVal}` : `原叫价 ${askVal}`) : "";
+  }
+
   return {
     W: sz.w,
     H: sz.h,
@@ -1050,7 +1069,8 @@ function getSocialMeta(listing, tplOverride) {
     badge: customBadge || (lang === "en" ? pt.badgeEn : pt.badgeZh),
     badgeColor: pt.color,
     city: formatCityForLang(listing.city, lang),
-    price: formatPriceForLang(listing.price, lang),
+    price,
+    priceSub,
     specs: lang === "en"
       ? `${listing.beds || 1} Bed · ${listing.baths || 1} Bath · ${listing.parking || 0} Parking`
       : `${listing.beds || 1} 卧 · ${listing.baths || 1} 卫 · ${listing.parking || 0} 车位`
@@ -1126,7 +1146,7 @@ async function renderActiveStudioCanvas() {
 
 // Emily-Style Template 1: 渐变面板 (Gradient Panel)
 async function renderGradientPanel(canvas, listing, agent, cw) {
-  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, priceSub, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1163,21 +1183,29 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     ctx.restore();
 
     ctx.fillStyle = "#0f172a";
-    drawFittedText(ctx, price, lx, padY + 128 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 66 * scale, 34 * scale);
-    drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, padY + 184 * scale, maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
+    if (price) {
+      drawFittedText(ctx, price, lx, padY + 122 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 62 * scale, 30 * scale);
+      if (priceSub) {
+        ctx.fillStyle = "#b45309";
+        drawFittedText(ctx, priceSub, lx, padY + 158 * scale, maxColW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+      }
+    }
+    const wOff = price ? (priceSub ? 200 : 180) : 112;
+    ctx.fillStyle = "#0f172a";
+    drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, padY + wOff * scale, maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
     ctx.fillStyle = "#475569";
-    drawFittedText(ctx, city, lx, padY + 224 * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 15 * scale);
-    drawFittedText(ctx, specs, lx, padY + 266 * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 14 * scale);
+    drawFittedText(ctx, city, lx, padY + (wOff + 40) * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 15 * scale);
+    drawFittedText(ctx, specs, lx, padY + (wOff + 82) * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 14 * scale);
 
-    const avR = Math.round(62 * scale);
-    const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(36 * scale)) : 0;
+    const avR = Math.round(84 * scale);
+    const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(32 * scale)) : 0;
     const footMaxW = Math.max(120, maxColW - avReserve);
     ctx.fillStyle = "#1e293b";
-    drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 92 * scale, footMaxW, s => `700 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
+    drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 98 * scale, footMaxW, s => `700 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
     ctx.fillStyle = "#64748b";
-    drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 56 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 19 * scale, 12 * scale);
+    drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 62 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 19 * scale, 12 * scale);
 
-    await drawAgentCircleAvatar(ctx, agent, W - 40 * scale - avR, H - 96 * scale, avR, accent);
+    await drawAgentCircleAvatar(ctx, agent, W - 36 * scale - avR, H - 108 * scale, avR, accent);
     return;
   }
 
@@ -1206,17 +1234,26 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
   drawFittedText(ctx, badge, lx + 22 * scale, topY + 30 * scale, bw - 44 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 22 * scale, 14 * scale);
   ctx.restore();
 
+  const avR = Math.round(118 * scale);
+  const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(28 * scale)) : 0;
+  const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
+  const textMaxW = Math.max(200, fullW - (state.socialShowAvatar ? avR * 2 + Math.round(24 * scale) : 0));
+  const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
+
   ctx.fillStyle = "#0f172a";
-  drawFittedText(ctx, price, lx, topY + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 74 * scale, 36 * scale);
-  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, topY + 174 * scale, fullW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
+  if (price) {
+    drawFittedText(ctx, price, lx, topY + 118 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 68 * scale, 32 * scale);
+    if (priceSub) {
+      ctx.fillStyle = "#b45309";
+      drawFittedText(ctx, priceSub, lx, topY + 152 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+    }
+  }
+  const pOff = price ? (priceSub ? 192 : 172) : 108;
+  ctx.fillStyle = "#0f172a";
+  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, topY + pOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
 
   ctx.fillStyle = "#475569";
-  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, topY + 216 * scale, fullW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
-
-  const avR = Math.round(82 * scale);
-  const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(26 * scale)) : 0;
-  const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
-  const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, topY + (pOff + 42) * scale, textMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
 
   const sepY = H - Math.round(135 * scale);
   ctx.strokeStyle = "#e2e8f0";
@@ -1233,7 +1270,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     drawFittedText(ctx, OFFICE.disclaimer, lx, H - 18 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 14 * scale, 10 * scale);
   }
 
-  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(150 * scale), avR, accent);
   if (state.socialShowQr) {
     const qrSz = Math.round(92 * scale);
     const qrX = state.socialShowAvatar ? (W - lx - avR * 2 - qrSz - 18 * scale) : (W - lx - qrSz);
@@ -1243,7 +1280,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
 
 // Emily-Style Template 2: 照片叠字 (Photo Overlay)
 async function renderPhotoOverlay(canvas, listing, agent, cw) {
-  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, priceSub, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1270,9 +1307,10 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
 
   const lx = Math.round(54 * scale);
   const fullW = W - lx * 2;
-  const avR = Math.round(82 * scale);
+  const avR = Math.round(116 * scale);
   const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(28 * scale)) : 0;
   const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
+  const textMaxW = Math.max(200, fullW - (state.socialShowAvatar ? avR * 2 + Math.round(24 * scale) : 0));
   const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
   const by = H - Math.round(335 * scale);
 
@@ -1287,17 +1325,25 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
   ctx.restore();
 
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, price, lx, by + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 76 * scale, 38 * scale);
-  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, by + 174 * scale, fullW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
+  if (price) {
+    drawFittedText(ctx, price, lx, by + 118 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 70 * scale, 32 * scale);
+    if (priceSub) {
+      ctx.fillStyle = "#fde047";
+      drawFittedText(ctx, priceSub, lx, by + 152 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+    }
+  }
+  const oOff = price ? (priceSub ? 192 : 172) : 106;
+  ctx.fillStyle = "#ffffff";
+  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, by + oOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
   ctx.fillStyle = "rgba(255,255,255,0.86)";
-  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, by + 214 * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, by + (oOff + 40) * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
 
   ctx.fillStyle = "#facc15";
   drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 78 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
   ctx.fillStyle = "rgba(255,255,255,0.8)";
   drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 44 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
 
-  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(148 * scale), avR, accent);
   if (state.socialShowQr) {
     const qrSz = Math.round(90 * scale);
     const qrX = state.socialShowAvatar ? (W - lx - avR * 2 - qrSz - 18 * scale) : (W - lx - qrSz);
@@ -1307,7 +1353,7 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
 
 // Emily-Style Template 3: 杂志大字 (Magazine Bold)
 async function renderMagazineBold(canvas, listing, agent, cw) {
-  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, priceSub, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1323,7 +1369,7 @@ async function renderMagazineBold(canvas, listing, agent, cw) {
 
   const lx = Math.round(54 * scale);
   const fullW = W - lx * 2;
-  const avR = Math.round(80 * scale);
+  const avR = Math.round(112 * scale);
   const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(28 * scale)) : 0;
   const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
   const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
@@ -1333,18 +1379,24 @@ async function renderMagazineBold(canvas, listing, agent, cw) {
   drawFittedText(ctx, headText, lx, splitY + 84 * scale, fullW, s => `900 ${s}px Impact, 'Arial Narrow', -apple-system, sans-serif`, 76 * scale, 38 * scale);
 
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, price, lx, splitY + 150 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 56 * scale, 30 * scale);
-
+  if (price) {
+    drawFittedText(ctx, price, lx, splitY + 148 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 54 * scale, 28 * scale);
+    if (priceSub) {
+      ctx.fillStyle = "#fde047";
+      drawFittedText(ctx, priceSub, lx, splitY + 180 * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 22 * scale, 13 * scale);
+    }
+  }
+  const mOff = price ? (priceSub ? 218 : 200) : 142;
   ctx.fillStyle = "#e2e8f0";
-  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, lx, splitY + 200 * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
+  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, lx, splitY + mOff * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
 
   ctx.fillStyle = "#94a3b8";
-  drawFittedText(ctx, `${specs}  |  MLS® ${listing.mls_number || "-"}`, lx, splitY + 240 * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
+  drawFittedText(ctx, `${specs}  |  MLS® ${listing.mls_number || "-"}`, lx, splitY + (mOff + 40) * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
 
   ctx.fillStyle = "#ffffff";
   drawFittedText(ctx, `${agent.name} · ${OFFICE.company} · ${agent.phone}`, lx, H - 46 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 23 * scale, 13 * scale);
 
-  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
+  await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(146 * scale), avR, accent);
   if (state.socialShowQr) {
     const qrSz = Math.round(88 * scale);
     const qrX = state.socialShowAvatar ? (W - lx - avR * 2 - qrSz - 18 * scale) : (W - lx - qrSz);
@@ -1931,7 +1983,7 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
     drawFittedText(ctx, city, rx, pad + Math.round(268 * scale), maxColW, s => `500 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
     drawFittedText(ctx, specs, rx, pad + Math.round(304 * scale), maxColW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 13 * scale);
 
-    const avR = Math.round(44 * scale);
+    const avR = Math.round(64 * scale);
     const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(24 * scale) : 0);
     await drawAgentCircleAvatar(ctx, agent, rx + avR, avY, avR, cw.secondary);
     const tx = state.socialShowAvatar ? rx + avR * 2 + Math.round(18 * scale) : rx;
@@ -1997,7 +2049,7 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
   ctx.fillStyle = cw.secondary;
   drawFittedText(ctx, specs, pad, fy + Math.round(96 * scale), fullW, s => `600 ${s}px -apple-system, sans-serif`, 21 * scale, 14 * scale);
 
-  const avR = Math.round(46 * scale);
+  const avR = Math.round(72 * scale);
   const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(20 * scale) : 0);
   await drawAgentCircleAvatar(ctx, agent, pad + avR, avY, avR, cw.secondary);
   const tx = state.socialShowAvatar ? pad + avR * 2 + Math.round(18 * scale) : pad;
@@ -3108,14 +3160,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   drawCoverImage(ctx, photoImg, 56, 206, W - 112, 835);
   ctx.restore();
 
-  if (listing.price) {
-    ctx.save();
-    roundRectPath(ctx, 84, 954, 380, 62, 16);
-    ctx.fillStyle = "rgba(17, 32, 65, 0.88)"; ctx.fill();
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
-    ctx.fillText(formatPriceForLang(listing.price, "en"), 110, 996);
-    ctx.restore();
-  }
+  // 即将上市模板不显示价格
 
   ctx.save();
   roundRectPath(ctx, 88, 1082, W - 176, 300, 28);
@@ -4670,8 +4715,8 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="height:60%;${bgStyle}"></div>
       <div style="padding:5px 7px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,0.85),#fff);margin-top:-10px;">
         <div style="display:inline-block;background:#0f172a;color:#fff;font-size:6px;padding:1px 4px;border-radius:6px;font-weight:800;">${meta.badge}</div>
-        <div style="font-size:9px;font-weight:900;color:#0f172a;margin-top:2px;">${l.price || "$2,550"}</div>
-        <div style="font-size:6px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
+        ${meta.price ? `<div style="font-size:8px;font-weight:900;color:#0f172a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.price}</div>` : ""}
+        <div style="font-size:6px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${l.address || ""}</div>
       </div>
     </div>`;
   }
@@ -4679,7 +4724,7 @@ function renderSocialThumbPreview(tplId, l) {
     return `<div class="tpl-thumb" style="${bgStyle}position:relative;">
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.05) 30%,rgba(10,18,32,0.88) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:7px;text-align:left;">
         <div style="font-size:6px;color:#facc15;font-weight:800;">${meta.badge}</div>
-        <div style="font-size:9px;color:#fff;font-weight:900;">${l.price || "$2,550"}</div>
+        ${meta.price ? `<div style="font-size:8px;color:#fff;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.price}</div>` : ""}
         <div style="font-size:6px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
       </div>
     </div>`;
@@ -4689,7 +4734,7 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="height:56%;${bgStyle}"></div>
       <div style="padding:5px 7px;text-align:left;">
         <div style="font-size:8px;font-weight:900;color:#facc15;letter-spacing:0.3px;">${meta.badge}</div>
-        <div style="font-size:8px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
+        ${meta.price ? `<div style="font-size:8px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.price}</div>` : ""}
         <div style="font-size:6px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
       </div>
     </div>`;
@@ -4874,7 +4919,18 @@ function renderSocialDrawerContent() {
         <div class="fg"><label>右下角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineBottom=this.value; renderActiveStudioCanvas();">${state.momentHeadlineBottom}</textarea></div>
       ` : `
         <div class="fg"><label>角标文案（留空则自动按类型显示）</label><input class="inp" value="${state.socialCustomBadge || ""}" placeholder="例如：JUST LISTED · 独家代理" oninput="state.socialCustomBadge=this.value; renderActiveStudioCanvas();" /></div>
-        <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        ${(state.socialType === "coming_soon" || state.socialTemplate === "coming_soon") ? `
+          <div style="font-size:0.75rem;color:#64748b;background:#f1f5f9;padding:7px 10px;border-radius:8px;margin-bottom:10px;">✨ 即将上市模板不显示价格</div>
+        ` : state.socialType === "sold" ? `
+          <div class="fg"><label>成交价 (Sold Price · 仅显示成交价)</label><input class="inp" value="${l.sold_price || ""}" placeholder="例如：${l.price || "$898,000"}" oninput="getCurrentListing().sold_price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        ` : state.socialType === "sold_over" ? `
+          <div class="row-2">
+            <div class="fg"><label>原叫价 (Asking)</label><input class="inp" value="${l.price || ""}" placeholder="$898,000" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+            <div class="fg"><label>成交价 (Sold)</label><input class="inp" value="${l.sold_price || ""}" placeholder="$950,000" oninput="getCurrentListing().sold_price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+          </div>
+        ` : `
+          <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+        `}
         <div class="fg"><label>街道地址</label><input class="inp" value="${l.address || ""}" oninput="getCurrentListing().address=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         <div class="fg"><label>城市 / 区域</label><input class="inp" value="${l.city || ""}" oninput="getCurrentListing().city=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         <div class="row-3">
