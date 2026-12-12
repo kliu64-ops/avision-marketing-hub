@@ -618,8 +618,9 @@ const state = {
   momentHeadlineBottom: "YOUR\nHOME",
 
   weeklyTitle: "本周精选房源合集",
-  weeklySub: "AVISION HOME REALTY INC. · 周度推荐",
-  weeklyIds: [1, 2, 3, 4],
+  weeklySub: "AVISION HOME REALTY INC. · 官方房源合集",
+  weeklyScope: "active",
+  weeklyIds: [1, 2, 3, 4, 5, 6],
 
   holidayTheme: "christmas", // christmas | lunar | rate_cut | buyer_tips
   holidayTitle: "MERRY CHRISTMAS\n& HAPPY NEW YEAR",
@@ -3041,8 +3042,30 @@ async function renderSoldPoster(canvas, listing, agent, cw) {
 }
 
 // 2. Weekly Picks Multi-Listing Collage
+function getWeeklyPicks() {
+  const scope = state.weeklyScope || "active";
+  if (scope === "all") return state.listings;
+  if (scope === "sold_leased") {
+    return state.listings.filter(l => {
+      const s = (l.status || "").toUpperCase();
+      return s.includes("SOLD") || s.includes("LEASED");
+    });
+  }
+  if (scope === "custom") {
+    const picked = state.listings.filter(l => (state.weeklyIds || []).includes(l.id));
+    return picked.length ? picked : state.listings.slice(0, 6);
+  }
+  return state.listings.filter(l => {
+    const s = (l.status || "").toUpperCase();
+    return !s.includes("SOLD") && !s.includes("LEASED");
+  });
+}
+
 async function renderWeeklyPicks(canvas, agent, cw) {
-  const W = 1200, H = 1600;
+  const picks = getWeeklyPicks();
+  const rows = Math.max(1, Math.ceil(picks.length / 2));
+  const footerY = 256 + rows * 550 + 18;
+  const W = 1200, H = footerY + 180;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -3075,13 +3098,12 @@ async function renderWeeklyPicks(canvas, agent, cw) {
   ctx.font = "900 54px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText(state.weeklyTitle || "本周精选房源合集", W - 54, 118);
   ctx.font = "600 24px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
-  ctx.fillText(state.weeklySub || OFFICE.company, W - 54, 168);
+  ctx.fillText(state.weeklySub || `${OFFICE.company} · 共 ${picks.length} 套精选`, W - 54, 168);
   ctx.textAlign = "left";
 
-  const picks = state.listings.slice(0, 4);
   for (let i = 0; i < picks.length; i++) {
     const col = i % 2, row = Math.floor(i / 2);
-    const x = 54 + col * 560, y = 260 + row * 560, cardW = 532, cardH = 520;
+    const x = 54 + col * 560, y = 256 + row * 550, cardW = 532, cardH = 520;
     const item = picks[i];
     ctx.save(); roundRectPath(ctx, x, y, cardW, cardH, 22);
     ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
@@ -3090,25 +3112,31 @@ async function renderWeeklyPicks(canvas, agent, cw) {
     ctx.save(); roundRectPath(ctx, x + 16, y + 16, cardW - 32, 310, 16); ctx.clip();
     drawCoverImage(ctx, img, x + 16, y + 16, cardW - 32, 310, item.address); ctx.restore();
 
-    ctx.save(); roundRectPath(ctx, x + 30, y + 30, 175, 40, 20);
-    ctx.fillStyle = accent; ctx.fill(); ctx.restore();
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 18px -apple-system, sans-serif";
-    ctx.fillText(item.status || "FOR SALE", x + 48, y + 57);
+    const st = (item.status || "FOR SALE").toUpperCase();
+    const stColor = st.includes("SOLD") ? "#b45309" : (st.includes("LEASED") ? "#0f766e" : (st.includes("LEASE") ? "#1e3a8a" : accent));
+    ctx.font = "800 18px -apple-system, sans-serif";
+    const badgeW = Math.max(132, Math.ceil(ctx.measureText(st).width) + 36);
+    ctx.save(); roundRectPath(ctx, x + 30, y + 30, badgeW, 40, 20);
+    ctx.fillStyle = stColor; ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(st, x + 48, y + 57);
 
-    ctx.fillStyle = accent; ctx.font = "800 30px -apple-system, sans-serif";
-    ctx.fillText(item.address, x + 22, y + 372);
-    ctx.fillStyle = "#0b3b35"; ctx.font = "900 32px -apple-system, sans-serif";
+    ctx.fillStyle = accent; ctx.font = "800 28px -apple-system, sans-serif";
+    ctx.fillText((item.address || "").slice(0, 28), x + 22, y + 372);
+    ctx.fillStyle = "#0b3b35"; ctx.font = "900 30px -apple-system, sans-serif";
     ctx.fillText(item.price || "", x + 22, y + 418);
-    ctx.fillStyle = "#64748b"; ctx.font = "600 22px -apple-system, sans-serif";
-    ctx.fillText(`${item.city} · ${item.beds}卧 ${item.baths}卫 ${item.parking}车位`, x + 22, y + 468);
+    ctx.fillStyle = "#64748b"; ctx.font = "600 21px -apple-system, sans-serif";
+    ctx.fillText(`${item.city} · ${item.beds}卧 ${item.baths}卫 ${item.parking}车位`.slice(0, 34), x + 22, y + 468);
   }
 
-  ctx.fillStyle = accent; ctx.fillRect(0, 1420, W, 180);
-  ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
-  ctx.fillText(`预约看房联系：${agent.name} (${agent.title})  ·  ${agent.phone}`, 54, 1495);
-  ctx.font = "500 22px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
-  ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 54, 1540);
-  drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 184, 1445, 130);
+  ctx.fillStyle = accent; ctx.fillRect(0, footerY, W, 180);
+  ctx.fillStyle = "#ffffff"; ctx.font = "800 30px -apple-system, sans-serif";
+  ctx.fillText(`咨询 / 预约看房：${OFFICE.company}  ·  ${OFFICE.tel}`, 54, footerY + 66);
+  ctx.font = "600 22px -apple-system, sans-serif"; ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(`Office: ${OFFICE.officeTel}  ·  Fax: ${OFFICE.fax}`, 54, footerY + 110);
+  ctx.font = "500 20px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`${OFFICE.address}  ·  www.avisionhome.com`, 54, footerY + 148);
+  drawQR(ctx, "https://www.avisionhome.com", W - 184, footerY + 25, 130);
 }
 
 // 3. Holiday & Real Estate Tips Poster
@@ -4076,11 +4104,33 @@ function renderDrawerContent() {
     `;
   }
   if (state.mktSub === "weekly") {
+    const activeCnt = state.listings.filter(x => !((x.status || "").toUpperCase().includes("SOLD") || (x.status || "").toUpperCase().includes("LEASED"))).length;
+    const slCnt = state.listings.filter(x => (x.status || "").toUpperCase().includes("SOLD") || (x.status || "").toUpperCase().includes("LEASED")).length;
     return `
       <div class="drawer-heading">📋 周选合集设置</div>
       <div class="fg"><label>合集主标题</label><input class="inp" value="${state.weeklyTitle}" onfocus="pushUndo()" oninput="state.weeklyTitle=this.value; renderActiveStudioCanvas();" /></div>
       <div class="fg"><label>副标题</label><input class="inp" value="${state.weeklySub}" onfocus="pushUndo()" oninput="state.weeklySub=this.value; renderActiveStudioCanvas();" /></div>
-      <p style="font-size:0.76rem;color:#64748b;">自动展示公司房源库前 4 套在售/在租精选房源。</p>
+      <div class="fg"><label>展示房源范围</label>
+        <select class="inp" onchange="state.weeklyScope=this.value; renderApp();">
+          <option value="active" ${state.weeklyScope === "active" ? "selected" : ""}>🏷️ 在售 + 在租精选 (${activeCnt} 套)</option>
+          <option value="sold_leased" ${state.weeklyScope === "sold_leased" ? "selected" : ""}>🏆 已售 + 已租战报 (${slCnt} 套)</option>
+          <option value="all" ${state.weeklyScope === "all" ? "selected" : ""}>🏢 公司全部房源 (${state.listings.length} 套)</option>
+          <option value="custom" ${state.weeklyScope === "custom" ? "selected" : ""}>✅ 自定义勾选 (${(state.weeklyIds || []).length} 套)</option>
+        </select>
+      </div>
+      <div class="fg"><label>自定义勾选房源（勾选即切换为自定义）</label>
+        <div style="max-height:220px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc;display:flex;flex-direction:column;gap:6px;">
+          ${state.listings.map(x => {
+            const checked = (state.weeklyIds || []).includes(x.id);
+            return `<label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:#334155;cursor:pointer;">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="state.weeklyScope='custom'; if(this.checked){if(!state.weeklyIds.includes(${x.id}))state.weeklyIds.push(${x.id});}else{state.weeklyIds=state.weeklyIds.filter(id=>id!==${x.id});} renderApp();" />
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${x.address}</span>
+              <span style="font-size:0.68rem;color:#64748b;">${x.status}</span>
+            </label>`;
+          }).join("")}
+        </div>
+      </div>
+      <p style="font-size:0.75rem;color:#64748b;">底部统一展示 Avision Home 公司官方电话、传真与官网二维码。</p>
     `;
   }
   if (state.mktSub === "holiday") {
