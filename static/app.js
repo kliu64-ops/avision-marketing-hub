@@ -110,7 +110,7 @@ const OFFICIAL_ASSETS = [
 ];
 
 const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
-const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v7";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v9";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
 const DEFAULT_AGENTS = [
@@ -231,7 +231,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14148674",
     address: "75 Billes Heights #333",
     city: "北约克 North York",
-    price: "已租 Leased",
+    price: "挂牌 $2,750 / mo · 已租",
     status: "LEASED",
     deal_type: "lease",
     beds: "2",
@@ -247,7 +247,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14151738",
     address: "101 Erskine Ave #1111",
     city: "多伦多 Toronto (Mount Pleasant West)",
-    price: "已租 Leased",
+    price: "挂牌 $2,000 / mo · 已租",
     status: "LEASED",
     deal_type: "lease",
     beds: "1",
@@ -279,7 +279,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C12726806",
     address: "4911 - 12 York St",
     city: "多伦多 Toronto (Financial District)",
-    price: "已售 Sold",
+    price: "$530,000 · 已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "1+1",
@@ -311,7 +311,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "N12895580",
     address: "26 Andrew Hill Dr",
     city: "旺市 Vaughan",
-    price: "已售 Sold",
+    price: "$1,511,000 · 已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "4+1",
@@ -327,7 +327,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "N13637550",
     address: "28 Prince Regent St #120",
     city: "万锦市 Markham (Cathedraltown)",
-    price: "已租 Leased",
+    price: "$3,000 / mo · 已租",
     status: "LEASED",
     deal_type: "lease",
     beds: "3",
@@ -355,22 +355,6 @@ const DEFAULT_LISTINGS = [
     agent_id: 1
   },
   {
-    id: 15,
-    mls_number: "C14154860",
-    address: "2301 - 275 Yorkland Rd",
-    city: "北约克 North York",
-    price: "已租 Leased",
-    status: "LEASED",
-    deal_type: "lease",
-    beds: "1",
-    baths: "1",
-    parking: "1",
-    open_house_time: "",
-    highlights: "北约克高层无遮挡景观 1 卧 1 卫公寓，500-599 sqft\n紧邻 Fairview Mall、Don Mills 地铁站及 401/404 高速\n现代化开放式厨房与完备大楼健身休闲设施\nAvision Home Realty Inc. 2026-11 成功出租案例",
-    photos: ["https://cdn.repliers.io/IMG-C14154860_c430f48dcd5f6b3473a1e4af2bd2087797a84347cf75aa37df5c5dc92547e832.jpg?class=small&v=4"],
-    agent_id: 1
-  },
-  {
     id: 16,
     mls_number: "N14046668",
     address: "406 - 10 Rouge Valley Dr",
@@ -391,7 +375,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C13018894",
     address: "35 Hollywood Ave #1011",
     city: "北约克 North York (Willowdale East)",
-    price: "已租 Leased",
+    price: "$2,750 / mo · 已租",
     status: "LEASED",
     deal_type: "lease",
     beds: "2",
@@ -407,7 +391,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C13440710",
     address: "27 McMahon Dr #1502",
     city: "北约克 North York (Bayview Village)",
-    price: "已租 Leased",
+    price: "挂牌 $3,000 / mo · 已租",
     status: "LEASED",
     deal_type: "lease",
     beds: "2",
