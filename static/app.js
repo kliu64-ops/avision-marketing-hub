@@ -558,13 +558,13 @@ const SOCIAL_SIZES = [
 ];
 
 const SOCIAL_POST_TYPES = [
-  { id: "just_listed", label: "新上市 · JUST LISTED", badge: "JUST LISTED · 新上市", color: "#0f172a" },
-  { id: "coming_soon", label: "即将上市 · COMING SOON", badge: "COMING SOON · 即将上市", color: "#112041" },
-  { id: "open_house", label: "周末看房 · OPEN HOUSE", badge: "OPEN HOUSE · 周末看房", color: "#0b3b35" },
-  { id: "for_lease", label: "出租中 · FOR LEASE", badge: "FOR LEASE · 精选整租", color: "#1e3a8a" },
-  { id: "leased", label: "已租出 · LEASED", badge: "LEASED · 成功出租", color: "#0f766e" },
-  { id: "sold", label: "已售 · SOLD", badge: "SOLD · 喜报成交", color: "#991b1b" },
-  { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badge: "SOLD OVER ASKING · 超叫价成交", color: "#b45309" }
+  { id: "just_listed", label: "新上市 · JUST LISTED", badgeEn: "JUST LISTED", badgeZh: "新盘上市", color: "#0f172a" },
+  { id: "coming_soon", label: "即将上市 · COMING SOON", badgeEn: "COMING SOON", badgeZh: "即将上市", color: "#112041" },
+  { id: "open_house", label: "周末看房 · OPEN HOUSE", badgeEn: "OPEN HOUSE", badgeZh: "周末看房", color: "#0b3b35" },
+  { id: "for_lease", label: "出租中 · FOR LEASE", badgeEn: "FOR LEASE", badgeZh: "精选整租", color: "#1e3a8a" },
+  { id: "leased", label: "已租出 · LEASED", badgeEn: "LEASED", badgeZh: "已成功出租", color: "#0f766e" },
+  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "喜报成交", color: "#991b1b" },
+  { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badgeEn: "SOLD OVER ASKING", badgeZh: "超叫价成交", color: "#b45309" }
 ];
 
 const SOCIAL_TEMPLATES = [
@@ -593,6 +593,7 @@ const state = {
   socialType: "just_listed",
   socialSize: "wx_1_1",
   socialTemplate: "gradient_panel",
+  socialLang: "auto", // auto | en | zh
   socialTplCat: "all", // all | classic | brand | modern
   socialRailTab: "templates", // templates | listings | photos | text | elements | upload | copy
   socialShowAvatar: true,
@@ -955,16 +956,101 @@ function getCurrentListing() {
   return state.listings.find(l => l.id === state.selectedListingId) || state.listings[0] || DEFAULT_LISTINGS[0];
 }
 
-function getSocialMeta(listing) {
+function getSocialLang(tplOverride) {
+  if (state.socialLang === "en" || state.socialLang === "zh") return state.socialLang;
+  const tpl = tplOverride || state.socialTemplate;
+  if (["classic_for_sale", "classic_for_rent", "coming_soon"].includes(tpl)) return "en";
+  if (tpl === "classic_leased") return "zh";
+  if (["ig_4_5", "story_9_16", "fb_16_9", "li_191_1"].includes(state.socialSize)) return "en";
+  return "zh";
+}
+
+function formatCityForLang(city, lang) {
+  const raw = (city || "").trim();
+  if (!raw) return "";
+  if (lang === "en") {
+    return raw.replace(/[\u4e00-\u9fff]+/g, "").replace(/\s*\/\s*/g, " / ").replace(/\s{2,}/g, " ").replace(/^[\s/·]+|[\s/·]+$/g, "").trim();
+  }
+  return raw
+    .replace(/多伦多\s+Toronto/gi, "多伦多")
+    .replace(/士嘉堡\s+Scarborough\s*\/\s*Toronto/gi, "士嘉堡")
+    .replace(/士嘉堡\s+Scarborough/gi, "士嘉堡")
+    .replace(/万锦市\s+Markham/gi, "万锦市")
+    .replace(/列治文山\s+Richmond Hill/gi, "列治文山")
+    .replace(/北约克\s+North York/gi, "北约克")
+    .replace(/旺市\s+Vaughan/gi, "旺市")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function formatPriceForLang(price, lang) {
+  const p = (price || "").trim();
+  if (!p) return "";
+  if (lang === "en") {
+    if (p.includes("咨询经纪")) return "Contact Agent";
+    if (p.includes("待补充")) return "Price Upon Request";
+    return p
+      .replace(/挂牌\s*/g, "Listed ")
+      .replace(/已售\s*Sold/gi, "SOLD")
+      .replace(/已租\s*Leased/gi, "LEASED")
+      .replace(/已售/g, "SOLD")
+      .replace(/已租/g, "LEASED")
+      .replace(/[\u4e00-\u9fff]+/g, "")
+      .replace(/\s*·\s*$/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+  return p
+    .replace(/\/\s*mo\b/gi, "/ 月")
+    .replace(/已售\s*Sold/gi, "已售")
+    .replace(/已租\s*Leased/gi, "已租")
+    .replace(/\bSold\b/gi, "已售")
+    .replace(/\bLeased\b/gi, "已租")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function formatStatusForLang(status, lang) {
+  const s = (status || "FOR SALE").trim().toUpperCase();
+  if (lang === "en") {
+    if (s.includes("即将") || s.includes("COMING")) return "COMING SOON";
+    return s;
+  }
+  if (s.includes("SOLD OVER")) return "超叫价成交";
+  if (s.includes("SOLD")) return "已售成交";
+  if (s.includes("LEASED")) return "已成功出租";
+  if (s.includes("FOR LEASE")) return "精选整租";
+  if (s.includes("OPEN HOUSE")) return "周末看房";
+  if (s.includes("JUST LISTED")) return "新盘上市";
+  if (s.includes("即将") || s.includes("COMING")) return "即将上市";
+  if (s.includes("FOR SALE")) return "精品在售";
+  return status;
+}
+
+function formatAgentContactLine(agent, lang, includeEmail = true) {
+  const parts = [];
+  if (agent.phone) parts.push(agent.phone);
+  if (lang === "zh" && agent.wechat) parts.push(`微信: ${agent.wechat}`);
+  if (includeEmail && agent.email) parts.push(agent.email);
+  return parts.join(" · ") || OFFICE.tel;
+}
+
+function getSocialMeta(listing, tplOverride) {
   const sz = SOCIAL_SIZES.find(s => s.id === state.socialSize) || SOCIAL_SIZES[0];
   const pt = SOCIAL_POST_TYPES.find(t => t.id === state.socialType) || SOCIAL_POST_TYPES[0];
   const customBadge = (state.socialCustomBadge || "").trim();
+  const lang = getSocialLang(tplOverride);
   return {
     W: sz.w,
     H: sz.h,
-    badge: customBadge || pt.badge,
+    lang,
+    badge: customBadge || (lang === "en" ? pt.badgeEn : pt.badgeZh),
     badgeColor: pt.color,
-    specs: `${listing.beds || 1} Bed · ${listing.baths || 1} Bath · ${listing.parking || 0} Parking`
+    city: formatCityForLang(listing.city, lang),
+    price: formatPriceForLang(listing.price, lang),
+    specs: lang === "en"
+      ? `${listing.beds || 1} Bed · ${listing.baths || 1} Bath · ${listing.parking || 0} Parking`
+      : `${listing.beds || 1} 卧 · ${listing.baths || 1} 卫 · ${listing.parking || 0} 车位`
   };
 }
 
@@ -1036,7 +1122,7 @@ async function renderActiveStudioCanvas() {
 
 // Emily-Style Template 1: 渐变面板 (Gradient Panel)
 async function renderGradientPanel(canvas, listing, agent, cw) {
-  const { W, H, badge, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1073,10 +1159,10 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     ctx.restore();
 
     ctx.fillStyle = "#0f172a";
-    drawFittedText(ctx, listing.price || "", lx, padY + 128 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 66 * scale, 34 * scale);
+    drawFittedText(ctx, price, lx, padY + 128 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 66 * scale, 34 * scale);
     drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, padY + 184 * scale, maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
     ctx.fillStyle = "#475569";
-    drawFittedText(ctx, listing.city || "", lx, padY + 224 * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 15 * scale);
+    drawFittedText(ctx, city, lx, padY + 224 * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 15 * scale);
     drawFittedText(ctx, specs, lx, padY + 266 * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 14 * scale);
 
     const avR = Math.round(62 * scale);
@@ -1085,7 +1171,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     ctx.fillStyle = "#1e293b";
     drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 92 * scale, footMaxW, s => `700 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
     ctx.fillStyle = "#64748b";
-    drawFittedText(ctx, `${agent.phone} · ${agent.email}`, lx, H - 56 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 19 * scale, 12 * scale);
+    drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 56 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 19 * scale, 12 * scale);
 
     await drawAgentCircleAvatar(ctx, agent, W - 40 * scale - avR, H - 96 * scale, avR, accent);
     return;
@@ -1117,11 +1203,11 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
   ctx.restore();
 
   ctx.fillStyle = "#0f172a";
-  drawFittedText(ctx, listing.price || "", lx, topY + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 74 * scale, 36 * scale);
+  drawFittedText(ctx, price, lx, topY + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 74 * scale, 36 * scale);
   drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, topY + 174 * scale, fullW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
 
   ctx.fillStyle = "#475569";
-  drawFittedText(ctx, `${listing.city || ""}  ·  ${specs}`, lx, topY + 216 * scale, fullW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, topY + 216 * scale, fullW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
 
   const avR = Math.round(82 * scale);
   const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(26 * scale)) : 0;
@@ -1136,7 +1222,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
   ctx.fillStyle = accent;
   drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, sepY + 42 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
   ctx.fillStyle = "#64748b";
-  drawFittedText(ctx, `${agent.phone} · WeChat: ${agent.wechat || "-"} · ${agent.email}`, lx, sepY + 76 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
+  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, sepY + 76 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
 
   if (state.socialShowDisclaimer) {
     ctx.fillStyle = "#94a3b8";
@@ -1153,7 +1239,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
 
 // Emily-Style Template 2: 照片叠字 (Photo Overlay)
 async function renderPhotoOverlay(canvas, listing, agent, cw) {
-  const { W, H, badge, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1197,15 +1283,15 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
   ctx.restore();
 
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, listing.price || "", lx, by + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 76 * scale, 38 * scale);
+  drawFittedText(ctx, price, lx, by + 122 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 76 * scale, 38 * scale);
   drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, by + 174 * scale, fullW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
   ctx.fillStyle = "rgba(255,255,255,0.86)";
-  drawFittedText(ctx, `${listing.city || ""}  ·  ${specs}`, lx, by + 214 * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, by + 214 * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
 
   ctx.fillStyle = "#facc15";
   drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 78 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
   ctx.fillStyle = "rgba(255,255,255,0.8)";
-  drawFittedText(ctx, `${agent.phone} · ${agent.email}`, lx, H - 44 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
+  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 44 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
 
   await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(126 * scale), avR, accent);
   if (state.socialShowQr) {
@@ -1217,7 +1303,7 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
 
 // Emily-Style Template 3: 杂志大字 (Magazine Bold)
 async function renderMagazineBold(canvas, listing, agent, cw) {
-  const { W, H, badge, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
   const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
@@ -1243,13 +1329,13 @@ async function renderMagazineBold(canvas, listing, agent, cw) {
   drawFittedText(ctx, headText, lx, splitY + 84 * scale, fullW, s => `900 ${s}px Impact, 'Arial Narrow', -apple-system, sans-serif`, 76 * scale, 38 * scale);
 
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, listing.price || "", lx, splitY + 150 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 56 * scale, 30 * scale);
+  drawFittedText(ctx, price, lx, splitY + 150 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 56 * scale, 30 * scale);
 
   ctx.fillStyle = "#e2e8f0";
-  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${listing.city || ""}`, lx, splitY + 200 * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
+  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, lx, splitY + 200 * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
 
   ctx.fillStyle = "#94a3b8";
-  drawFittedText(ctx, `${specs}  |  MLS# ${listing.mls_number || "-"}`, lx, splitY + 240 * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
+  drawFittedText(ctx, `${specs}  |  MLS® ${listing.mls_number || "-"}`, lx, splitY + 240 * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
 
   ctx.fillStyle = "#ffffff";
   drawFittedText(ctx, `${agent.name} · ${OFFICE.company} · ${agent.phone}`, lx, H - 46 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 23 * scale, 13 * scale);
@@ -1779,7 +1865,7 @@ async function renderBrandMinimalFrame(canvas, listing, agent, cw) {
 // 1.5D Brand Triptych Collage (品牌三图拼贴)
 async function renderBrandTriptych(canvas, listing, agent, cw) {
   const ctx = canvas.getContext("2d");
-  const { W, H, badge, specs } = getSocialMeta(listing);
+  const { W, H, lang, badge, city, price, specs } = getSocialMeta(listing);
   canvas.width = W; canvas.height = H;
   const scale = Math.min(W, H) / 1080;
   const isWide = W > H * 1.2;
@@ -1835,10 +1921,10 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
     ctx.fillStyle = cw.secondary;
     drawFittedText(ctx, badge, rx, pad + Math.round(110 * scale), maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
     ctx.fillStyle = brandInk;
-    drawFittedText(ctx, listing.price || "", rx, pad + Math.round(186 * scale), maxColW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 62 * scale, 32 * scale);
+    drawFittedText(ctx, price, rx, pad + Math.round(186 * scale), maxColW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 62 * scale, 32 * scale);
     drawFittedText(ctx, listing.address || "", rx, pad + Math.round(234 * scale), maxColW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
     ctx.fillStyle = cw.secondary;
-    drawFittedText(ctx, listing.city || "", rx, pad + Math.round(268 * scale), maxColW, s => `500 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
+    drawFittedText(ctx, city, rx, pad + Math.round(268 * scale), maxColW, s => `500 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
     drawFittedText(ctx, specs, rx, pad + Math.round(304 * scale), maxColW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 13 * scale);
 
     const avR = Math.round(44 * scale);
@@ -1902,8 +1988,8 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
   const fullW = W - pad * 2;
   const fy = gridY + gridH + Math.round(52 * scale);
   ctx.fillStyle = brandInk;
-  drawFittedText(ctx, listing.price || "", pad, fy + Math.round(14 * scale), fullW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 64 * scale, 34 * scale);
-  drawFittedText(ctx, `${listing.address || ""} · ${listing.city || ""}`, pad, fy + Math.round(60 * scale), fullW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 30 * scale, 16 * scale);
+  drawFittedText(ctx, price, pad, fy + Math.round(14 * scale), fullW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 64 * scale, 34 * scale);
+  drawFittedText(ctx, `${listing.address || ""} · ${city}`, pad, fy + Math.round(60 * scale), fullW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 30 * scale, 16 * scale);
   ctx.fillStyle = cw.secondary;
   drawFittedText(ctx, specs, pad, fy + Math.round(96 * scale), fullW, s => `600 ${s}px -apple-system, sans-serif`, 21 * scale, 14 * scale);
 
@@ -2006,7 +2092,7 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   const subH = Math.round(42 * scale);
   const subX = Math.round(44 * scale);
   const subTextX = Math.round(60 * scale);
-  const cityText = (listing.city || "").toUpperCase();
+  const cityText = formatCityForLang(listing.city, "en").toUpperCase();
   let subFontSize = Math.round(25 * scale);
   const maxCityTextW = Math.max(Math.round(120 * scale), maxRight - subTextX - Math.round(18 * scale));
   ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
@@ -2207,7 +2293,8 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Bottom bar inside rounded card
-  const firstHighlight = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `${listing.beds} BED · ${listing.baths} BATH`;
+  const rawHl = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
+  const firstHighlight = (rawHl && !/[\u4e00-\u9fff]/.test(rawHl)) ? rawHl : `${listing.beds || 1} BED · ${listing.baths || 1} BATH · ${listing.parking || 0} PARKING · ${formatCityForLang(listing.city, "en")}`;
   ctx.fillStyle = "#ffffff";
   ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
   const mlsText = listing.mls_number ? `MLS® ${listing.mls_number}` : "";
@@ -2275,7 +2362,7 @@ async function renderClassicForSale(canvas, listing, agent, cw) {
   ctx.fillText("LISTING", banX + Math.round(22 * scale), banY + Math.round(34 * scale));
   ctx.fillText("PRICE", banX + Math.round(22 * scale), banY + Math.round(58 * scale));
 
-  const priceStr = (listing.price || "$998,000").replace(/^\$/, "$ ");
+  const priceStr = (formatPriceForLang(listing.price, "en") || "$998,000").replace(/^\$/, "$ ");
   const maxPriceW = banW - Math.round(142 * scale);
   let priceSz = Math.round(52 * scale);
   ctx.font = `900 ${priceSz}px -apple-system, sans-serif`;
@@ -2373,7 +2460,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   // Subtitle with golden laurel sprigs (auto-fitted away from gold seal)
   const subY = heroY + Math.round(46 * sc);
-  const cityShort = (listing.city || "多伦多 Toronto").split("(")[0].trim();
+  const cityShort = (formatCityForLang(listing.city, "zh") || "多伦多").split("(")[0].trim();
   const subText = `${cityShort} | ${listing.beds || 1}房${listing.baths || 1}卫 | 已成功出租`;
   const subCenterX = heroX + Math.round(290 * sc);
   const sealLeftSafe = (W - Math.round(176 * sc)) - Math.round(114 * sc) * 1.15 - Math.round(54 * sc);
@@ -2430,7 +2517,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.restore();
 
   drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(10 * sc), Math.round(26 * sc), "#ffffff");
-  const addrStr = `${listing.address || ""}  |  ${listing.city || ""}`;
+  const addrStr = `${listing.address || ""}  |  ${formatCityForLang(listing.city, "zh")}`;
   let addrSz = Math.round(22 * sc);
   ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
   const maxPillTextW = pillW - Math.round(66 * sc);
@@ -2808,7 +2895,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.beginPath(); ctx.arc(1120, 1180, 260, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
-  const statusText = listing.status || "即将上市";
+  const statusText = formatStatusForLang(listing.status || "COMING SOON", "en");
   let statusSz = 96;
   const maxStatusW = 500;
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
@@ -2823,7 +2910,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.fillStyle = "#ffffff";
   drawFittedText(ctx, listing.address || "", 64, 88, leftMaxW, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 42, 24);
   ctx.fillStyle = "rgba(255,255,255,0.92)";
-  drawFittedText(ctx, listing.city || "", 64, 148, leftMaxW, (sz) => `500 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 34, 20);
+  drawFittedText(ctx, formatCityForLang(listing.city, "en"), 64, 148, leftMaxW, (sz) => `500 ${sz}px -apple-system, sans-serif`, 34, 20);
 
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.42)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
@@ -2846,7 +2933,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
     roundRectPath(ctx, 84, 954, 380, 62, 16);
     ctx.fillStyle = "rgba(17, 32, 65, 0.88)"; ctx.fill();
     ctx.fillStyle = "#ffffff"; ctx.font = "800 32px -apple-system, sans-serif";
-    ctx.fillText(listing.price, 110, 996);
+    ctx.fillText(formatPriceForLang(listing.price, "en"), 110, 996);
     ctx.restore();
   }
 
@@ -2855,7 +2942,13 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
   ctx.restore();
 
-  const lines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  const rawLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(s => s && !/[\u4e00-\u9fff]/.test(s)).slice(0, 6);
+  const lines = rawLines.length ? rawLines : [
+    `${listing.beds || 1} Bedrooms · ${listing.baths || 1} Bathrooms · ${listing.parking || 0} Parking`,
+    `Prime Location in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}`,
+    `MLS® # ${listing.mls_number || "Exclusive"} · ${OFFICE.company}`,
+    `Book Your Private Showing Today: ${agent.phone}`
+  ];
   ctx.fillStyle = "#323232";
   ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
   lines.forEach((line, idx) => {
@@ -3127,12 +3220,13 @@ async function renderWeeklyPicks(canvas, agent, cw) {
     ctx.save(); roundRectPath(ctx, x + pad, y + pad, cardW - pad * 2, imgH, 14); ctx.clip();
     drawCoverImage(ctx, img, x + pad, y + pad, cardW - pad * 2, imgH, item.address); ctx.restore();
 
-    const st = (item.status || "FOR SALE").toUpperCase();
-    const stColor = st.includes("SOLD") ? "#b45309" : (st.includes("LEASED") ? "#0f766e" : (st.includes("LEASE") ? "#1e3a8a" : accent));
+    const stRaw = (item.status || "FOR SALE").toUpperCase();
+    const st = formatStatusForLang(stRaw, "zh");
+    const stColor = stRaw.includes("SOLD") ? "#b45309" : (stRaw.includes("LEASED") ? "#0f766e" : (stRaw.includes("LEASE") ? "#1e3a8a" : accent));
     const badgeFontSz = cols === 3 ? 14 : 17;
     const badgeH = cols === 3 ? 30 : 36;
-    ctx.font = `800 ${badgeFontSz}px -apple-system, sans-serif`;
-    const badgeW = Math.min(cardW - pad * 2 - 16, Math.max(cols === 3 ? 102 : 124, Math.ceil(ctx.measureText(st).width) + 28));
+    ctx.font = `800 ${badgeFontSz}px -apple-system, 'PingFang SC', sans-serif`;
+    const badgeW = Math.min(cardW - pad * 2 - 16, Math.max(cols === 3 ? 96 : 116, Math.ceil(ctx.measureText(st).width) + 28));
     ctx.save(); roundRectPath(ctx, x + pad + 10, y + pad + 10, badgeW, badgeH, badgeH / 2);
     ctx.fillStyle = stColor; ctx.fill(); ctx.restore();
     ctx.fillStyle = "#ffffff";
@@ -3147,10 +3241,10 @@ async function renderWeeklyPicks(canvas, agent, cw) {
 
     ctx.fillStyle = accent; ctx.font = `800 ${titleSz}px -apple-system, sans-serif`;
     ctx.fillText((item.address || "").slice(0, maxAddrChars), tx, ty1);
-    ctx.fillStyle = "#0b3b35"; ctx.font = `900 ${priceSz}px -apple-system, sans-serif`;
-    ctx.fillText((item.price || "").slice(0, maxAddrChars), tx, ty2);
-    ctx.fillStyle = "#64748b"; ctx.font = `600 ${subSz}px -apple-system, sans-serif`;
-    ctx.fillText(`${item.city} · ${item.beds}卧 ${item.baths}卫 ${item.parking}车位`.slice(0, maxSubChars), tx, ty3);
+    ctx.fillStyle = "#0b3b35"; ctx.font = `900 ${priceSz}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(formatPriceForLang(item.price || "", "zh").slice(0, maxAddrChars), tx, ty2);
+    ctx.fillStyle = "#64748b"; ctx.font = `600 ${subSz}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(`${formatCityForLang(item.city, "zh")} · ${item.beds}卧 ${item.baths}卫 ${item.parking}车位`.slice(0, maxSubChars), tx, ty3);
   }
 
   ctx.fillStyle = accent; ctx.fillRect(0, footerY, W, 180);
@@ -3982,9 +4076,15 @@ window.deleteSavedSnapshot = function (id) {
 
 function generateSocialCopy(listing, agent) {
   const pts = (listing.highlights || "").split("\n").filter(Boolean).map(s => "✅ " + s).join("\n");
-  const xhs = `🏡 ${listing.status} | ${listing.city}\n📍 ${listing.address}\n💰 ${listing.price}\n🛏 ${listing.beds}房 · 🛁 ${listing.baths}卫 · 🚗 ${listing.parking}车位\n\n${pts}\n\n📩 预约看房：\n${agent.name} (${agent.title}) · 📞 ${agent.phone}\n🏢 ${OFFICE.company}\n#AvisionHome #多伦多买房 #大多伦多地产`;
-  const wx = `【${listing.status}】${listing.city} · ${listing.address}（${listing.price}）\n${listing.beds}卧${listing.baths}卫${listing.parking}车位，欢迎联系 ${agent.name} ${agent.phone} 预约看房！`;
-  const en = `✨ ${listing.status} | ${listing.address}\n📍 ${listing.city} · ${listing.price}\n🛏 ${listing.beds} Bed  |  🛁 ${listing.baths} Bath  |  🚗 ${listing.parking} Parking\nMLS® ${listing.mls_number || "-"}\n\nDM or call ${agent.name} (${agent.title}) at ${agent.phone} for a private showing.\n${OFFICE.company}\n#TorontoRealEstate #GTARealEstate #AvisionHome`;
+  const stZh = formatStatusForLang(listing.status, "zh");
+  const cityZh = formatCityForLang(listing.city, "zh");
+  const priceZh = formatPriceForLang(listing.price, "zh");
+  const stEn = formatStatusForLang(listing.status, "en");
+  const cityEn = formatCityForLang(listing.city, "en");
+  const priceEn = formatPriceForLang(listing.price, "en");
+  const xhs = `🏡 ${stZh} | ${cityZh}\n📍 ${listing.address}\n💰 ${priceZh}\n🛏 ${listing.beds}房 · 🛁 ${listing.baths}卫 · 🚗 ${listing.parking}车位\n\n${pts}\n\n📩 预约看房：\n${agent.name} (${agent.title}) · 📞 ${agent.phone}\n🏢 ${OFFICE.company}\n#AvisionHome #多伦多买房 #大多伦多地产`;
+  const wx = `【${stZh}】${cityZh} · ${listing.address}（${priceZh}）\n${listing.beds}卧${listing.baths}卫${listing.parking}车位，欢迎联系 ${agent.name} ${agent.phone} 预约看房！`;
+  const en = `✨ ${stEn} | ${listing.address}\n📍 ${cityEn} · ${priceEn}\n🛏 ${listing.beds} Bed  |  🛁 ${listing.baths} Bath  |  🚗 ${listing.parking} Parking\nMLS® ${listing.mls_number || "-"}\n\nDM or call ${agent.name} (${agent.title}) at ${agent.phone} for a private showing.\n${OFFICE.company}\n#TorontoRealEstate #GTARealEstate #AvisionHome`;
   const sellerRpt = `您好，为您汇报 ${listing.address} 本周营销战报：\n📊 社媒曝光 ${state.reportImpressions} 次 | 视频播放 ${state.reportViews} 次 | 预约带看 ${state.reportShowings} 组 | Open House 访客 ${state.reportVisitors} 组。\n${state.reportNotes}`;
   return { xhs, wx, en, sellerRpt };
 }
@@ -4707,6 +4807,14 @@ function renderMarketingSection() {
             <span class="ctrl-lbl">画布尺寸</span>
             <select class="ctrl-select-pro" onchange="state.socialSize=this.value; renderApp();">
               ${SOCIAL_SIZES.map(sz => `<option value="${sz.id}" ${state.socialSize === sz.id ? "selected" : ""}>${sz.label}</option>`).join("")}
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">模板语言</span>
+            <select class="ctrl-pill-dark" onchange="state.socialLang=this.value; renderApp();">
+              <option value="auto" ${state.socialLang === "auto" ? "selected" : ""}>🌐 自动(按平台)</option>
+              <option value="en" ${state.socialLang === "en" ? "selected" : ""}>🇬🇧 纯英文 EN</option>
+              <option value="zh" ${state.socialLang === "zh" ? "selected" : ""}>🇨🇳 纯中文 ZH</option>
             </select>
           </div>
           <div class="ctrl-group">
