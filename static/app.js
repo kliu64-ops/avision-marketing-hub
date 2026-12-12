@@ -276,7 +276,11 @@ const SOCIAL_TEMPLATES = [
   { id: "magazine_bold", name: "杂志大字" },
   { id: "four_grid", name: "四宫格" },
   { id: "coming_soon", name: "官方 Coming Soon" },
-  { id: "wechat_moment", name: "官方 朋友圈方图" }
+  { id: "wechat_moment", name: "官方 朋友圈方图" },
+  { id: "brand_editorial", name: "品牌双拼卡片" },
+  { id: "brand_arch", name: "品牌拱门画报" },
+  { id: "brand_minimal_frame", name: "品牌极简画框" },
+  { id: "brand_triptych", name: "品牌三图拼贴" }
 ];
 
 const state = {
@@ -646,6 +650,10 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "photo_overlay") return renderPhotoOverlay(canvas, listing, agent, cw);
     if (state.socialTemplate === "magazine_bold") return renderMagazineBold(canvas, listing, agent, cw);
     if (state.socialTemplate === "four_grid") return renderFourGrid(canvas, listing, agent, cw);
+    if (state.socialTemplate === "brand_editorial") return renderBrandEditorial(canvas, listing, agent, cw);
+    if (state.socialTemplate === "brand_arch") return renderBrandArch(canvas, listing, agent, cw);
+    if (state.socialTemplate === "brand_minimal_frame") return renderBrandMinimalFrame(canvas, listing, agent, cw);
+    if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
     return renderGradientPanel(canvas, listing, agent, cw);
   }
   if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
@@ -938,6 +946,617 @@ async function renderFourGrid(canvas, listing, agent, cw) {
 
   const avR = Math.round(86 * scale);
   await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(122 * scale), avR, accent);
+}
+
+// 1.5A Brand Editorial Split Card (品牌双拼卡片)
+async function renderBrandEditorial(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const isWide = W > H * 1.2;
+  const isWhite = cw.primary.toLowerCase() === "#ffffff";
+  const brandBg = isWhite ? "#f4f6f9" : cw.primary;
+  const brandAccent = isWhite ? "#112041" : cw.primary;
+  const brandInk = isWhite ? "#112041" : cw.textOnPrimary;
+
+  ctx.fillStyle = brandBg;
+  ctx.fillRect(0, 0, W, H);
+  drawHalftoneWave(ctx, 0, 0, W, H, cw.secondary, isWhite ? 0.14 : 0.2);
+
+  const photos = listing.photos || [];
+  const heroUrl = photos.length ? photos[state.socialPhotoIndex % photos.length] : null;
+  const img = await loadImage(heroUrl);
+  const pad = Math.round(48 * scale);
+  const logo = getTintedLogo(brandInk);
+
+  if (isWide) {
+    const leftW = Math.round(W * 0.56);
+    const photoH = H - pad * 2;
+    ctx.save();
+    roundRectPath(ctx, pad, pad, leftW - pad, photoH, Math.round(20 * scale));
+    ctx.clip();
+    drawCoverImage(ctx, img, pad, pad, leftW - pad, photoH, "Property Photo");
+    ctx.restore();
+    ctx.strokeStyle = cw.secondary;
+    ctx.lineWidth = Math.max(2, Math.round(3 * scale));
+    roundRectPath(ctx, pad, pad, leftW - pad, photoH, Math.round(20 * scale));
+    ctx.stroke();
+
+    const cardX = leftW + Math.round(24 * scale);
+    const cardW = W - cardX - pad;
+    const cardH = H - pad * 2;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.16)";
+    ctx.shadowBlur = Math.round(24 * scale);
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, cardX, pad, cardW, cardH, Math.round(20 * scale));
+    ctx.fill();
+    ctx.restore();
+
+    const inPad = Math.round(34 * scale);
+    const cx = cardX + inPad;
+    const darkLogo = getTintedLogo(brandAccent);
+    if (darkLogo) {
+      const lw = Math.round(145 * scale);
+      const lh = Math.round((darkLogo.height / darkLogo.width) * lw);
+      ctx.drawImage(darkLogo, cx, pad + inPad, lw, lh);
+    }
+    ctx.fillStyle = brandAccent;
+    const badgeH = Math.round(38 * scale);
+    ctx.font = `800 ${Math.round(18 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    const bw = ctx.measureText(badge).width + Math.round(32 * scale);
+    roundRectPath(ctx, cardX + cardW - inPad - bw, pad + inPad, bw, badgeH, Math.round(19 * scale));
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText(badge, cardX + cardW - inPad - bw / 2, pad + inPad + Math.round(25 * scale));
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = brandAccent;
+    ctx.font = `900 ${Math.round(58 * scale)}px 'Playfair Display', Georgia, serif`;
+    ctx.fillText(listing.price || "", cx, pad + Math.round(158 * scale));
+
+    ctx.fillStyle = cw.ink;
+    ctx.font = `700 ${Math.round(28 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.address || "", cx, pad + Math.round(204 * scale));
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.city || "", cx, pad + Math.round(238 * scale));
+
+    ctx.fillStyle = brandBg;
+    roundRectPath(ctx, cx, pad + Math.round(262 * scale), cardW - inPad * 2, Math.round(44 * scale), Math.round(10 * scale));
+    ctx.fill();
+    ctx.fillStyle = brandAccent;
+    ctx.font = `700 ${Math.round(18 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(specs, cx + Math.round(16 * scale), pad + Math.round(291 * scale));
+
+    const footY = pad + cardH - inPad;
+    const avR = Math.round(44 * scale);
+    const avX = cx + avR;
+    const avY = footY - avR - (state.socialShowDisclaimer ? Math.round(26 * scale) : 0);
+    await drawAgentCircleAvatar(ctx, agent, avX, avY, avR, brandAccent);
+    const textX = state.socialShowAvatar ? avX + avR + Math.round(18 * scale) : cx;
+    ctx.fillStyle = brandAccent;
+    ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.name, textX, avY - Math.round(6 * scale));
+    ctx.fillStyle = cw.ink;
+    ctx.font = `500 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.phone, textX, avY + Math.round(20 * scale));
+    if (state.socialShowQr) {
+      const qrSize = Math.round(74 * scale);
+      drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", cardX + cardW - inPad - qrSize, avY - qrSize / 2, qrSize);
+    }
+    if (state.socialShowDisclaimer) {
+      ctx.fillStyle = cw.secondary;
+      ctx.font = `400 ${Math.round(11 * scale)}px -apple-system, sans-serif`;
+      ctx.fillText(OFFICE.disclaimer, cx, footY);
+    }
+    return;
+  }
+
+  // Portrait / Square
+  const topBarH = Math.round(108 * scale);
+  if (logo) {
+    const lw = Math.round(180 * scale);
+    const lh = Math.round((logo.height / logo.width) * lw);
+    ctx.drawImage(logo, pad, Math.round((topBarH - lh) / 2), lw, lh);
+  }
+  ctx.fillStyle = cw.secondary;
+  const badgeH = Math.round(42 * scale);
+  ctx.font = `800 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = ctx.measureText(badge).width + Math.round(36 * scale);
+  roundRectPath(ctx, W - pad - bw, Math.round((topBarH - badgeH) / 2), bw, badgeH, Math.round(21 * scale));
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.fillText(badge, W - pad - bw / 2, Math.round((topBarH + 14 * scale) / 2));
+  ctx.textAlign = "left";
+
+  const photoY = topBarH;
+  const cardH = Math.round(370 * scale);
+  const photoH = H - photoY - cardH + Math.round(46 * scale);
+  ctx.save();
+  roundRectPath(ctx, pad, photoY, W - pad * 2, photoH, Math.round(22 * scale));
+  ctx.clip();
+  drawCoverImage(ctx, img, pad, photoY, W - pad * 2, photoH, "Property Photo");
+  ctx.restore();
+
+  const cardX = pad + Math.round(24 * scale);
+  const cardW = W - (pad + Math.round(24 * scale)) * 2;
+  const cardY = H - cardH - pad;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.18)";
+  ctx.shadowBlur = Math.round(26 * scale);
+  ctx.fillStyle = "#ffffff";
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(22 * scale));
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = brandAccent;
+  ctx.fillRect(cardX + Math.round(28 * scale), cardY, Math.round(120 * scale), Math.round(6 * scale));
+
+  const ix = cardX + Math.round(34 * scale);
+  ctx.fillStyle = brandAccent;
+  ctx.font = `900 ${Math.round(66 * scale)}px 'Playfair Display', Georgia, serif`;
+  ctx.fillText(listing.price || "", ix, cardY + Math.round(86 * scale));
+  ctx.fillStyle = cw.ink;
+  ctx.font = `700 ${Math.round(32 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.address || ""} · ${listing.city || ""}`, ix, cardY + Math.round(134 * scale));
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `600 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(specs, ix, cardY + Math.round(174 * scale));
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = Math.max(1, Math.round(2 * scale));
+  ctx.beginPath();
+  ctx.moveTo(ix, cardY + Math.round(202 * scale));
+  ctx.lineTo(cardX + cardW - Math.round(34 * scale), cardY + Math.round(202 * scale));
+  ctx.stroke();
+
+  const avR = Math.round(48 * scale);
+  const avY = cardY + Math.round(272 * scale);
+  await drawAgentCircleAvatar(ctx, agent, ix + avR, avY, avR, brandAccent);
+  const tx = state.socialShowAvatar ? ix + avR * 2 + Math.round(20 * scale) : ix;
+  ctx.fillStyle = brandAccent;
+  ctx.font = `800 ${Math.round(26 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(agent.name, tx, avY - Math.round(8 * scale));
+  ctx.fillStyle = cw.ink;
+  ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.title} · ${agent.phone}`, tx, avY + Math.round(24 * scale));
+
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", cardX + cardW - Math.round(34 * scale) - qrSize, avY - qrSize / 2, qrSize);
+  }
+  if (state.socialShowDisclaimer) {
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `400 ${Math.round(13 * scale)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(OFFICE.disclaimer, W / 2, H - Math.round(18 * scale));
+    ctx.textAlign = "left";
+  }
+}
+
+// 1.5B Brand Arch Editorial (品牌拱门画报)
+async function renderBrandArch(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const isWide = W > H * 1.2;
+  const isWhite = cw.primary.toLowerCase() === "#ffffff";
+  const bg = isWhite ? "#f8fafc" : cw.primary;
+  const ink = isWhite ? "#112041" : cw.textOnPrimary;
+  const accent = isWhite ? "#112041" : cw.secondary;
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  drawHalftoneWave(ctx, 0, 0, W, H, cw.secondary, isWhite ? 0.14 : 0.22);
+
+  const photos = listing.photos || [];
+  const heroUrl = photos.length ? photos[state.socialPhotoIndex % photos.length] : null;
+  const img = await loadImage(heroUrl);
+  const pad = Math.round(52 * scale);
+  const logo = getTintedLogo(ink);
+
+  if (isWide) {
+    const archW = Math.round(W * 0.44);
+    const archH = H - pad * 2;
+    const archX = W - pad - archW;
+    const archY = pad;
+    const rad = Math.round(archW / 2);
+    ctx.save();
+    roundRectPath(ctx, archX, archY, archW, archH, { tl: rad, tr: rad, br: Math.round(18 * scale), bl: Math.round(18 * scale) });
+    ctx.clip();
+    drawCoverImage(ctx, img, archX, archY, archW, archH, "Property Photo");
+    ctx.restore();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(3, Math.round(5 * scale));
+    roundRectPath(ctx, archX, archY, archW, archH, { tl: rad, tr: rad, br: Math.round(18 * scale), bl: Math.round(18 * scale) });
+    ctx.stroke();
+
+    if (logo) {
+      const lw = Math.round(190 * scale);
+      const lh = Math.round((logo.height / logo.width) * lw);
+      ctx.drawImage(logo, pad, pad, lw, lh);
+    }
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(badge, pad, pad + Math.round(118 * scale));
+    ctx.fillStyle = ink;
+    ctx.font = `900 ${Math.round(76 * scale)}px 'Playfair Display', Georgia, serif`;
+    ctx.fillText(listing.price || "", pad, pad + Math.round(202 * scale));
+    ctx.font = `700 ${Math.round(32 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.address || "", pad, pad + Math.round(256 * scale));
+    ctx.fillStyle = accent;
+    ctx.font = `500 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(`${listing.city || ""} · ${specs}`, pad, pad + Math.round(298 * scale));
+
+    const avR = Math.round(48 * scale);
+    const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(28 * scale) : 0);
+    await drawAgentCircleAvatar(ctx, agent, pad + avR, avY, avR, accent);
+    const tx = state.socialShowAvatar ? pad + avR * 2 + Math.round(20 * scale) : pad;
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.name, tx, avY - Math.round(6 * scale));
+    ctx.fillStyle = accent;
+    ctx.font = `500 ${Math.round(18 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(`${agent.phone} · ${OFFICE.company}`, tx, avY + Math.round(22 * scale));
+    if (state.socialShowQr) {
+      const qrSize = Math.round(80 * scale);
+      drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", archX - qrSize - Math.round(24 * scale), avY - qrSize / 2, qrSize);
+    }
+    if (state.socialShowDisclaimer) {
+      ctx.fillStyle = accent;
+      ctx.font = `400 ${Math.round(12 * scale)}px -apple-system, sans-serif`;
+      ctx.fillText(OFFICE.disclaimer, pad, H - Math.round(20 * scale));
+    }
+    return;
+  }
+
+  // Portrait / Square
+  if (logo) {
+    const lw = Math.round(200 * scale);
+    const lh = Math.round((logo.height / logo.width) * lw);
+    ctx.drawImage(logo, (W - lw) / 2, pad, lw, lh);
+  }
+  ctx.fillStyle = accent;
+  ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText(`— ${badge} —`, W / 2, pad + Math.round(98 * scale));
+  ctx.textAlign = "left";
+
+  const archX = Math.round(88 * scale);
+  const archW = W - archX * 2;
+  const archY = pad + Math.round(124 * scale);
+  const archH = Math.round(H * 0.48);
+  const rad = Math.round(archW / 2);
+  ctx.save();
+  roundRectPath(ctx, archX, archY, archW, archH, { tl: rad, tr: rad, br: Math.round(20 * scale), bl: Math.round(20 * scale) });
+  ctx.clip();
+  drawCoverImage(ctx, img, archX, archY, archW, archH, "Property Photo");
+  ctx.restore();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.max(3, Math.round(6 * scale));
+  roundRectPath(ctx, archX, archY, archW, archH, { tl: rad, tr: rad, br: Math.round(20 * scale), bl: Math.round(20 * scale) });
+  ctx.stroke();
+
+  const infoY = archY + archH + Math.round(64 * scale);
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink;
+  ctx.font = `900 ${Math.round(74 * scale)}px 'Playfair Display', Georgia, serif`;
+  ctx.fillText(listing.price || "", W / 2, infoY);
+  ctx.font = `700 ${Math.round(34 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(listing.address || "", W / 2, infoY + Math.round(50 * scale));
+  ctx.fillStyle = accent;
+  ctx.font = `600 ${Math.round(24 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.city || ""}  |  ${specs}`, W / 2, infoY + Math.round(88 * scale));
+  ctx.textAlign = "left";
+
+  const footY = H - pad - (state.socialShowDisclaimer ? Math.round(22 * scale) : 0);
+  const avR = Math.round(50 * scale);
+  await drawAgentCircleAvatar(ctx, agent, pad + avR, footY - avR, avR, accent);
+  const tx = state.socialShowAvatar ? pad + avR * 2 + Math.round(20 * scale) : pad;
+  ctx.fillStyle = ink;
+  ctx.font = `800 ${Math.round(26 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(agent.name, tx, footY - avR - Math.round(6 * scale));
+  ctx.fillStyle = accent;
+  ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · ${OFFICE.company}`, tx, footY - avR + Math.round(24 * scale));
+  if (state.socialShowQr) {
+    const qrSize = Math.round(90 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - pad - qrSize, footY - qrSize, qrSize);
+  }
+  if (state.socialShowDisclaimer) {
+    ctx.fillStyle = accent;
+    ctx.font = `400 ${Math.round(13 * scale)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(OFFICE.disclaimer, W / 2, H - Math.round(18 * scale));
+    ctx.textAlign = "left";
+  }
+}
+
+// 1.5C Brand Minimal Gallery Frame (品牌极简画框)
+async function renderBrandMinimalFrame(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const isWide = W > H * 1.2;
+  const isWhite = cw.primary.toLowerCase() === "#ffffff";
+  const matBg = isWhite ? "#ffffff" : cw.primary;
+  const ink = isWhite ? "#112041" : cw.textOnPrimary;
+  const hairline = isWhite ? "#112041" : cw.secondary;
+
+  ctx.fillStyle = matBg;
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = Math.round(44 * scale);
+  const innerPad = Math.round(24 * scale);
+  ctx.strokeStyle = hairline;
+  ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
+  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+  const photos = listing.photos || [];
+  const heroUrl = photos.length ? photos[state.socialPhotoIndex % photos.length] : null;
+  const img = await loadImage(heroUrl);
+  const logo = getTintedLogo(ink);
+
+  const ix = pad + innerPad;
+  const iy = pad + innerPad;
+  const iw = W - (pad + innerPad) * 2;
+  const ih = H - (pad + innerPad) * 2;
+
+  if (isWide) {
+    const photoW = Math.round(iw * 0.54);
+    drawCoverImage(ctx, img, ix, iy, photoW, ih, "Property Photo");
+    const rx = ix + photoW + Math.round(36 * scale);
+    if (logo) {
+      const lw = Math.round(170 * scale);
+      const lh = Math.round((logo.height / logo.width) * lw);
+      ctx.drawImage(logo, rx, iy + Math.round(8 * scale), lw, lh);
+    }
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `800 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(badge, rx, iy + Math.round(110 * scale));
+    ctx.fillStyle = ink;
+    ctx.font = `900 ${Math.round(64 * scale)}px 'Playfair Display', Georgia, serif`;
+    ctx.fillText(listing.price || "", rx, iy + Math.round(188 * scale));
+    ctx.font = `700 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.address || "", rx, iy + Math.round(238 * scale));
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.city || "", rx, iy + Math.round(272 * scale));
+    ctx.fillText(specs, rx, iy + Math.round(308 * scale));
+
+    const avR = Math.round(42 * scale);
+    const avY = iy + ih - avR - (state.socialShowDisclaimer ? Math.round(24 * scale) : 0);
+    await drawAgentCircleAvatar(ctx, agent, rx + avR, avY, avR, hairline);
+    const tx = state.socialShowAvatar ? rx + avR * 2 + Math.round(18 * scale) : rx;
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.name, tx, avY - Math.round(4 * scale));
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `500 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.phone, tx, avY + Math.round(22 * scale));
+    if (state.socialShowQr) {
+      const qrSize = Math.round(76 * scale);
+      drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", ix + iw - qrSize, avY - qrSize / 2, qrSize);
+    }
+    if (state.socialShowDisclaimer) {
+      ctx.fillStyle = cw.secondary;
+      ctx.font = `400 ${Math.round(11 * scale)}px -apple-system, sans-serif`;
+      ctx.fillText(OFFICE.disclaimer, rx, iy + ih);
+    }
+    return;
+  }
+
+  // Portrait / Square
+  const topH = Math.round(72 * scale);
+  if (logo) {
+    const lw = Math.round(170 * scale);
+    const lh = Math.round((logo.height / logo.width) * lw);
+    ctx.drawImage(logo, ix, iy + Math.round((topH - lh) / 2), lw, lh);
+  }
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `800 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.textAlign = "right";
+  ctx.fillText(badge, ix + iw, iy + Math.round(topH / 2 + 7 * scale));
+  ctx.textAlign = "left";
+
+  const footH = Math.round(270 * scale);
+  const photoY = iy + topH + Math.round(12 * scale);
+  const photoH = ih - topH - footH - Math.round(24 * scale);
+  drawCoverImage(ctx, img, ix, photoY, iw, photoH, "Property Photo");
+
+  const fy = photoY + photoH + Math.round(42 * scale);
+  ctx.fillStyle = ink;
+  ctx.font = `900 ${Math.round(64 * scale)}px 'Playfair Display', Georgia, serif`;
+  ctx.fillText(listing.price || "", ix, fy + Math.round(22 * scale));
+  ctx.font = `700 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.address || ""} · ${listing.city || ""}`, ix, fy + Math.round(68 * scale));
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `600 ${Math.round(21 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(specs, ix, fy + Math.round(104 * scale));
+
+  const avR = Math.round(44 * scale);
+  const avY = iy + ih - avR - (state.socialShowDisclaimer ? Math.round(22 * scale) : 0);
+  await drawAgentCircleAvatar(ctx, agent, ix + avR, avY, avR, hairline);
+  const tx = state.socialShowAvatar ? ix + avR * 2 + Math.round(18 * scale) : ix;
+  ctx.fillStyle = ink;
+  ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(agent.name, tx, avY - Math.round(6 * scale));
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `500 ${Math.round(19 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · ${OFFICE.company}`, tx, avY + Math.round(22 * scale));
+  if (state.socialShowQr) {
+    const qrSize = Math.round(84 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", ix + iw - qrSize, avY - qrSize / 2, qrSize);
+  }
+  if (state.socialShowDisclaimer) {
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `400 ${Math.round(12 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(OFFICE.disclaimer, ix, iy + ih);
+  }
+}
+
+// 1.5D Brand Triptych Collage (品牌三图拼贴)
+async function renderBrandTriptych(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, badge, specs } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const isWide = W > H * 1.2;
+  const isWhite = cw.primary.toLowerCase() === "#ffffff";
+  const brandBg = isWhite ? "#f4f6f9" : cw.primary;
+  const brandInk = isWhite ? "#112041" : cw.textOnPrimary;
+
+  ctx.fillStyle = brandBg;
+  ctx.fillRect(0, 0, W, H);
+  drawHalftoneWave(ctx, 0, 0, W, H, cw.secondary, isWhite ? 0.12 : 0.18);
+
+  const photos = listing.photos || [];
+  const idx = state.socialPhotoIndex;
+  const imgs = await Promise.all([
+    loadImage(photos.length ? photos[idx % photos.length] : null),
+    loadImage(photos.length ? photos[(idx + 1) % photos.length] : null),
+    loadImage(photos.length ? photos[(idx + 2) % photos.length] : null)
+  ]);
+  const pad = Math.round(44 * scale);
+  const gap = Math.round(16 * scale);
+  const logo = getTintedLogo(brandInk);
+
+  if (isWide) {
+    const gridW = Math.round(W * 0.56);
+    const mainW = Math.round(gridW * 0.62);
+    const subW = gridW - mainW - gap;
+    const gridH = H - pad * 2;
+    const subH = Math.round((gridH - gap) / 2);
+
+    ctx.save();
+    roundRectPath(ctx, pad, pad, mainW, gridH, Math.round(16 * scale));
+    ctx.clip();
+    drawCoverImage(ctx, imgs[0], pad, pad, mainW, gridH, "Main Photo");
+    ctx.restore();
+    ctx.save();
+    roundRectPath(ctx, pad + mainW + gap, pad, subW, subH, Math.round(16 * scale));
+    ctx.clip();
+    drawCoverImage(ctx, imgs[1], pad + mainW + gap, pad, subW, subH, "Photo 2");
+    ctx.restore();
+    ctx.save();
+    roundRectPath(ctx, pad + mainW + gap, pad + subH + gap, subW, subH, Math.round(16 * scale));
+    ctx.clip();
+    drawCoverImage(ctx, imgs[2], pad + mainW + gap, pad + subH + gap, subW, subH, "Photo 3");
+    ctx.restore();
+
+    const rx = pad + gridW + Math.round(34 * scale);
+    if (logo) {
+      const lw = Math.round(170 * scale);
+      const lh = Math.round((logo.height / logo.width) * lw);
+      ctx.drawImage(logo, rx, pad, lw, lh);
+    }
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `800 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(badge, rx, pad + Math.round(110 * scale));
+    ctx.fillStyle = brandInk;
+    ctx.font = `900 ${Math.round(62 * scale)}px 'Playfair Display', Georgia, serif`;
+    ctx.fillText(listing.price || "", rx, pad + Math.round(186 * scale));
+    ctx.font = `700 ${Math.round(28 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.address || "", rx, pad + Math.round(234 * scale));
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `500 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    ctx.fillText(listing.city || "", rx, pad + Math.round(268 * scale));
+    ctx.fillText(specs, rx, pad + Math.round(304 * scale));
+
+    const avR = Math.round(44 * scale);
+    const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(24 * scale) : 0);
+    await drawAgentCircleAvatar(ctx, agent, rx + avR, avY, avR, cw.secondary);
+    const tx = state.socialShowAvatar ? rx + avR * 2 + Math.round(18 * scale) : rx;
+    ctx.fillStyle = brandInk;
+    ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.name, tx, avY - Math.round(6 * scale));
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `500 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(agent.phone, tx, avY + Math.round(20 * scale));
+    if (state.socialShowQr) {
+      const qrSize = Math.round(76 * scale);
+      drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - pad - qrSize, avY - qrSize / 2, qrSize);
+    }
+    if (state.socialShowDisclaimer) {
+      ctx.fillStyle = cw.secondary;
+      ctx.font = `400 ${Math.round(11 * scale)}px -apple-system, sans-serif`;
+      ctx.fillText(OFFICE.disclaimer, rx, H - Math.round(18 * scale));
+    }
+    return;
+  }
+
+  // Portrait / Square
+  const topH = Math.round(88 * scale);
+  if (logo) {
+    const lw = Math.round(180 * scale);
+    const lh = Math.round((logo.height / logo.width) * lw);
+    ctx.drawImage(logo, pad, Math.round((topH - lh) / 2), lw, lh);
+  }
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `800 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.textAlign = "right";
+  ctx.fillText(badge, W - pad, Math.round(topH / 2 + 7 * scale));
+  ctx.textAlign = "left";
+
+  const footH = Math.round(280 * scale);
+  const gridY = topH + Math.round(6 * scale);
+  const gridH = H - gridY - footH - pad;
+  const mainH = Math.round(gridH * 0.62);
+  const subH = gridH - mainH - gap;
+  const subW = Math.round((W - pad * 2 - gap) / 2);
+
+  ctx.save();
+  roundRectPath(ctx, pad, gridY, W - pad * 2, mainH, Math.round(18 * scale));
+  ctx.clip();
+  drawCoverImage(ctx, imgs[0], pad, gridY, W - pad * 2, mainH, "Main Photo");
+  ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, pad, gridY + mainH + gap, subW, subH, Math.round(16 * scale));
+  ctx.clip();
+  drawCoverImage(ctx, imgs[1], pad, gridY + mainH + gap, subW, subH, "Photo 2");
+  ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, pad + subW + gap, gridY + mainH + gap, subW, subH, Math.round(16 * scale));
+  ctx.clip();
+  drawCoverImage(ctx, imgs[2], pad + subW + gap, gridY + mainH + gap, subW, subH, "Photo 3");
+  ctx.restore();
+
+  const fy = gridY + gridH + Math.round(52 * scale);
+  ctx.fillStyle = brandInk;
+  ctx.font = `900 ${Math.round(64 * scale)}px 'Playfair Display', Georgia, serif`;
+  ctx.fillText(listing.price || "", pad, fy + Math.round(14 * scale));
+  ctx.font = `700 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(`${listing.address || ""} · ${listing.city || ""}`, pad, fy + Math.round(60 * scale));
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `600 ${Math.round(21 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(specs, pad, fy + Math.round(96 * scale));
+
+  const avR = Math.round(46 * scale);
+  const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(20 * scale) : 0);
+  await drawAgentCircleAvatar(ctx, agent, pad + avR, avY, avR, cw.secondary);
+  const tx = state.socialShowAvatar ? pad + avR * 2 + Math.round(18 * scale) : pad;
+  ctx.fillStyle = brandInk;
+  ctx.font = `800 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(agent.name, tx, avY - Math.round(6 * scale));
+  ctx.fillStyle = cw.secondary;
+  ctx.font = `500 ${Math.round(19 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`${agent.phone} · ${OFFICE.company}`, tx, avY + Math.round(22 * scale));
+  if (state.socialShowQr) {
+    const qrSize = Math.round(86 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - pad - qrSize, avY - qrSize / 2, qrSize);
+  }
+  if (state.socialShowDisclaimer) {
+    ctx.fillStyle = cw.secondary;
+    ctx.font = `400 ${Math.round(12 * scale)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(OFFICE.disclaimer, W / 2, H - Math.round(16 * scale));
+    ctx.textAlign = "left";
+  }
 }
 
 // 1A. Official Coming Soon / Just Listed Poster (exact comingSoon_avision_wechat.png)
@@ -2366,6 +2985,44 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="font-size:7px;font-weight:900;color:#fff;text-align:right;">官方原版</div>
       <div style="height:54%;${bgStyle}border-radius:5px;"></div>
       <div style="background:rgba(255,255,255,0.92);border-radius:4px;padding:3px 5px;font-size:6px;color:#112041;font-weight:700;">Coming Soon 传单</div>
+    </div>`;
+  }
+  if (tplId === "brand_editorial") {
+    return `<div class="tpl-thumb" style="background:#112041;padding:5px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="font-size:6px;font-weight:800;color:#939FB1;letter-spacing:0.4px;">AVISION</div>
+      <div style="height:46%;${bgStyle}border-radius:4px;"></div>
+      <div style="background:#fff;border-radius:4px;padding:3px 5px;border-top:2px solid #112041;">
+        <div style="font-size:7px;font-weight:900;color:#112041;">${l.price || "$2,550"}</div>
+        <div style="font-size:5px;color:#323232;">品牌双拼卡片</div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "brand_arch") {
+    return `<div class="tpl-thumb" style="background:#0A1E1A;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+      <div style="font-size:6px;font-weight:800;color:#989C9B;">AVISION</div>
+      <div style="width:78%;height:56%;${bgStyle}border-radius:26px 26px 4px 4px;border:1.5px solid #415A55;"></div>
+      <div style="font-size:7px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
+    </div>`;
+  }
+  if (tplId === "brand_minimal_frame") {
+    return `<div class="tpl-thumb" style="background:#323a38;padding:6px;display:flex;">
+      <div style="flex:1;border:1px solid #989C9B;padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+        <div style="height:62%;${bgStyle}"></div>
+        <div>
+          <div style="font-size:7px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
+          <div style="font-size:5px;color:#989C9B;">品牌极简画框</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (tplId === "brand_triptych") {
+    return `<div class="tpl-thumb" style="background:#112041;padding:5px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;text-align:left;">
+      <div style="height:48%;${bgStyle}border-radius:3px;"></div>
+      <div style="height:26%;display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+        <div style="${bgStyle}border-radius:3px;opacity:0.88;"></div>
+        <div style="${bgStyle}border-radius:3px;opacity:0.76;"></div>
+      </div>
+      <div style="font-size:7px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
     </div>`;
   }
   return `<div class="tpl-thumb" style="background:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
