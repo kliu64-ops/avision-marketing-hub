@@ -2752,8 +2752,28 @@ async function renderWeeklyPicks(canvas, agent, cw) {
   ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 220);
 
-  const logo = getTintedLogo("#ffffff");
-  if (logo) { const lh = 84, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, 68, lw, lh); }
+  const logoMark = getTintedLogoMark("#ffffff");
+  const logoX = 54;
+  let logoTextX = logoX;
+  if (logoMark) {
+    const lh = 104;
+    const lw = Math.round((logoMark.width / logoMark.height) * lh);
+    ctx.drawImage(logoMark, logoX, Math.round((220 - lh) / 2), lw, lh);
+    logoTextX = logoX + lw + 18;
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "500 34px -apple-system, 'Helvetica Neue', sans-serif";
+  let lcx = logoTextX;
+  for (const ch of "AVISION") {
+    ctx.fillText(ch, lcx, 108);
+    lcx += ctx.measureText(ch).width + 10;
+  }
+  ctx.font = "500 22px -apple-system, 'Helvetica Neue', sans-serif";
+  lcx = logoTextX;
+  for (const ch of "HOME") {
+    ctx.fillText(ch, lcx, 144);
+    lcx += ctx.measureText(ch).width + 9;
+  }
   ctx.fillStyle = "#ffffff"; ctx.textAlign = "right";
   ctx.font = "900 54px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText(state.weeklyTitle || "本周精选房源合集", W - 54, 118);
