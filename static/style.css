@@ -1033,3 +1033,12 @@ textarea { resize: vertical; min-height: 74px; }
   border-radius: 99px;
   white-space: nowrap;
 }
+
+.listing-agent-chip.unassigned {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+.listing-agent-chip.unassigned .listing-agent-av-ph {
+  background: #64748b;
+}

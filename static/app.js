@@ -117,7 +117,7 @@ const OFFICIAL_ASSETS = [
 ];
 
 const STORAGE_AGENTS_KEY = "avision_mkt_agents_v4";
-const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v10";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v11";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
 const DEFAULT_AGENTS = [
@@ -247,7 +247,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "Sat & Sun 2:00 PM - 4:00 PM",
     highlights: "超值转角顶层 Penthouse 单位，1,000-1,199 sqft 超大空间\n2 卧 1 卫带 1 室内车库车位，视野开阔无遮挡\n地税仅 $1,650/年，管理费 $799/月，性价比极高\n近 401/404 高速、超市及社区公园，自住投资皆宜",
     photos: ["https://cdn.repliers.io/IMG-E14209146_790223076b80da8b0d03730674ed3f8b1eaf6e91b64816e4852136b0086ee34a.jpg?class=small&v=1"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 2,
@@ -263,7 +263,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "By Appointment",
     highlights: "Avision Home Realty Inc. 官方挂牌整租，顶层 Penthouse 转角户型\n1,000-1,199 sqft 宽敞格局，2 卧 1 卫配 1 室内车库车位\n生活交通极其便利，近 401/404 高速、华人大统华商圈及公园\n维护极佳随时可预约入住",
     photos: ["https://cdn.repliers.io/IMG-E14209146_790223076b80da8b0d03730674ed3f8b1eaf6e91b64816e4852136b0086ee34a.jpg?class=small&v=1"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 3,
@@ -279,7 +279,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "By Appointment",
     highlights: "Yorkville 奢华转角单元 Corner Unit，610 sqft 全落地玻璃窗\n1 卧 + 书房 (Den)，配地下专属停车位 (Underground)\n步行至 Bloor-Yorkville 商圈、博物馆及多所高校\n大楼 24 小时礼宾及完善健身娱乐设施，即刻可预约入住",
     photos: ["../design_assets/Listing/155 Yorkville Ave %231817.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 4,
@@ -295,7 +295,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "By Appointment",
     highlights: "Bayview Secondary School 顶尖名校学区独立平房 Bungalow\n3 卧 2 卫全新升级：工程木地板、新台面、新水电与中央空调\n安静成熟社区，近 Go Train 站、Yonge 街及各大公园\n拎包入住品质，适合重视学区的家庭整租",
     photos: ["https://trreb-image.ampre.ca/VNMgpgB-xtQ54TPqXsYHdZ_T1uR_67s3m5VJxttGWA8/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20261006012837/L3RycmViL2xpc3RpbmdzLzQ0LzgxLzgwLzM2L3AvNDkyZTdiZTgtZDU1MC00NjY0LTgyOGYtNDc3YjU1ODBiYjMxLmpwZw.jpg"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 5,
@@ -311,7 +311,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "By Appointment",
     highlights: "Bayview Ave & John St 黄金旺铺商业/零售单元出租\n755 sqft 实用面积配 12 尺挑高天花，门面醒目\n自带访客停车位，适合诊所、办公室、美容或零售业态\n即租即用，万锦 Thornhill 成熟高消费社区",
     photos: ["https://photos.zolo.ca/378-john-street-markham-N14136176-1-p480.jpg?2026-10-31+23%3A43%3A07"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 6,
@@ -327,7 +327,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "By Appointment",
     highlights: "列治文山安静高尚社区精装 2 卧 1 卫出租单元\n格局实用采光充足，配 1 个专属停车位\n近 Yonge 街商圈、交通干道、优质学校与社区公园\nAvision Home Realty Inc. 官方挂牌，欢迎预约看房",
     photos: ["https://photos.alphotoscdn.com/file/al-photos-s3/TREB_RESO/N13075864/15c1d563-be5c-4622-8b89-c094757f8195.webp"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 7,
@@ -343,7 +343,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "King's Landing @ Concord Park Place 奢华公寓 2 卧 2 卫\n727 sqft 室内 + 138 sqft 超大户外露台，全屋 Miele 高端厨电\n配 1 个地下车位，近 Leslie 地铁站、IKEA 与高速\nAvision Home Realty Inc. 高效成功出租案例",
     photos: ["https://cdn.repliers.io/IMG-C14148674_7ad1be2773eb10dc6bf6a6ec75d4b4e57746ff89e4c2c53825e868af132f4e1b.jpg?class=medium&v=3"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 8,
@@ -359,7 +359,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "Yonge & Eglinton 黄金地段精品 1 卧 1 卫高层公寓\n步行即达 Eglinton 地铁站、商圈、餐厅与公园\n现代开放式厨房与明亮落地窗，白领租客首选\nAvision Home Realty Inc. 2026-11 成功出租案例",
     photos: ["https://trreb-image.ampre.ca/Rpny3ZLua33ZxvH9-qJT0AB7ZDxxaSisUpKvjTHh638/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20261022144234/L3RycmViL2xpc3RpbmdzLzQ1LzE5LzM4LzQwL3AvOTk3ZTczNjMtZmUzMS00NzIyLTlmZTItMWYyNzQxZmU2OTI5LmpwZw.jpg"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 9,
@@ -375,7 +375,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "万锦 Cedarwood 热门社区精致半独立屋 Semi-Detached，1,500-2,000 sqft\n3 卧 3 卫实用家庭布局，配 2 个停车位\n近名校、公园、超市及 407 高速，生活出行便利\nAvision Home Realty Inc. 2026 年成功买卖成交案例",
     photos: ["https://trreb-image.ampre.ca/N3CHpzn-r2hevIAXnSftxXqXpsoAgM7unEIqWIRd9gA/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20261005011638/L3RycmViL2xpc3RpbmdzLzQ0LzgwLzg0LzQ4L3AvYmJiMDdmMWEtZmVjZi00OTRkLWEyODktODZkYzRmZDJlNjMyLmpwZw.jpg"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 10,
@@ -391,7 +391,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "Ice Condos 核心金融区高层 1+1 卧公寓，600-699 sqft\n配 1 个专属地下车位，直通 PATH 地下通道与 Union 地铁总站\n湖景与城市天际线景观，投资与自住皆宜\nAvision Home Realty Inc. 2026-01 成功买卖成交案例",
     photos: ["https://cdn.repliers.io/IMG-C12726806_1.jpg?width=32011"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 11,
@@ -407,7 +407,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "万锦 Unionville Riverside Condos 精品 2 卧 1 卫公寓，600-699 sqft\n下楼即达 Downtown Markham 商圈、电影院及各大餐厅\n近 Viva 公交、Go Train 站及 404/407 高速\nAvision Home Realty Inc. 成功买卖成交案例",
     photos: ["../design_assets/Listing/818 - 15 Water Walk Dr.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 12,
@@ -423,7 +423,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "旺市高品质独立屋 Detached，2,000-2,500 sqft 宽敞格局\n4+1 卧 4 卫带完成地下室，双车库及车道充裕车位\n安静成熟社区，近购物中心、公园与高速路网\nAvision Home Realty Inc. 2026 年成功买卖成交案例",
     photos: ["../design_assets/Listing/26 Andrew Hill Dr.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 13,
@@ -439,7 +439,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "万锦 Cathedraltown 宽敞 3 卧 2 卫公寓单位，约 1,000 sqft\n格局方正明亮，近 404 高速、T&T 大统华商圈及名校\n适合家庭及高素质租客整租\nAvision Home Realty Inc. 2026-09 成功出租案例",
     photos: ["https://trreb-image.ampre.ca/4VZXm5CsmzZ-2SdXIfuFmsQWdETcYlmD83DCh-FTbB0/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20260805005949/L3RycmViL2xpc3RpbmdzLzQ0LzQxLzA2Lzk2L3AvNDhlYzBjNTMtOGRjNC00OGJmLWE3NGItODFhNDU1MzAwYWZlLmpwZw.jpg"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 14,
@@ -455,7 +455,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "Don Mills 地铁站 & Fairview Mall 旁 1+1 卧 2 全卫户型，600-699 sqft\n书房可作第二卧或居家办公空间，配 1 个停车位\n步行至购物中心、图书馆及 401/404 高速入口\nAvision Home Realty Inc. 2026-11 成功出租案例",
     photos: ["https://cdn.repliers.io/IMG-C14205984_f8eb08e265d3f88abadc7d748f3fd5653f7b989c28ca94c5eb4e886787861d67.jpg?class=small&v=2"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 16,
@@ -471,7 +471,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "万锦 Unionville 社区精品 1+1 卧 1 卫公寓，580 sqft\n近 Downtown Markham、Pan Am 中心及 407 高速\n安静宜居环境，配 1 个专属停车位\nAvision Home Realty Inc. 2026-10 成功出租案例",
     photos: ["https://cdn.repliers.io/IMG-N14046668_2db5d5c60f06570739eff681643eefd30d5f7e26445c7e4901ce8ffaeabac520.jpg?class=small&v=3"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 17,
@@ -487,7 +487,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "Yonge & Sheppard 核心地段 2 卧 2 卫公寓，约 700 sqft\n步行即达 Sheppard-Yonge 地铁站、商圈、超市与餐厅\nEarl Haig 名校学区范围内，交通生活极其便利\nAvision Home Realty Inc. 2026-06 成功出租案例",
     photos: ["../design_assets/Listing/35 Hollywood Ave %231011.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 18,
@@ -503,7 +503,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "Saisons Condos @ Concord Park Place 奢华 2 卧 2 卫，755 sqft\n配 1 个带 EV 充电桩地下车位，Miele 高端嵌入式厨电\n步行至 Bessarion / Leslie 地铁站及社区大型公园\nAvision Home Realty Inc. 2026-08 成功出租案例",
     photos: ["../design_assets/Listing/27 McMahon Dr %231502.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 19,
@@ -519,7 +519,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "万锦 Middlefield 社区宽敞 Freehold 无管理费镇屋，2,000-2,500 sqft\n4 卧 4 卫大格局，配 2 个停车位\n近 Middlefield 商业广场、学校、公园与 407 高速\nAvision Home Realty Inc. 2026 年成功出租案例",
     photos: ["../design_assets/Listing/101 Mumbai Dr.png"],
-    agent_id: 1
+    agent_id: null
   },
   {
     id: 20,
@@ -535,7 +535,7 @@ const DEFAULT_LISTINGS = [
     open_house_time: "",
     highlights: "列治文山 Crosby 名校学区独立平房 Bungalow 主层整租\n3 卧 1 卫配超长车道与单车库，步行 5 分钟可达 Bayview Secondary School\n近 GO Train、Viva 公交、购物中心及图书馆\nAvision Home Realty Inc. 成功出租案例",
     photos: ["../design_assets/Listing/437 Fernleigh Circle.png"],
-    agent_id: 1
+    agent_id: null
   }
 ];
 
@@ -4024,8 +4024,8 @@ window.changeListingStatus = function (listingId, newStatus) {
 };
 
 window.changeListingAgent = function (listingId, agentId) {
-  const nextId = Number(agentId);
-  const ag = state.agents.find(a => a.id === nextId);
+  const nextId = agentId ? Number(agentId) : null;
+  const ag = nextId ? state.agents.find(a => a.id === nextId) : null;
   state.listings = state.listings.map(l => {
     if (l.id === Number(listingId)) {
       return { ...l, agent_id: nextId };
@@ -4033,7 +4033,7 @@ window.changeListingAgent = function (listingId, agentId) {
     return l;
   });
   saveStore(STORAGE_LISTINGS_KEY, state.listings);
-  toast(`代理经纪已更新为：${ag ? ag.name : "默认经纪"}`);
+  toast(ag ? `代理经纪已指派为：${ag.name}` : "已设为待指派（公司挂牌）");
   renderApp();
 };
 
@@ -4353,7 +4353,8 @@ window.copyTextVal = function (id) {
 // UI RENDERER
 // =====================================================================
 function getListingAgent(l) {
-  return state.agents.find(a => a.id === Number(l && l.agent_id)) || getCurrentAgent();
+  if (!l || !l.agent_id) return null;
+  return state.agents.find(a => a.id === Number(l.agent_id)) || null;
 }
 
 function getFilteredListings() {
@@ -4365,13 +4366,15 @@ function getFilteredListings() {
     if (state.listingFilter === "oh" && !s.includes("OPEN HOUSE")) return false;
     if (state.listingFilter === "sold" && !s.includes("SOLD")) return false;
     if (state.listingFilter === "leased" && !s.includes("LEASED")) return false;
-    if (state.listingAgentFilter && state.listingAgentFilter !== "all") {
-      if (Number(l.agent_id || 1) !== Number(state.listingAgentFilter)) return false;
+    if (state.listingAgentFilter === "unassigned") {
+      if (l.agent_id) return false;
+    } else if (state.listingAgentFilter && state.listingAgentFilter !== "all") {
+      if (Number(l.agent_id || 0) !== Number(state.listingAgentFilter)) return false;
     }
     if (state.listingSearch) {
       const q = state.listingSearch.toLowerCase();
       const ag = getListingAgent(l);
-      return (l.address + " " + l.city + " " + l.mls_number + " " + (ag ? ag.name : "")).toLowerCase().includes(q);
+      return (l.address + " " + l.city + " " + l.mls_number + " " + (ag ? ag.name : "待指派")).toLowerCase().includes(q);
     }
     return true;
   });
@@ -5210,10 +5213,11 @@ function renderListingsHomepage() {
         `).join("")}
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select class="inp" style="width:170px;font-weight:700;" onchange="state.listingAgentFilter=this.value; renderApp();">
+        <select class="inp" style="width:180px;font-weight:700;" onchange="state.listingAgentFilter=this.value; renderApp();">
           <option value="all" ${state.listingAgentFilter === "all" ? "selected" : ""}>👤 全部代理经纪 (${state.listings.length})</option>
+          <option value="unassigned" ${state.listingAgentFilter === "unassigned" ? "selected" : ""}>⏳ 待指派经纪 (${state.listings.filter(item => !item.agent_id).length})</option>
           ${state.agents.map(ag => {
-            const cnt = state.listings.filter(item => Number(item.agent_id || 1) === ag.id).length;
+            const cnt = state.listings.filter(item => Number(item.agent_id || 0) === ag.id).length;
             return `<option value="${ag.id}" ${String(state.listingAgentFilter) === String(ag.id) ? "selected" : ""}>${ag.name} (${cnt})</option>`;
           }).join("")}
         </select>
@@ -5235,7 +5239,7 @@ function renderListingsHomepage() {
         const ag = getListingAgent(l);
         const agAv = ag && ag.avatar_data
           ? `<img src="${ag.avatar_data}" alt="${ag.name}" class="listing-agent-av" />`
-          : `<span class="listing-agent-av-ph">${((ag && ag.name) || "A").slice(0, 2).toUpperCase()}</span>`;
+          : `<span class="listing-agent-av-ph">${ag ? (ag.name || "A").slice(0, 2).toUpperCase() : "AH"}</span>`;
         return `
           <div class="listing-card">
             <div class="listing-thumb">
@@ -5248,9 +5252,9 @@ function renderListingsHomepage() {
                 <div class="listing-title">${l.address}</div>
                 <div class="listing-sub">${l.city}  ·  MLS# ${l.mls_number || "-"}</div>
               </div>
-              <div class="listing-agent-chip">
+              <div class="listing-agent-chip ${ag ? "" : "unassigned"}">
                 ${agAv}
-                <span class="listing-agent-name">代理经纪：<strong>${ag ? ag.name : "-"}</strong></span>
+                <span class="listing-agent-name">${ag ? `代理经纪：<strong>${ag.name}</strong>` : "🏢 公司挂牌 · <strong>待指派经纪</strong>"}</span>
                 ${ag && ag.title ? `<span class="listing-agent-role">${ag.title}</span>` : ""}
               </div>
               <div class="listing-specs">
@@ -5268,7 +5272,8 @@ function renderListingsHomepage() {
               <div class="listing-status-row">
                 <label>指派代理经纪：</label>
                 <select class="inp" onchange="changeListingAgent(${l.id}, this.value)">
-                  ${state.agents.map(aOpt => `<option value="${aOpt.id}" ${Number(l.agent_id || 1) === aOpt.id ? "selected" : ""}>${aOpt.name}</option>`).join("")}
+                  <option value="" ${!l.agent_id ? "selected" : ""}>— 待指派（公司挂牌）—</option>
+                  ${state.agents.map(aOpt => `<option value="${aOpt.id}" ${Number(l.agent_id || 0) === aOpt.id ? "selected" : ""}>${aOpt.name}</option>`).join("")}
                 </select>
               </div>
               <div class="shortcut-bar">
