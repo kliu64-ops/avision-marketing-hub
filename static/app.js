@@ -271,19 +271,19 @@ const SOCIAL_POST_TYPES = [
 ];
 
 const SOCIAL_TEMPLATES = [
-  { id: "gradient_panel", name: "渐变面板" },
-  { id: "photo_overlay", name: "照片叠字" },
-  { id: "magazine_bold", name: "杂志大字" },
-  { id: "four_grid", name: "四宫格" },
-  { id: "coming_soon", name: "官方 Coming Soon" },
-  { id: "wechat_moment", name: "官方 朋友圈方图" },
-  { id: "brand_editorial", name: "品牌双拼卡片" },
-  { id: "brand_arch", name: "品牌拱门画报" },
-  { id: "brand_minimal_frame", name: "品牌极简画框" },
-  { id: "brand_triptych", name: "品牌三图拼贴" },
-  { id: "classic_for_rent", name: "经典 For Rent" },
-  { id: "classic_for_sale", name: "经典 For Sale" },
-  { id: "classic_leased", name: "经典 Leased 已租出" }
+  { id: "classic_for_sale", name: "经典 For Sale", cat: "classic", tag: "经典复刻 · 售房" },
+  { id: "classic_for_rent", name: "经典 For Rent", cat: "classic", tag: "经典复刻 · 招租" },
+  { id: "classic_leased", name: "经典 Leased 已租出", cat: "classic", tag: "经典复刻 · 已租" },
+  { id: "coming_soon", name: "官方 Coming Soon", cat: "classic", tag: "官方原版 · 预热" },
+  { id: "wechat_moment", name: "官方 朋友圈方图", cat: "classic", tag: "官方原版 · 方图" },
+  { id: "brand_editorial", name: "品牌双拼卡片", cat: "brand", tag: "品牌高定 · 双拼" },
+  { id: "brand_arch", name: "品牌拱门画报", cat: "brand", tag: "品牌高定 · 拱门" },
+  { id: "brand_minimal_frame", name: "品牌极简画框", cat: "brand", tag: "品牌高定 · 画框" },
+  { id: "brand_triptych", name: "品牌三图拼贴", cat: "brand", tag: "品牌高定 · 三图" },
+  { id: "gradient_panel", name: "渐变面板", cat: "modern", tag: "现代社媒 · 清爽" },
+  { id: "photo_overlay", name: "照片叠字", cat: "modern", tag: "现代社媒 · 全屏" },
+  { id: "magazine_bold", name: "杂志大字", cat: "modern", tag: "现代社媒 · 杂志" },
+  { id: "four_grid", name: "四宫格", cat: "modern", tag: "现代社媒 · 多图" }
 ];
 
 const state = {
@@ -297,15 +297,21 @@ const state = {
   mktSub: "posters",  // posters | weekly | holiday | precon | ppt | brochure | farming | report | cards | signs | vault | saved
   railTab: "edit",    // edit | sync | style | copy
 
-  // Social Media Studio (Emily-style)
+  // Social Media Studio (Pro Graphic Designer Edition)
   socialType: "just_listed",
   socialSize: "wx_1_1",
   socialTemplate: "gradient_panel",
-  socialRailTab: "templates", // listings | photos | templates | text | elements | upload | copy
+  socialTplCat: "all", // all | classic | brand | modern
+  socialRailTab: "templates", // templates | listings | photos | text | elements | upload | copy
   socialShowAvatar: true,
   socialShowQr: false,
   socialShowDisclaimer: false,
   socialPhotoIndex: 0,
+  socialZoom: "fit", // fit | 50 | 75 | 100
+  socialShowGuides: false,
+  socialCustomBadge: "",
+  socialPhotoFilter: "none", // none | bright | warm | dramatic
+  socialExportFormat: "png", // png | jpg
 
   agents: [],
   listings: [],
@@ -512,7 +518,14 @@ function drawCoverImage(ctx, img, x, y, w, h, placeholder = "请上传房源/经
   let sx = 0, sy = 0, sw = img.width, sh = img.height;
   if (ir > rr) { sw = img.height * rr; sx = (img.width - sw) / 2; }
   else { sh = img.width / rr; sy = (img.height - sh) / 2; }
+  ctx.save();
+  if (state.mktSub === "posters" && state.socialPhotoFilter && state.socialPhotoFilter !== "none") {
+    if (state.socialPhotoFilter === "bright") ctx.filter = "brightness(1.08) contrast(1.04) saturate(1.08)";
+    else if (state.socialPhotoFilter === "warm") ctx.filter = "brightness(1.04) sepia(0.14) saturate(1.12)";
+    else if (state.socialPhotoFilter === "dramatic") ctx.filter = "contrast(1.16) saturate(1.06) brightness(0.96)";
+  }
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  ctx.restore();
 }
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -634,10 +647,11 @@ function getCurrentListing() {
 function getSocialMeta(listing) {
   const sz = SOCIAL_SIZES.find(s => s.id === state.socialSize) || SOCIAL_SIZES[0];
   const pt = SOCIAL_POST_TYPES.find(t => t.id === state.socialType) || SOCIAL_POST_TYPES[0];
+  const customBadge = (state.socialCustomBadge || "").trim();
   return {
     W: sz.w,
     H: sz.h,
-    badge: pt.badge,
+    badge: customBadge || pt.badge,
     badgeColor: pt.color,
     specs: `${listing.beds || 1} Bed · ${listing.baths || 1} Bath · ${listing.parking || 0} Parking`
   };
@@ -3512,12 +3526,27 @@ window.downloadStudioCanvas = function () {
   const canvas = document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
-  const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.png`;
+  const ext = (state.mktSub === "posters" && state.socialExportFormat === "jpg") ? "jpg" : "png";
+  const mime = ext === "jpg" ? "image/jpeg" : "image/png";
+  const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.${ext}`;
   const a = document.createElement("a");
   a.download = fname;
-  a.href = canvas.toDataURL("image/png", 1.0);
+  a.href = canvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
   a.click();
-  toast("已导出高清 PNG：" + fname);
+  toast(`已导出高清 ${ext.toUpperCase()}：` + fname);
+};
+
+window.copyStudioCanvasToClipboard = async function () {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  try {
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png", 1.0));
+    if (navigator.clipboard && window.ClipboardItem && blob) {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      return toast("已复制高清图片到剪贴板，可直接粘贴到微信 / 小红书！");
+    }
+  } catch (e) {}
+  toast("当前浏览器限制直接复制图片，请点击「⬇️ 导出高清」下载使用");
 };
 
 window.saveToVaultSnapshots = function () {
@@ -3545,8 +3574,9 @@ function generateSocialCopy(listing, agent) {
   const pts = (listing.highlights || "").split("\n").filter(Boolean).map(s => "✅ " + s).join("\n");
   const xhs = `🏡 ${listing.status} | ${listing.city}\n📍 ${listing.address}\n💰 ${listing.price}\n🛏 ${listing.beds}房 · 🛁 ${listing.baths}卫 · 🚗 ${listing.parking}车位\n\n${pts}\n\n📩 预约看房：\n${agent.name} (${agent.title}) · 📞 ${agent.phone}\n🏢 ${OFFICE.company}\n#AvisionHome #多伦多买房 #大多伦多地产`;
   const wx = `【${listing.status}】${listing.city} · ${listing.address}（${listing.price}）\n${listing.beds}卧${listing.baths}卫${listing.parking}车位，欢迎联系 ${agent.name} ${agent.phone} 预约看房！`;
+  const en = `✨ ${listing.status} | ${listing.address}\n📍 ${listing.city} · ${listing.price}\n🛏 ${listing.beds} Bed  |  🛁 ${listing.baths} Bath  |  🚗 ${listing.parking} Parking\nMLS® ${listing.mls_number || "-"}\n\nDM or call ${agent.name} (${agent.title}) at ${agent.phone} for a private showing.\n${OFFICE.company}\n#TorontoRealEstate #GTARealEstate #AvisionHome`;
   const sellerRpt = `您好，为您汇报 ${listing.address} 本周营销战报：\n📊 社媒曝光 ${state.reportImpressions} 次 | 视频播放 ${state.reportViews} 次 | 预约带看 ${state.reportShowings} 组 | Open House 访客 ${state.reportVisitors} 组。\n${state.reportNotes}`;
-  return { xhs, wx, sellerRpt };
+  return { xhs, wx, en, sellerRpt };
 }
 
 window.copyTextVal = function (id) {
@@ -3965,11 +3995,11 @@ function renderSocialDrawerContent() {
 
   if (tab === "listings") {
     return `
-      <div class="drawer-heading">🏠 选择公司房源</div>
+      <div class="drawer-heading">🏠 选择公司房源 <span style="font-size:0.72rem;color:#64748b;font-weight:600;">共 ${state.listings.length} 套</span></div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${state.listings.map(x => `
           <button type="button" onclick="state.selectedListingId=${x.id}; state.socialPhotoIndex=0; renderApp();"
-            style="text-align:left;padding:9px 10px;border-radius:10px;border:${x.id === l.id ? "2px solid #0b3b35" : "1px solid #e2e8f0"};background:${x.id === l.id ? "#f0fdf4" : "#fff"};cursor:pointer;">
+            style="text-align:left;padding:9px 10px;border-radius:10px;border:${x.id === l.id ? "2px solid #112041" : "1px solid #e2e8f0"};background:${x.id === l.id ? "#f1f5f9" : "#fff"};cursor:pointer;">
             <div style="font-size:0.8rem;font-weight:800;color:#0f172a;">${x.address}</div>
             <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">${x.status} · ${x.price || ""} · MLS# ${x.mls_number || "-"}</div>
           </button>
@@ -3982,17 +4012,30 @@ function renderSocialDrawerContent() {
   if (tab === "photos") {
     const photos = l.photos || [];
     return `
-      <div class="drawer-heading">🖼️ 房源照片（点击切换主图）</div>
+      <div class="drawer-heading">🖼️ 房源照片与调色</div>
       ${photos.length === 0 ? `<p style="font-size:0.78rem;color:#64748b;margin-bottom:10px;">当前房源暂无照片，请点击下方上传。</p>` : `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
           ${photos.map((src, idx) => `
             <div onclick="state.socialPhotoIndex=${idx}; renderApp();"
-              style="border-radius:8px;overflow:hidden;border:${(state.socialPhotoIndex % photos.length) === idx ? "2px solid #0b3b35" : "1px solid #e2e8f0"};cursor:pointer;aspect-ratio:4/3;">
+              style="border-radius:8px;overflow:hidden;border:${(state.socialPhotoIndex % photos.length) === idx ? "2px solid #112041" : "1px solid #e2e8f0"};cursor:pointer;aspect-ratio:4/3;">
               <img src="${src}" style="width:100%;height:100%;object-fit:cover;display:block;" />
             </div>
           `).join("")}
         </div>
       `}
+      <div class="fg"><label>照片调色滤镜（非破坏性实时渲染）</label>
+        <div class="tpl-cat-pills">
+          ${[
+            ["none", "原图直出"],
+            ["bright", "明亮通透"],
+            ["warm", "暖金质感"],
+            ["dramatic", "高级对比"]
+          ].map(([fid, flbl]) => `
+            <button type="button" class="tpl-cat-pill ${state.socialPhotoFilter === fid ? "active" : ""}"
+              onclick="state.socialPhotoFilter='${fid}'; renderApp();">${flbl}</button>
+          `).join("")}
+        </div>
+      </div>
       <div class="fg"><label>上传 / 追加房源照片</label>
         <input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" />
       </div>
@@ -4001,11 +4044,12 @@ function renderSocialDrawerContent() {
 
   if (tab === "text") {
     return `
-      <div class="drawer-heading">T 文字内容实时编辑</div>
+      <div class="drawer-heading">T 排版文案实时编辑</div>
       ${state.socialTemplate === "wechat_moment" ? `
         <div class="fg"><label>左上角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineTop=this.value; renderActiveStudioCanvas();">${state.momentHeadlineTop}</textarea></div>
         <div class="fg"><label>右下角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineBottom=this.value; renderActiveStudioCanvas();">${state.momentHeadlineBottom}</textarea></div>
       ` : `
+        <div class="fg"><label>角标文案（留空则自动按类型显示）</label><input class="inp" value="${state.socialCustomBadge || ""}" placeholder="例如：JUST LISTED · 独家代理" oninput="state.socialCustomBadge=this.value; renderActiveStudioCanvas();" /></div>
         <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         <div class="fg"><label>街道地址</label><input class="inp" value="${l.address || ""}" oninput="getCurrentListing().address=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         <div class="fg"><label>城市 / 区域</label><input class="inp" value="${l.city || ""}" oninput="getCurrentListing().city=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
@@ -4014,7 +4058,7 @@ function renderSocialDrawerContent() {
           <div class="fg"><label>卫</label><input class="inp" value="${l.baths || ""}" oninput="getCurrentListing().baths=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
           <div class="fg"><label>车位</label><input class="inp" value="${l.parking || ""}" oninput="getCurrentListing().parking=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         </div>
-        ${(state.socialTemplate === "coming_soon" || state.socialTemplate === "classic_leased") ? `
+        ${(state.socialTemplate === "coming_soon" || state.socialTemplate === "classic_leased" || state.socialTemplate === "classic_for_rent") ? `
           <div class="fg"><label>房源卖点（每行一条）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
         ` : ""}
       `}
@@ -4023,22 +4067,8 @@ function renderSocialDrawerContent() {
 
   if (tab === "elements") {
     return `
-      <div class="drawer-heading">🧩 元素开关与官方配色</div>
-      <div class="fg" style="display:flex;flex-direction:column;gap:10px;">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
-          <input type="checkbox" ${state.socialShowAvatar ? "checked" : ""} onchange="state.socialShowAvatar=this.checked; renderActiveStudioCanvas();" />
-          显示出图经纪圆形头像（${a.name}）
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
-          <input type="checkbox" ${state.socialShowQr ? "checked" : ""} onchange="state.socialShowQr=this.checked; renderActiveStudioCanvas();" />
-          显示个人二维码
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;font-weight:600;color:#0f172a;">
-          <input type="checkbox" ${state.socialShowDisclaimer ? "checked" : ""} onchange="state.socialShowDisclaimer=this.checked; renderActiveStudioCanvas();" />
-          显示底部经纪协会合规声明
-        </label>
-      </div>
-      <div class="fg" style="margin-top:14px;"><label>Avision 官方色系</label>
+      <div class="drawer-heading">🎨 品牌色系、组件与导出</div>
+      <div class="fg"><label>Avision 官方品牌色系</label>
         <div class="colorway-pills">
           ${Object.entries(COLORWAYS).map(([k, v]) => `
             <button class="color-pill ${state.posterColorway === k ? "active" : ""}"
@@ -4046,6 +4076,26 @@ function renderSocialDrawerContent() {
               <span class="swatch" style="background:${v.primary};"></span>${v.name}
             </button>
           `).join("")}
+        </div>
+      </div>
+      <div class="fg" style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowAvatar ? "checked" : ""} onchange="state.socialShowAvatar=this.checked; renderActiveStudioCanvas();" />
+          显示出图经纪圆形头像（${a.name}）
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowQr ? "checked" : ""} onchange="state.socialShowQr=this.checked; renderActiveStudioCanvas();" />
+          显示个人二维码
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#0f172a;">
+          <input type="checkbox" ${state.socialShowDisclaimer ? "checked" : ""} onchange="state.socialShowDisclaimer=this.checked; renderActiveStudioCanvas();" />
+          显示底部经纪协会合规声明
+        </label>
+      </div>
+      <div class="fg" style="margin-top:14px;"><label>导出格式</label>
+        <div class="tpl-cat-pills">
+          <button type="button" class="tpl-cat-pill ${state.socialExportFormat === "png" ? "active" : ""}" onclick="state.socialExportFormat='png'; renderApp();">PNG 无损高清</button>
+          <button type="button" class="tpl-cat-pill ${state.socialExportFormat === "jpg" ? "active" : ""}" onclick="state.socialExportFormat='jpg'; renderApp();">JPG 社媒轻量</button>
         </div>
       </div>
     `;
@@ -4068,25 +4118,42 @@ function renderSocialDrawerContent() {
 
   if (tab === "copy") {
     return `
-      <div class="drawer-heading">✍️ 一键生成社媒文案</div>
-      <div class="fg"><label>小红书 / IG 文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwXhs')">复制</button></label>
-        <textarea id="drwXhs" style="min-height:170px;">${copy.xhs}</textarea>
+      <div class="drawer-heading">✍️ 一键生成三端社媒文案</div>
+      <div class="fg"><label>小红书 / 中文 IG <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwXhs')">复制</button></label>
+        <textarea id="drwXhs" style="min-height:145px;">${copy.xhs}</textarea>
       </div>
-      <div class="fg"><label>微信朋友圈文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwWx')">复制</button></label>
-        <textarea id="drwWx" style="min-height:100px;">${copy.wx}</textarea>
+      <div class="fg"><label>微信朋友圈短文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwWx')">复制</button></label>
+        <textarea id="drwWx" style="min-height:80px;">${copy.wx}</textarea>
+      </div>
+      <div class="fg"><label>Instagram / FB 英文文案 <button class="btn btn-sm btn-outline" onclick="copyTextVal('drwEn')">复制</button></label>
+        <textarea id="drwEn" style="min-height:125px;">${copy.en}</textarea>
       </div>
     `;
   }
 
   // Default: "templates"
+  const cat = state.socialTplCat || "all";
+  const visibleTpls = cat === "all" ? SOCIAL_TEMPLATES : SOCIAL_TEMPLATES.filter(t => t.cat === cat);
   return `
-    <div class="drawer-heading">模板</div>
+    <div class="drawer-heading">🎛️ 版式模板库 <span style="font-size:0.72rem;color:#64748b;font-weight:600;">${visibleTpls.length} 套</span></div>
+    <div class="tpl-cat-pills">
+      ${[
+        ["all", "全部"],
+        ["classic", "经典复刻"],
+        ["brand", "品牌高定"],
+        ["modern", "现代社媒"]
+      ].map(([cid, clbl]) => `
+        <button type="button" class="tpl-cat-pill ${cat === cid ? "active" : ""}"
+          onclick="state.socialTplCat='${cid}'; renderApp();">${clbl}</button>
+      `).join("")}
+    </div>
     <div class="tpl-grid-2">
-      ${SOCIAL_TEMPLATES.map(tpl => `
+      ${visibleTpls.map(tpl => `
         <button type="button" class="tpl-card ${state.socialTemplate === tpl.id ? "active" : ""}"
           onclick="state.socialTemplate='${tpl.id}'; renderApp();">
           ${renderSocialThumbPreview(tpl.id, l)}
           <div class="tpl-name">${tpl.name}</div>
+          <div class="tpl-tag">${tpl.tag || ""}</div>
         </button>
       `).join("")}
     </div>
@@ -4165,16 +4232,26 @@ function renderMarketingSection() {
       <div class="studio-shell">
         <div class="studio-banner no-print">
           <div>
-            <div class="studio-banner-title">✨ 房源社交媒体设计工作台（Avision Home 品牌版）</div>
-            <div class="studio-banner-sub">自动同步 Avision 团队真实房源 · 10 种平台尺寸（朋友圈 / 小红书 / IG / FB）· 自由切换模板与样式 · 一键生成文案与高清图</div>
+            <div class="studio-banner-title">
+              <span>Avision 社媒设计工作台</span>
+              <span class="studio-pro-badge">PRO STUDIO</span>
+            </div>
+            <div class="studio-banner-sub">${curListing.address} · ${SOCIAL_SIZES.find(s => s.id === state.socialSize)?.w || 1080} × ${SOCIAL_SIZES.find(s => s.id === state.socialSize)?.h || 1080} px · ${curAgent.name}</div>
           </div>
           <div class="studio-banner-actions">
             <button class="btn-banner" onclick="performUndo()">↩️ 撤销</button>
-            <button class="btn-banner" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            <button class="btn-banner-gold" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+            <button class="btn-banner" onclick="saveToVaultSnapshots()">💾 存素材</button>
+            <button class="btn-banner" onclick="copyStudioCanvasToClipboard()">📋 复制图片</button>
+            <button class="btn-banner-gold" onclick="downloadStudioCanvas()">⬇️ 导出 ${(state.socialExportFormat || "png").toUpperCase()}</button>
           </div>
         </div>
         <div class="studio-controls-bar no-print">
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">房源</span>
+            <select class="ctrl-select-pro" onchange="state.selectedListingId=Number(this.value); state.socialPhotoIndex=0; renderApp();">
+              ${state.listings.map(x => `<option value="${x.id}" ${x.id === curListing.id ? "selected" : ""}>${x.address} (${x.status})</option>`).join("")}
+            </select>
+          </div>
           <div class="ctrl-group">
             <span class="ctrl-lbl">类型</span>
             <select class="ctrl-pill-dark" onchange="state.socialType=this.value; renderApp();">
@@ -4182,8 +4259,8 @@ function renderMarketingSection() {
             </select>
           </div>
           <div class="ctrl-group">
-            <span class="ctrl-lbl">尺寸</span>
-            <select class="ctrl-pill-blue" onchange="state.socialSize=this.value; renderApp();">
+            <span class="ctrl-lbl">画布尺寸</span>
+            <select class="ctrl-select-pro" onchange="state.socialSize=this.value; renderApp();">
               ${SOCIAL_SIZES.map(sz => `<option value="${sz.id}" ${state.socialSize === sz.id ? "selected" : ""}>${sz.label}</option>`).join("")}
             </select>
           </div>
@@ -4193,23 +4270,32 @@ function renderMarketingSection() {
               ${state.agents.map(ag => `<option value="${ag.id}" ${ag.id === curAgent.id ? "selected" : ""}>${ag.name} (${ag.title})</option>`).join("")}
             </select>
           </div>
-          <span style="margin-left:auto;font-size:0.78rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
+            <button class="rail-btn ${state.socialRailTab === "templates" ? "active" : ""}" onclick="state.socialRailTab='templates'; renderApp();"><span class="rico">🎛️</span><span>模板</span></button>
             <button class="rail-btn ${state.socialRailTab === "listings" ? "active" : ""}" onclick="state.socialRailTab='listings'; renderApp();"><span class="rico">🏠</span><span>房源</span></button>
             <button class="rail-btn ${state.socialRailTab === "photos" ? "active" : ""}" onclick="state.socialRailTab='photos'; renderApp();"><span class="rico">🖼️</span><span>照片</span></button>
-            <button class="rail-btn ${state.socialRailTab === "templates" ? "active" : ""}" onclick="state.socialRailTab='templates'; renderApp();"><span class="rico">🎛️</span><span>模板</span></button>
             <button class="rail-btn ${state.socialRailTab === "text" ? "active" : ""}" onclick="state.socialRailTab='text'; renderApp();"><span class="rico">T</span><span>文字</span></button>
-            <button class="rail-btn ${state.socialRailTab === "elements" ? "active" : ""}" onclick="state.socialRailTab='elements'; renderApp();"><span class="rico">🧩</span><span>元素</span></button>
+            <button class="rail-btn ${state.socialRailTab === "elements" ? "active" : ""}" onclick="state.socialRailTab='elements'; renderApp();"><span class="rico">🎨</span><span>品牌</span></button>
             <button class="rail-btn ${state.socialRailTab === "upload" ? "active" : ""}" onclick="state.socialRailTab='upload'; renderApp();"><span class="rico">⬆️</span><span>上传</span></button>
             <button class="rail-btn ${state.socialRailTab === "copy" ? "active" : ""}" onclick="state.socialRailTab='copy'; renderApp();"><span class="rico">✍️</span><span>文案</span></button>
           </div>
           <div class="studio-drawer no-print">
             ${renderSocialDrawerContent()}
           </div>
-          <div class="checker-stage">
-            <canvas id="studioCanvas"></canvas>
+          <div class="pro-stage">
+            <div class="canvas-frame-wrap zoom-${state.socialZoom || "fit"}">
+              <canvas id="studioCanvas"></canvas>
+              ${state.socialShowGuides ? `<div class="guide-overlay"><div class="guide-grid-lines"></div></div>` : ""}
+            </div>
+            <div class="canvas-hud no-print">
+              <span>${SOCIAL_SIZES.find(s => s.id === state.socialSize)?.w || 1080} × ${SOCIAL_SIZES.find(s => s.id === state.socialSize)?.h || 1080} px</span>
+              <button type="button" class="hud-btn ${state.socialShowGuides ? "active" : ""}" onclick="state.socialShowGuides=!state.socialShowGuides; renderApp();">📐 参考线</button>
+              ${[["fit", "适合"], ["50", "50%"], ["75", "75%"], ["100", "100%"]].map(([zv, zl]) => `
+                <button type="button" class="hud-btn ${(state.socialZoom || "fit") === zv ? "active" : ""}" onclick="state.socialZoom='${zv}'; renderApp();">${zl}</button>
+              `).join("")}
+            </div>
           </div>
         </div>
       </div>
