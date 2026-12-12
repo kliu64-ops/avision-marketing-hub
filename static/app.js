@@ -275,15 +275,10 @@ const SOCIAL_TEMPLATES = [
   { id: "classic_for_rent", name: "经典 For Rent", cat: "classic", tag: "经典复刻 · 招租" },
   { id: "classic_leased", name: "经典 Leased 已租出", cat: "classic", tag: "经典复刻 · 已租" },
   { id: "coming_soon", name: "官方 Coming Soon", cat: "classic", tag: "官方原版 · 预热" },
-  { id: "wechat_moment", name: "官方 朋友圈方图", cat: "classic", tag: "官方原版 · 方图" },
-  { id: "brand_editorial", name: "品牌双拼卡片", cat: "brand", tag: "品牌高定 · 双拼" },
-  { id: "brand_arch", name: "品牌拱门画报", cat: "brand", tag: "品牌高定 · 拱门" },
-  { id: "brand_minimal_frame", name: "品牌极简画框", cat: "brand", tag: "品牌高定 · 画框" },
   { id: "brand_triptych", name: "品牌三图拼贴", cat: "brand", tag: "品牌高定 · 三图" },
   { id: "gradient_panel", name: "渐变面板", cat: "modern", tag: "现代社媒 · 清爽" },
   { id: "photo_overlay", name: "照片叠字", cat: "modern", tag: "现代社媒 · 全屏" },
-  { id: "magazine_bold", name: "杂志大字", cat: "modern", tag: "现代社媒 · 杂志" },
-  { id: "four_grid", name: "四宫格", cat: "modern", tag: "现代社媒 · 多图" }
+  { id: "magazine_bold", name: "杂志大字", cat: "modern", tag: "现代社媒 · 杂志" }
 ];
 
 const state = {
@@ -704,13 +699,8 @@ async function renderActiveStudioCanvas() {
 
   if (state.mktSub === "posters") {
     if (state.socialTemplate === "coming_soon") return renderComingSoonPoster(canvas, listing, agent, cw);
-    if (state.socialTemplate === "wechat_moment") return renderWechatMoment(canvas, listing, agent, cw);
     if (state.socialTemplate === "photo_overlay") return renderPhotoOverlay(canvas, listing, agent, cw);
     if (state.socialTemplate === "magazine_bold") return renderMagazineBold(canvas, listing, agent, cw);
-    if (state.socialTemplate === "four_grid") return renderFourGrid(canvas, listing, agent, cw);
-    if (state.socialTemplate === "brand_editorial") return renderBrandEditorial(canvas, listing, agent, cw);
-    if (state.socialTemplate === "brand_arch") return renderBrandArch(canvas, listing, agent, cw);
-    if (state.socialTemplate === "brand_minimal_frame") return renderBrandMinimalFrame(canvas, listing, agent, cw);
     if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
