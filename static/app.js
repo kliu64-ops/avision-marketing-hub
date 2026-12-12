@@ -106,11 +106,18 @@ const OFFICIAL_ASSETS = [
   { category: "rider", filename: "rider_01.jpg", url: "../design_assets/rider/rider_01.jpg" },
   { category: "wechat", filename: "wechat_moment_01.jpg", url: "../design_assets/wechat/wechat_moment_01.jpg" },
   { category: "wechat", filename: "wechat_moment_02.jpg", url: "../design_assets/wechat/wechat_moment_02.jpg" },
-  { category: "social", filename: "comingSoon_avision_wechat.png", url: "../design_assets/social/comingSoon_avision_wechat.png" }
+  { category: "social", filename: "comingSoon_avision_wechat.png", url: "../design_assets/social/comingSoon_avision_wechat.png" },
+  { category: "listing_photo", filename: "155 Yorkville Ave #1817.png", url: "../design_assets/Listing/155 Yorkville Ave %231817.png" },
+  { category: "listing_photo", filename: "818 - 15 Water Walk Dr.png", url: "../design_assets/Listing/818 - 15 Water Walk Dr.png" },
+  { category: "listing_photo", filename: "26 Andrew Hill Dr.png", url: "../design_assets/Listing/26 Andrew Hill Dr.png" },
+  { category: "listing_photo", filename: "35 Hollywood Ave #1011.png", url: "../design_assets/Listing/35 Hollywood Ave %231011.png" },
+  { category: "listing_photo", filename: "27 McMahon Dr #1502.png", url: "../design_assets/Listing/27 McMahon Dr %231502.png" },
+  { category: "listing_photo", filename: "101 Mumbai Dr.png", url: "../design_assets/Listing/101 Mumbai Dr.png" },
+  { category: "listing_photo", filename: "437 Fernleigh Circle.png", url: "../design_assets/Listing/437 Fernleigh Circle.png" }
 ];
 
 const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
-const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v9";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v10";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
 const DEFAULT_AGENTS = [
@@ -175,7 +182,7 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "By Appointment",
     highlights: "Yorkville 奢华转角单元 Corner Unit，610 sqft 全落地玻璃窗\n1 卧 + 书房 (Den)，配地下专属停车位 (Underground)\n步行至 Bloor-Yorkville 商圈、博物馆及多所高校\n大楼 24 小时礼宾及完善健身娱乐设施，即刻可预约入住",
-    photos: [],
+    photos: ["../design_assets/Listing/155 Yorkville Ave %231817.png"],
     agent_id: 1
   },
   {
@@ -303,7 +310,7 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "",
     highlights: "万锦 Unionville Riverside Condos 精品 2 卧 1 卫公寓，600-699 sqft\n下楼即达 Downtown Markham 商圈、电影院及各大餐厅\n近 Viva 公交、Go Train 站及 404/407 高速\nAvision Home Realty Inc. 成功买卖成交案例",
-    photos: [],
+    photos: ["../design_assets/Listing/818 - 15 Water Walk Dr.png"],
     agent_id: 1
   },
   {
@@ -319,7 +326,7 @@ const DEFAULT_LISTINGS = [
     parking: "4",
     open_house_time: "",
     highlights: "旺市高品质独立屋 Detached，2,000-2,500 sqft 宽敞格局\n4+1 卧 4 卫带完成地下室，双车库及车道充裕车位\n安静成熟社区，近购物中心、公园与高速路网\nAvision Home Realty Inc. 2026 年成功买卖成交案例",
-    photos: [],
+    photos: ["../design_assets/Listing/26 Andrew Hill Dr.png"],
     agent_id: 1
   },
   {
@@ -383,7 +390,7 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "",
     highlights: "Yonge & Sheppard 核心地段 2 卧 2 卫公寓，约 700 sqft\n步行即达 Sheppard-Yonge 地铁站、商圈、超市与餐厅\nEarl Haig 名校学区范围内，交通生活极其便利\nAvision Home Realty Inc. 2026-06 成功出租案例",
-    photos: [],
+    photos: ["../design_assets/Listing/35 Hollywood Ave %231011.png"],
     agent_id: 1
   },
   {
@@ -399,7 +406,7 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "",
     highlights: "Saisons Condos @ Concord Park Place 奢华 2 卧 2 卫，755 sqft\n配 1 个带 EV 充电桩地下车位，Miele 高端嵌入式厨电\n步行至 Bessarion / Leslie 地铁站及社区大型公园\nAvision Home Realty Inc. 2026-08 成功出租案例",
-    photos: [],
+    photos: ["../design_assets/Listing/27 McMahon Dr %231502.png"],
     agent_id: 1
   },
   {
@@ -415,7 +422,7 @@ const DEFAULT_LISTINGS = [
     parking: "2",
     open_house_time: "",
     highlights: "万锦 Middlefield 社区宽敞 Freehold 无管理费镇屋，2,000-2,500 sqft\n4 卧 4 卫大格局，配 2 个停车位\n近 Middlefield 商业广场、学校、公园与 407 高速\nAvision Home Realty Inc. 2026 年成功出租案例",
-    photos: [],
+    photos: ["../design_assets/Listing/101 Mumbai Dr.png"],
     agent_id: 1
   },
   {
@@ -431,7 +438,7 @@ const DEFAULT_LISTINGS = [
     parking: "2",
     open_house_time: "",
     highlights: "列治文山 Crosby 名校学区独立平房 Bungalow 主层整租\n3 卧 1 卫配超长车道与单车库，步行 5 分钟可达 Bayview Secondary School\n近 GO Train、Viva 公交、购物中心及图书馆\nAvision Home Realty Inc. 成功出租案例",
-    photos: [],
+    photos: ["../design_assets/Listing/437 Fernleigh Circle.png"],
     agent_id: 1
   }
 ];
