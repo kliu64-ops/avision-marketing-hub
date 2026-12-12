@@ -122,7 +122,7 @@ const DEFAULT_AGENTS = [
     instagram: "kennyliu.toronto",
     wechat: "kennyliu001",
     qr_url: "https://www.avisionhome.com",
-    avatar_data: "",
+    avatar_data: window.KENNY_AVATAR_DATA_URL || "",
     qr_data: ""
   }
 ];
@@ -3602,6 +3602,11 @@ function renderApp() {
 (async function init() {
   state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
   state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
+  const kenny = state.agents.find(a => a.id === 1);
+  if (kenny && !kenny.avatar_data && window.KENNY_AVATAR_DATA_URL) {
+    kenny.avatar_data = window.KENNY_AVATAR_DATA_URL;
+    saveStore(STORAGE_AGENTS_KEY, state.agents);
+  }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
