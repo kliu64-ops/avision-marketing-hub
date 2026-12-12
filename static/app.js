@@ -282,7 +282,8 @@ const SOCIAL_TEMPLATES = [
   { id: "brand_minimal_frame", name: "品牌极简画框" },
   { id: "brand_triptych", name: "品牌三图拼贴" },
   { id: "classic_for_rent", name: "经典 For Rent" },
-  { id: "classic_for_sale", name: "经典 For Sale" }
+  { id: "classic_for_sale", name: "经典 For Sale" },
+  { id: "classic_leased", name: "经典 Leased 已租出" }
 ];
 
 const state = {
@@ -699,6 +700,7 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
     return renderGradientPanel(canvas, listing, agent, cw);
   }
   if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
@@ -1959,6 +1961,490 @@ async function renderClassicForSale(canvas, listing, agent, cw) {
     const qrSize = Math.round(88 * scale);
     drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(58 * scale), cardY + cardH - qrSize - Math.round(16 * scale), qrSize);
   }
+}
+
+// 1.5H Classic Avision LEASED / 已租出 (1:1 复刻原版 Leased 模版)
+async function renderClassicLeased(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const sx = W / 1080;
+  const sy = H / 1350;
+  const sc = Math.min(sx, sy);
+
+  // 1. Top white logo bar
+  const topBarH = Math.round(76 * sc);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, topBarH);
+
+  const logoMark = getTintedLogoMark("#111827");
+  const textBlockW = Math.round(118 * sc);
+  const rightMargin = Math.round(28 * sc);
+  const logoH = Math.round(48 * sc);
+  const logoW = logoMark ? Math.round((logoMark.width / logoMark.height) * logoH) : 0;
+  const lockupX = W - rightMargin - textBlockW - (logoW ? logoW + Math.round(10 * sc) : 0);
+  if (logoMark) {
+    ctx.drawImage(logoMark, lockupX, Math.round((topBarH - logoH) / 2), logoW, logoH);
+  }
+  const lxText = lockupX + (logoW ? logoW + Math.round(10 * sc) : 0);
+  ctx.fillStyle = "#1f2937";
+  ctx.font = `500 ${Math.round(21 * sc)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  let cx = lxText;
+  for (const ch of "AVISION") {
+    ctx.fillText(ch, cx, Math.round(topBarH * 0.46));
+    cx += ctx.measureText(ch).width + Math.round(7 * sc);
+  }
+  ctx.font = `500 ${Math.round(14 * sc)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  cx = lxText;
+  for (const ch of "HOME") {
+    ctx.fillText(ch, cx, Math.round(topBarH * 0.72));
+    cx += ctx.measureText(ch).width + Math.round(7 * sc);
+  }
+
+  // 2. Bottom crimson marquee strip
+  const botBarH = Math.round(64 * sc);
+
+  // 3. Warm cream / parchment backdrop
+  const bgGrad = ctx.createLinearGradient(0, topBarH, W, H - botBarH);
+  bgGrad.addColorStop(0, "#fdfbf6");
+  bgGrad.addColorStop(0.5, "#f6f0e3");
+  bgGrad.addColorStop(1, "#ede1cd");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, topBarH, W, H - topBarH - botBarH);
+
+  ctx.save();
+  const glow = ctx.createRadialGradient(W * 0.8, topBarH + H * 0.15, 20, W * 0.8, topBarH + H * 0.15, W * 0.45);
+  glow.addColorStop(0, "rgba(218, 178, 108, 0.14)");
+  glow.addColorStop(1, "rgba(218, 178, 108, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, topBarH, W, H - topBarH - botBarH);
+  ctx.restore();
+
+  // 4. Top-left hero headline: "这套已租出"
+  const heroX = Math.round(44 * sx);
+  const heroY = topBarH + Math.round(108 * sc);
+  ctx.save();
+  ctx.shadowColor = "rgba(90, 55, 19, 0.18)";
+  ctx.shadowBlur = Math.round(10 * sc);
+  ctx.shadowOffsetY = Math.round(4 * sc);
+  const titleGrad = ctx.createLinearGradient(heroX, heroY - Math.round(80 * sc), heroX + Math.round(520 * sc), heroY);
+  titleGrad.addColorStop(0, "#5c3916");
+  titleGrad.addColorStop(0.45, "#b37e3c");
+  titleGrad.addColorStop(1, "#5c3916");
+  ctx.fillStyle = titleGrad;
+  ctx.font = `900 ${Math.round(92 * sc)}px 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
+  ctx.fillText("这套已租出", heroX, heroY);
+  ctx.restore();
+
+  // Subtitle with golden laurel sprigs
+  const subY = heroY + Math.round(46 * sc);
+  const cityShort = (listing.city || "多伦多 Toronto").split("(")[0].trim();
+  const subText = `${cityShort} | ${listing.beds || 1}房${listing.baths || 1}卫 | 已成功出租`;
+  ctx.font = `700 ${Math.round(28 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  const subTextW = ctx.measureText(subText).width;
+  const subCenterX = heroX + Math.round(290 * sc);
+  ctx.fillStyle = "#3f2e1d";
+  ctx.textAlign = "center";
+  ctx.fillText(subText, subCenterX, subY);
+  ctx.textAlign = "left";
+
+  // Small laurel curves flanking subtitle
+  const drawLaurelSide = (bx, dir) => {
+    ctx.save();
+    ctx.strokeStyle = "#b08448";
+    ctx.fillStyle = "#b08448";
+    ctx.lineWidth = Math.max(1.5, 2 * sc);
+    ctx.beginPath();
+    ctx.moveTo(bx, subY + Math.round(6 * sc));
+    ctx.quadraticCurveTo(bx + dir * Math.round(24 * sc), subY - Math.round(10 * sc), bx + dir * Math.round(30 * sc), subY - Math.round(40 * sc));
+    ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const t = (i + 1) / 4.5;
+      const lx = bx + dir * Math.round(28 * sc * t);
+      const ly = subY + Math.round(4 * sc) - Math.round(38 * sc * t);
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, Math.round(6 * sc), Math.round(2.5 * sc), dir * -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  drawLaurelSide(subCenterX - subTextW / 2 - Math.round(14 * sc), -1);
+  drawLaurelSide(subCenterX + subTextW / 2 + Math.round(14 * sc), 1);
+
+  // 5. Address brown gradient pill bar
+  const pillX = Math.round(28 * sx);
+  const pillY = subY + Math.round(22 * sc);
+  const pillW = Math.min(W - Math.round(360 * sc), Math.round(688 * sx));
+  const pillH = Math.round(46 * sc);
+  ctx.save();
+  const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+  pillGrad.addColorStop(0, "#8f6f47");
+  pillGrad.addColorStop(1, "#5c4224");
+  ctx.fillStyle = pillGrad;
+  roundRectPath(ctx, pillX, pillY, pillW, pillH, Math.round(23 * sc));
+  ctx.fill();
+  ctx.restore();
+
+  drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(10 * sc), Math.round(26 * sc), "#ffffff");
+  const addrStr = `${listing.address || ""}  |  ${listing.city || ""}`;
+  let addrSz = Math.round(22 * sc);
+  ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
+  const maxPillTextW = pillW - Math.round(66 * sc);
+  const measuredAddrW = ctx.measureText(addrStr).width;
+  if (measuredAddrW > maxPillTextW) {
+    addrSz = Math.max(Math.round(14 * sc), Math.floor(addrSz * (maxPillTextW / measuredAddrW)));
+    ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(addrStr, pillX + Math.round(50 * sc), pillY + Math.round((pillH + addrSz * 0.72) / 2));
+
+  // 6. Top-right Gold Seal ("已租出 / Rented")
+  const sealR = Math.round(114 * sc);
+  const sealX = W - Math.round(176 * sc);
+  const sealY = topBarH + Math.round(134 * sc);
+
+  // Folded red ribbon tails behind seal
+  ctx.save();
+  ctx.fillStyle = "#a31212";
+  ctx.beginPath();
+  ctx.moveTo(sealX - sealR * 0.85, sealY + sealR * 0.35);
+  ctx.lineTo(sealX - sealR * 1.15, sealY + sealR * 0.92);
+  ctx.lineTo(sealX - sealR * 0.72, sealY + sealR * 0.80);
+  ctx.lineTo(sealX - sealR * 0.45, sealY + sealR * 1.05);
+  ctx.lineTo(sealX - sealR * 0.25, sealY + sealR * 0.50);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Outer gold medal circle
+  ctx.save();
+  ctx.shadowColor = "rgba(90, 55, 15, 0.28)";
+  ctx.shadowBlur = Math.round(16 * sc);
+  ctx.shadowOffsetY = Math.round(6 * sc);
+  const sealGrad = ctx.createLinearGradient(sealX - sealR, sealY - sealR, sealX + sealR, sealY + sealR);
+  sealGrad.addColorStop(0, "#f5df96");
+  sealGrad.addColorStop(0.35, "#c99642");
+  sealGrad.addColorStop(0.65, "#f7e7ae");
+  sealGrad.addColorStop(1, "#9a6c25");
+  ctx.fillStyle = sealGrad;
+  ctx.beginPath();
+  ctx.arc(sealX, sealY, sealR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Inner seal face & rings
+  ctx.save();
+  const innerGrad = ctx.createRadialGradient(sealX, sealY - sealR * 0.2, sealR * 0.1, sealX, sealY, sealR * 0.88);
+  innerGrad.addColorStop(0, "#fdf2c7");
+  innerGrad.addColorStop(0.65, "#dfc077");
+  innerGrad.addColorStop(1, "#b48336");
+  ctx.fillStyle = innerGrad;
+  ctx.beginPath();
+  ctx.arc(sealX, sealY, sealR * 0.88, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#7a5216";
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.stroke();
+
+  ctx.setLineDash([4 * sc, 4 * sc]);
+  ctx.beginPath();
+  ctx.arc(sealX, sealY, sealR * 0.80, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Small crown at top of seal
+  ctx.fillStyle = "#6e4710";
+  const crY = sealY - sealR * 0.56;
+  ctx.beginPath();
+  ctx.moveTo(sealX - 16 * sc, crY + 8 * sc);
+  ctx.lineTo(sealX - 20 * sc, crY - 6 * sc);
+  ctx.lineTo(sealX - 8 * sc, crY + 2 * sc);
+  ctx.lineTo(sealX, crY - 10 * sc);
+  ctx.lineTo(sealX + 8 * sc, crY + 2 * sc);
+  ctx.lineTo(sealX + 20 * sc, crY - 6 * sc);
+  ctx.lineTo(sealX + 16 * sc, crY + 8 * sc);
+  ctx.closePath();
+  ctx.fill();
+
+  // Stars at bottom of seal
+  ctx.font = `700 ${Math.round(13 * sc)}px -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText("★ ★ ★ ★", sealX, sealY + sealR * 0.68);
+  ctx.restore();
+
+  // Tilted red ribbon across the seal
+  ctx.save();
+  ctx.translate(sealX, sealY + Math.round(4 * sc));
+  ctx.rotate(-0.18);
+  ctx.shadowColor = "rgba(0,0,0,0.28)";
+  ctx.shadowBlur = Math.round(10 * sc);
+  const ribW = sealR * 2.24;
+  const ribH = Math.round(74 * sc);
+  const redGrad = ctx.createLinearGradient(-ribW / 2, 0, ribW / 2, 0);
+  redGrad.addColorStop(0, "#9e1313");
+  redGrad.addColorStop(0.5, "#dc2626");
+  redGrad.addColorStop(1, "#9e1313");
+  ctx.fillStyle = redGrad;
+  roundRectPath(ctx, -ribW / 2, -ribH / 2, ribW, ribH, Math.round(8 * sc));
+  ctx.fill();
+  ctx.strokeStyle = "#f5df96";
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = `900 ${Math.round(46 * sc)}px 'PingFang SC', -apple-system, sans-serif`;
+  ctx.fillText("已租出", 0, Math.round(15 * sc));
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = `italic 600 ${Math.round(24 * sc)}px Georgia, serif`;
+  ctx.fillText("Rented", 0, Math.round(62 * sc));
+  ctx.restore();
+
+  // Tagline below seal: "Toronto Living / 理想租住 从这里开始"
+  const tagY = sealY + sealR + Math.round(32 * sc);
+  ctx.save();
+  ctx.translate(sealX, tagY);
+  ctx.rotate(-0.07);
+  ctx.fillStyle = "#8a6a44";
+  ctx.textAlign = "center";
+  ctx.font = `italic 600 ${Math.round(38 * sc)}px Georgia, 'Times New Roman', serif`;
+  ctx.fillText("Toronto Living", 0, 0);
+  ctx.restore();
+
+  ctx.fillStyle = "#4a3723";
+  ctx.textAlign = "center";
+  ctx.font = `700 ${Math.round(22 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("理想租住 从这里开始", sealX, tagY + Math.round(28 * sc));
+  ctx.textAlign = "left";
+
+  // 7. Middle section: Main photo (left) + Price & Specs card (right)
+  const midY = Math.max(pillY + pillH + Math.round(24 * sc), tagY + Math.round(44 * sc));
+  const hlH = Math.round(256 * sy);
+  const midH = Math.max(Math.round(280 * sc), H - botBarH - midY - hlH - Math.round(30 * sc));
+
+  const photoX = Math.round(24 * sx);
+  const photoW = Math.round(696 * sx);
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(60, 40, 15, 0.16)";
+  ctx.shadowBlur = Math.round(16 * sc);
+  ctx.fillStyle = "#ffffff";
+  roundRectPath(ctx, photoX, midY, photoW, midH, Math.round(14 * sc));
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, photoX + Math.round(4 * sc), midY + Math.round(4 * sc), photoW - Math.round(8 * sc), midH - Math.round(8 * sc), "Property Photo");
+  ctx.restore();
+
+  // Right Info Card
+  const infoX = photoX + photoW + Math.round(18 * sx);
+  const infoW = W - infoX - Math.round(24 * sx);
+  const infoY = midY + Math.round(12 * sc);
+  const infoH = midH - Math.round(12 * sc);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(60, 40, 15, 0.10)";
+  ctx.shadowBlur = Math.round(14 * sc);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  roundRectPath(ctx, infoX, infoY, infoW, infoH, Math.round(18 * sc));
+  ctx.fill();
+  ctx.strokeStyle = "#c4a982";
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.stroke();
+  ctx.restore();
+
+  const ix = infoX + Math.round(22 * sc);
+  ctx.fillStyle = "#3f2e1d";
+  ctx.font = `700 ${Math.round(26 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("租出价：", ix, infoY + Math.round(46 * sc));
+
+  const rawPrice = (listing.price || "$3,000 / 月").trim();
+  const mainPrice = rawPrice.split("/")[0].trim();
+  let priceSz = Math.round(58 * sc);
+  ctx.font = `900 ${priceSz}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  const maxPriceW = infoW - Math.round(78 * sc);
+  const pW = ctx.measureText(mainPrice).width;
+  if (pW > maxPriceW) {
+    priceSz = Math.max(Math.round(30 * sc), Math.floor(priceSz * (maxPriceW / pW)));
+    ctx.font = `900 ${priceSz}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  }
+  const priceY = infoY + Math.round(112 * sc);
+  ctx.fillStyle = "#8a5a2b";
+  ctx.fillText(mainPrice, ix, priceY);
+  const actualPW = ctx.measureText(mainPrice).width;
+  ctx.fillStyle = "#4a3723";
+  ctx.font = `700 ${Math.round(24 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("/月", ix + actualPW + Math.round(6 * sc), priceY - Math.round(4 * sc));
+
+  const divY = infoY + Math.round(136 * sc);
+  ctx.strokeStyle = "#e5d9c5";
+  ctx.lineWidth = Math.max(1, 1.5 * sc);
+  ctx.beginPath();
+  ctx.moveTo(ix, divY);
+  ctx.lineTo(infoX + infoW - Math.round(22 * sc), divY);
+  ctx.stroke();
+
+  // Extract sqft if present in highlights
+  const sqftMatch = (listing.highlights || "").match(/(\d[\d,]*\s*[-–~]\s*\d[\d,]*\s*sq\s*ft|\d[\d,]*\s*sq\s*ft)/i);
+  const areaLabel = sqftMatch ? sqftMatch[1].replace(/sq\s*ft/i, "平方英尺") : `MLS# ${listing.mls_number || "精选房源"}`;
+
+  const specRows = [
+    { icon: "bed", text: `${listing.beds || 1}房${listing.baths || 1}卫` },
+    { icon: "home", text: areaLabel },
+    { icon: "parking", text: `共${listing.parking || 0}个车位` }
+  ];
+  const rowStart = divY + Math.round(38 * sc);
+  const rowGap = Math.min(Math.round(82 * sc), Math.floor((infoY + infoH - divY - Math.round(34 * sc)) / 3));
+
+  specRows.forEach((row, idx) => {
+    const cy = rowStart + idx * rowGap;
+    const br = Math.round(22 * sc);
+    const bcx = ix + br;
+    ctx.fillStyle = "#8a6842";
+    ctx.beginPath();
+    ctx.arc(bcx, cy, br, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (row.icon === "home") {
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.8, 2.2 * sc);
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(bcx - 10 * sc, cy + 1 * sc);
+      ctx.lineTo(bcx, cy - 9 * sc);
+      ctx.lineTo(bcx + 10 * sc, cy + 1 * sc);
+      ctx.stroke();
+      ctx.strokeRect(bcx - 7 * sc, cy + 1 * sc, 14 * sc, 9 * sc);
+      ctx.restore();
+    } else {
+      drawIcon(ctx, row.icon, bcx - Math.round(13 * sc), cy - Math.round(13 * sc), Math.round(26 * sc), "#ffffff");
+    }
+
+    ctx.fillStyle = "#3f2e1d";
+    let lblSz = Math.round(22 * sc);
+    ctx.font = `700 ${lblSz}px -apple-system, 'PingFang SC', sans-serif`;
+    const maxLblW = infoX + infoW - (bcx + br + Math.round(24 * sc));
+    const lw = ctx.measureText(row.text).width;
+    if (lw > maxLblW) {
+      lblSz = Math.max(Math.round(14 * sc), Math.floor(lblSz * (maxLblW / lw)));
+      ctx.font = `700 ${lblSz}px -apple-system, 'PingFang SC', sans-serif`;
+    }
+    ctx.fillText(row.text, bcx + br + Math.round(12 * sc), cy + Math.round(lblSz * 0.34));
+  });
+
+  // 8. Bottom Highlights Card ("房源亮点")
+  const hlX = Math.round(24 * sx);
+  const hlW = W - hlX * 2;
+  const hlY = midY + midH + Math.round(16 * sc);
+
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  roundRectPath(ctx, hlX, hlY, hlW, hlH, Math.round(16 * sc));
+  ctx.fill();
+  ctx.strokeStyle = "#d6c2a5";
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.stroke();
+  ctx.restore();
+
+  // Top-left "房源亮点" bronze tab
+  const tabW = Math.round(236 * sc);
+  const tabH = Math.round(44 * sc);
+  ctx.save();
+  const tabGrad = ctx.createLinearGradient(hlX, hlY, hlX + tabW, hlY);
+  tabGrad.addColorStop(0, "#5c3f20");
+  tabGrad.addColorStop(1, "#85623c");
+  ctx.fillStyle = tabGrad;
+  roundRectPath(ctx, hlX, hlY, tabW, tabH, { tl: Math.round(16 * sc), tr: 0, br: Math.round(22 * sc), bl: 0 });
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${Math.round(24 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("房源亮点", hlX + Math.round(38 * sc), hlY + Math.round(31 * sc));
+  ctx.restore();
+
+  // Right watermark inside highlights card
+  ctx.save();
+  ctx.translate(hlX + hlW - Math.round(108 * sc), hlY + Math.round(hlH * 0.48));
+  ctx.rotate(-0.14);
+  ctx.fillStyle = "rgba(138, 106, 68, 0.45)";
+  ctx.textAlign = "center";
+  ctx.font = `italic 600 ${Math.round(24 * sc)}px Georgia, 'PingFang SC', serif`;
+  ctx.fillText("家的美好", 0, 0);
+  ctx.fillText("从这里延续", 0, Math.round(30 * sc));
+  ctx.restore();
+
+  // Highlight bullet lines
+  const hlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 4);
+  const lineStartY = hlY + tabH + Math.round(28 * sc);
+  const lineStep = Math.min(Math.round(36 * sc), Math.floor((hlH - tabH - Math.round(58 * sc)) / Math.max(1, hlLines.length)));
+  const maxTextW = hlW - Math.round(210 * sc);
+
+  hlLines.forEach((ln, idx) => {
+    const ly = lineStartY + idx * lineStep;
+    const cbx = hlX + Math.round(36 * sc);
+    ctx.fillStyle = "#9a784d";
+    ctx.beginPath();
+    ctx.arc(cbx, ly - Math.round(7 * sc), Math.round(10 * sc), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(1.5, 2 * sc);
+    ctx.beginPath();
+    ctx.moveTo(cbx - 4 * sc, ly - 7 * sc);
+    ctx.lineTo(cbx - 1 * sc, ly - 4 * sc);
+    ctx.lineTo(cbx + 5 * sc, ly - 10 * sc);
+    ctx.stroke();
+
+    ctx.fillStyle = "#3f2e1d";
+    ctx.font = `500 ${Math.round(19 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+    let out = ln;
+    while (out.length > 6 && ctx.measureText(out).width > maxTextW) {
+      out = out.slice(0, -1);
+    }
+    if (out !== ln) out = out.slice(0, -1) + "…";
+    ctx.fillText(out, cbx + Math.round(20 * sc), ly);
+  });
+
+  // Bottom centered tagline inside highlights card
+  const footNote = `${agent.name} · ${agent.phone} · ${OFFICE.company}`;
+  const fnY = hlY + hlH - Math.round(16 * sc);
+  ctx.font = `600 ${Math.round(17 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  const fnW = ctx.measureText(footNote).width;
+  ctx.fillStyle = "#5c462e";
+  ctx.textAlign = "center";
+  ctx.fillText(footNote, W / 2, fnY);
+  ctx.textAlign = "left";
+  ctx.strokeStyle = "#c9b393";
+  ctx.lineWidth = Math.max(1, 1.2 * sc);
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - fnW / 2 - Math.round(80 * sc), fnY - Math.round(6 * sc));
+  ctx.lineTo(W / 2 - fnW / 2 - Math.round(16 * sc), fnY - Math.round(6 * sc));
+  ctx.moveTo(W / 2 + fnW / 2 + Math.round(16 * sc), fnY - Math.round(6 * sc));
+  ctx.lineTo(W / 2 + fnW / 2 + Math.round(80 * sc), fnY - Math.round(6 * sc));
+  ctx.stroke();
+
+  // 9. Bottom crimson marquee strip: repeating "已租出"
+  const botY = H - botBarH;
+  const redBarGrad = ctx.createLinearGradient(0, botY, W, botY);
+  redBarGrad.addColorStop(0, "#8c0000");
+  redBarGrad.addColorStop(0.5, "#ad1115");
+  redBarGrad.addColorStop(1, "#8c0000");
+  ctx.fillStyle = redBarGrad;
+  ctx.fillRect(0, botY, W, botBarH);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, botY, W, botBarH);
+  ctx.clip();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 ${Math.round(44 * sc)}px 'PingFang SC', -apple-system, sans-serif`;
+  const stepW = Math.round(190 * sc);
+  for (let mx = -Math.round(30 * sc); mx < W + stepW; mx += stepW) {
+    ctx.fillText("已租出", mx, botY + Math.round(botBarH * 0.72));
+  }
+  ctx.restore();
 }
 
 // 1A. Official Coming Soon / Just Listed Poster (exact comingSoon_avision_wechat.png)
@@ -3451,6 +3937,19 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
     </div>`;
   }
+  if (tplId === "classic_leased") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(180deg,#fdfbf6,#ede1cd);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="color:#7a4e1d;font-size:8px;font-weight:900;">这套已租出</span>
+        <span style="background:#b91c1c;color:#fff;font-size:5px;font-weight:900;padding:1px 4px;border-radius:6px;border:1px solid #f5df96;">已租出</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1.8fr 1fr;gap:3px;height:52%;">
+        <div style="${bgStyle}border-radius:3px;border:1px solid #fff;"></div>
+        <div style="background:#fff;border-radius:3px;border:1px solid #c4a982;padding:2px;font-size:5px;color:#8a5a2b;font-weight:900;">${l.price || "$3,000"}</div>
+      </div>
+      <div style="background:#9e1313;color:#fff;font-size:5px;font-weight:900;padding:1px 4px;text-align:center;letter-spacing:1px;">已租出 已租出</div>
+    </div>`;
+  }
   return `<div class="tpl-thumb" style="background:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
     <div style="font-size:8px;font-weight:900;color:#112041;line-height:1.1;">READY<br/>TO SELL</div>
     <div style="height:44%;${bgStyle}border-radius:14px 0 14px 0;border:2px solid #112041;"></div>
@@ -3515,7 +4014,7 @@ function renderSocialDrawerContent() {
           <div class="fg"><label>卫</label><input class="inp" value="${l.baths || ""}" oninput="getCurrentListing().baths=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
           <div class="fg"><label>车位</label><input class="inp" value="${l.parking || ""}" oninput="getCurrentListing().parking=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         </div>
-        ${state.socialTemplate === "coming_soon" ? `
+        ${(state.socialTemplate === "coming_soon" || state.socialTemplate === "classic_leased") ? `
           <div class="fg"><label>房源卖点（每行一条）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
         ` : ""}
       `}
