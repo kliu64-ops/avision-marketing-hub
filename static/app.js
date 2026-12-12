@@ -558,24 +558,25 @@ const SOCIAL_SIZES = [
 ];
 
 const SOCIAL_POST_TYPES = [
-  { id: "just_listed", label: "新上市 · JUST LISTED", badgeEn: "JUST LISTED", badgeZh: "新盘上市", color: "#0f172a" },
-  { id: "coming_soon", label: "即将上市 · COMING SOON", badgeEn: "COMING SOON", badgeZh: "即将上市", color: "#112041" },
-  { id: "open_house", label: "周末看房 · OPEN HOUSE", badgeEn: "OPEN HOUSE", badgeZh: "周末看房", color: "#0b3b35" },
-  { id: "for_lease", label: "出租中 · FOR LEASE", badgeEn: "FOR LEASE", badgeZh: "精选整租", color: "#1e3a8a" },
-  { id: "leased", label: "已租出 · LEASED", badgeEn: "LEASED", badgeZh: "已成功出租", color: "#0f766e" },
-  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "喜报成交", color: "#991b1b" },
-  { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badgeEn: "SOLD OVER ASKING", badgeZh: "超叫价成交", color: "#b45309" }
+  { id: "for_sale", label: "在售 · FOR SALE", badgeEn: "FOR SALE", badgeZh: "精品在售", color: "#112041", cat: "sale" },
+  { id: "just_listed", label: "新上市 · JUST LISTED", badgeEn: "JUST LISTED", badgeZh: "新盘上市", color: "#0f172a", cat: "sale" },
+  { id: "coming_soon", label: "即将上市 · COMING SOON", badgeEn: "COMING SOON", badgeZh: "即将上市", color: "#112041", cat: "sale" },
+  { id: "open_house", label: "周末看房 · OPEN HOUSE", badgeEn: "OPEN HOUSE", badgeZh: "周末看房", color: "#0b3b35", cat: "sale" },
+  { id: "for_lease", label: "出租中 · FOR LEASE", badgeEn: "FOR LEASE", badgeZh: "精选整租", color: "#1e3a8a", cat: "rent" },
+  { id: "leased", label: "已租出 · LEASED", badgeEn: "LEASED", badgeZh: "已成功出租", color: "#0f766e", cat: "leased" },
+  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "喜报成交", color: "#991b1b", cat: "sold" },
+  { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badgeEn: "SOLD OVER ASKING", badgeZh: "超叫价成交", color: "#b45309", cat: "sold" }
 ];
 
 const SOCIAL_TEMPLATES = [
-  { id: "classic_for_sale", name: "经典 For Sale", cats: ["sale"], tag: "For Sale 专用" },
-  { id: "classic_for_rent", name: "经典 For Rent", cats: ["rent"], tag: "For Rent 专用" },
-  { id: "classic_leased", name: "经典 Leased 已租出", cats: ["leased"], tag: "Leased 专用" },
-  { id: "coming_soon", name: "官方 Coming Soon", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
-  { id: "brand_triptych", name: "品牌三图拼贴", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
-  { id: "gradient_panel", name: "渐变面板", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
-  { id: "photo_overlay", name: "照片叠字", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
-  { id: "magazine_bold", name: "杂志大字", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" }
+  { id: "classic_for_sale", name: "经典 For Sale", fixedType: "for_sale", cats: ["fixed", "sale"], tag: "🔒 固定 FOR SALE" },
+  { id: "classic_for_rent", name: "经典 For Rent", fixedType: "for_lease", cats: ["fixed", "rent"], tag: "🔒 固定 FOR RENT" },
+  { id: "classic_leased", name: "经典 Leased 已租出", fixedType: "leased", cats: ["fixed", "leased"], tag: "🔒 固定 已租出" },
+  { id: "coming_soon", name: "官方 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
+  { id: "brand_triptych", name: "品牌三图拼贴", fixedType: null, cats: ["universal", "sale", "rent", "leased", "sold"], tag: "✨ 全状态通用" },
+  { id: "gradient_panel", name: "渐变面板", fixedType: null, cats: ["universal", "sale", "rent", "leased", "sold"], tag: "✨ 全状态通用" },
+  { id: "photo_overlay", name: "照片叠字", fixedType: null, cats: ["universal", "sale", "rent", "leased", "sold"], tag: "✨ 全状态通用" },
+  { id: "magazine_bold", name: "杂志大字", fixedType: null, cats: ["universal", "sale", "rent", "leased", "sold"], tag: "✨ 全状态通用" }
 ];
 
 const state = {
@@ -2895,7 +2896,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.beginPath(); ctx.arc(1120, 1180, 260, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
-  const statusText = formatStatusForLang(listing.status || "COMING SOON", "en");
+  const statusText = "COMING SOON";
   let statusSz = 96;
   const maxStatusW = 500;
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
@@ -3731,6 +3732,56 @@ window.switchMktSub = function (sid) {
   renderApp();
 };
 
+function mapListingStatusToSocialType(status) {
+  const s = String(status || "").toUpperCase();
+  if (s.includes("COMING") || s.includes("即将")) return "coming_soon";
+  if (s.includes("OPEN HOUSE") || s.includes("看房")) return "open_house";
+  if (s.includes("LEASED") || s.includes("已租")) return "leased";
+  if (s.includes("LEASE") || s.includes("RENT") || s.includes("租")) return "for_lease";
+  if (s.includes("SOLD OVER") || s.includes("超叫价")) return "sold_over";
+  if (s.includes("SOLD") || s.includes("已售")) return "sold";
+  if (s.includes("SALE") || s.includes("售")) return "for_sale";
+  return "just_listed";
+}
+
+window.selectSocialListing = function (listingId) {
+  state.selectedListingId = Number(listingId);
+  state.socialPhotoIndex = 0;
+  const l = getCurrentListing();
+  const mappedType = mapListingStatusToSocialType(l && l.status);
+  state.socialType = mappedType;
+  const curTpl = SOCIAL_TEMPLATES.find(t => t.id === state.socialTemplate);
+  if (curTpl && curTpl.fixedType && curTpl.fixedType !== mappedType) {
+    const matchedFixed = SOCIAL_TEMPLATES.find(t => t.fixedType === mappedType);
+    state.socialTemplate = matchedFixed ? matchedFixed.id : "gradient_panel";
+  }
+  renderApp();
+};
+
+window.selectSocialType = function (typeId) {
+  state.socialType = typeId;
+  const curTpl = SOCIAL_TEMPLATES.find(t => t.id === state.socialTemplate);
+  if (curTpl && curTpl.fixedType && curTpl.fixedType !== typeId) {
+    const matchedFixed = SOCIAL_TEMPLATES.find(t => t.fixedType === typeId);
+    const nextTplId = matchedFixed ? matchedFixed.id : "gradient_panel";
+    state.socialTemplate = nextTplId;
+    const nextTpl = SOCIAL_TEMPLATES.find(t => t.id === nextTplId);
+    toast(`当前为固定状态模板，已自动切换为「${nextTpl ? nextTpl.name : "渐变面板"}」`);
+  }
+  renderApp();
+};
+
+window.selectSocialTemplate = function (tplId) {
+  state.socialTemplate = tplId;
+  const tpl = SOCIAL_TEMPLATES.find(t => t.id === tplId);
+  if (tpl && tpl.fixedType) {
+    state.socialType = tpl.fixedType;
+    const pt = SOCIAL_POST_TYPES.find(p => p.id === tpl.fixedType);
+    toast(`「${tpl.name}」为固定状态模板，已同步状态为 ${pt ? pt.label : tpl.fixedType}`);
+  }
+  renderApp();
+};
+
 window.quickLaunch = function (listingId, targetSub) {
   state.selectedListingId = Number(listingId);
   const l = getCurrentListing();
@@ -3739,6 +3790,15 @@ window.quickLaunch = function (listingId, targetSub) {
   }
   if (targetSub === "signs") {
     state.signHeadline = (l.status || "FOR SALE").toUpperCase();
+  }
+  if (targetSub === "posters") {
+    const mappedType = mapListingStatusToSocialType(l && l.status);
+    state.socialType = mappedType;
+    const curTpl = SOCIAL_TEMPLATES.find(t => t.id === state.socialTemplate);
+    if (curTpl && curTpl.fixedType && curTpl.fixedType !== mappedType) {
+      const matchedFixed = SOCIAL_TEMPLATES.find(t => t.fixedType === mappedType);
+      state.socialTemplate = matchedFixed ? matchedFixed.id : "gradient_panel";
+    }
   }
   state.mainTab = "marketing";
   window.switchMktSub(targetSub);
@@ -4400,11 +4460,12 @@ function renderDrawerContent() {
 function renderSocialThumbPreview(tplId, l) {
   const photo = (l.photos && l.photos[0]) || "";
   const bgStyle = photo ? `background-image:url('${photo}');background-size:cover;background-position:center;` : `background:linear-gradient(135deg,#cbd5e1,#94a3b8);`;
+  const meta = getSocialMeta(l, tplId);
   if (tplId === "gradient_panel") {
     return `<div class="tpl-thumb" style="display:flex;flex-direction:column;background:#fff;">
       <div style="height:60%;${bgStyle}"></div>
       <div style="padding:5px 7px;text-align:left;background:linear-gradient(180deg,rgba(255,255,255,0.85),#fff);margin-top:-10px;">
-        <div style="display:inline-block;background:#0f172a;color:#fff;font-size:6px;padding:1px 4px;border-radius:6px;font-weight:800;">JUST LISTED</div>
+        <div style="display:inline-block;background:#0f172a;color:#fff;font-size:6px;padding:1px 4px;border-radius:6px;font-weight:800;">${meta.badge}</div>
         <div style="font-size:9px;font-weight:900;color:#0f172a;margin-top:2px;">${l.price || "$2,550"}</div>
         <div style="font-size:6px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
       </div>
@@ -4413,7 +4474,7 @@ function renderSocialThumbPreview(tplId, l) {
   if (tplId === "photo_overlay") {
     return `<div class="tpl-thumb" style="${bgStyle}position:relative;">
       <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.05) 30%,rgba(10,18,32,0.88) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:7px;text-align:left;">
-        <div style="font-size:6px;color:#facc15;font-weight:800;">JUST LISTED</div>
+        <div style="font-size:6px;color:#facc15;font-weight:800;">${meta.badge}</div>
         <div style="font-size:9px;color:#fff;font-weight:900;">${l.price || "$2,550"}</div>
         <div style="font-size:6px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
       </div>
@@ -4423,7 +4484,7 @@ function renderSocialThumbPreview(tplId, l) {
     return `<div class="tpl-thumb" style="display:flex;flex-direction:column;background:#0b0f17;">
       <div style="height:56%;${bgStyle}"></div>
       <div style="padding:5px 7px;text-align:left;">
-        <div style="font-size:8px;font-weight:900;color:#facc15;letter-spacing:0.3px;">JUST LISTED</div>
+        <div style="font-size:8px;font-weight:900;color:#facc15;letter-spacing:0.3px;">${meta.badge}</div>
         <div style="font-size:8px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
         <div style="font-size:6px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.address || ""}</div>
       </div>
@@ -4543,7 +4604,7 @@ function renderSocialDrawerContent() {
       <div class="drawer-heading">🏠 选择公司房源 <span style="font-size:0.72rem;color:#64748b;font-weight:600;">共 ${state.listings.length} 套</span></div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${state.listings.map(x => `
-          <button type="button" onclick="state.selectedListingId=${x.id}; state.socialPhotoIndex=0; renderApp();"
+          <button type="button" onclick="selectSocialListing(${x.id})"
             style="text-align:left;padding:9px 10px;border-radius:10px;border:${x.id === l.id ? "2px solid #112041" : "1px solid #e2e8f0"};background:${x.id === l.id ? "#f1f5f9" : "#fff"};cursor:pointer;">
             <div style="font-size:0.8rem;font-weight:800;color:#0f172a;">${x.address}</div>
             <div style="font-size:0.72rem;color:#64748b;margin-top:2px;">${x.status} · ${x.price || ""} · MLS# ${x.mls_number || "-"}</div>
@@ -4684,9 +4745,12 @@ function renderSocialDrawerContent() {
     <div class="tpl-cat-pills">
       ${[
         ["all", "全部"],
-        ["sale", "For Sale 出售"],
-        ["rent", "For Rent 招租"],
-        ["leased", "Leased 已租出"]
+        ["fixed", "🔒 固定状态"],
+        ["universal", "✨ 全状态通用"],
+        ["sale", "出售"],
+        ["rent", "招租"],
+        ["leased", "已租"],
+        ["sold", "已售"]
       ].map(([cid, clbl]) => `
         <button type="button" class="tpl-cat-pill ${cat === cid ? "active" : ""}"
           onclick="state.socialTplCat='${cid}'; renderApp();">${clbl}</button>
@@ -4695,10 +4759,10 @@ function renderSocialDrawerContent() {
     <div class="tpl-grid-2">
       ${visibleTpls.map(tpl => `
         <button type="button" class="tpl-card ${state.socialTemplate === tpl.id ? "active" : ""}"
-          onclick="state.socialTemplate='${tpl.id}'; renderApp();">
+          onclick="selectSocialTemplate('${tpl.id}')">
           ${renderSocialThumbPreview(tpl.id, l)}
           <div class="tpl-name">${tpl.name}</div>
-          <div class="tpl-tag">${tpl.tag || ""}</div>
+          <div class="tpl-tag ${tpl.fixedType ? "fixed" : "universal"}">${tpl.tag || ""}</div>
         </button>
       `).join("")}
     </div>
@@ -4793,15 +4857,21 @@ function renderMarketingSection() {
         <div class="studio-controls-bar no-print">
           <div class="ctrl-group">
             <span class="ctrl-lbl">房源</span>
-            <select class="ctrl-select-pro" onchange="state.selectedListingId=Number(this.value); state.socialPhotoIndex=0; renderApp();">
+            <select class="ctrl-select-pro" onchange="selectSocialListing(this.value)">
               ${state.listings.map(x => `<option value="${x.id}" ${x.id === curListing.id ? "selected" : ""}>${x.address} (${x.status})</option>`).join("")}
             </select>
           </div>
           <div class="ctrl-group">
             <span class="ctrl-lbl">类型</span>
-            <select class="ctrl-pill-dark" onchange="state.socialType=this.value; renderApp();">
+            <select class="ctrl-pill-dark" onchange="selectSocialType(this.value)">
               ${SOCIAL_POST_TYPES.map(pt => `<option value="${pt.id}" ${state.socialType === pt.id ? "selected" : ""}>${pt.label}</option>`).join("")}
             </select>
+            ${(() => {
+              const activeTplObj = SOCIAL_TEMPLATES.find(t => t.id === state.socialTemplate);
+              return activeTplObj && activeTplObj.fixedType
+                ? `<span class="ctrl-lock-hint locked" title="当前模板绑定了固定状态，切换类型将自动切换至对应或通用模板">🔒 固定状态</span>`
+                : `<span class="ctrl-lock-hint" title="当前通用模板支持自由切换任何状态">✨ 自由切换</span>`;
+            })()}
           </div>
           <div class="ctrl-group">
             <span class="ctrl-lbl">画布尺寸</span>
