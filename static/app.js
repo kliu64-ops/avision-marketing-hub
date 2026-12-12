@@ -271,14 +271,14 @@ const SOCIAL_POST_TYPES = [
 ];
 
 const SOCIAL_TEMPLATES = [
-  { id: "classic_for_sale", name: "经典 For Sale", cat: "classic", tag: "经典复刻 · 售房" },
-  { id: "classic_for_rent", name: "经典 For Rent", cat: "classic", tag: "经典复刻 · 招租" },
-  { id: "classic_leased", name: "经典 Leased 已租出", cat: "classic", tag: "经典复刻 · 已租" },
-  { id: "coming_soon", name: "官方 Coming Soon", cat: "classic", tag: "官方原版 · 预热" },
-  { id: "brand_triptych", name: "品牌三图拼贴", cat: "brand", tag: "品牌高定 · 三图" },
-  { id: "gradient_panel", name: "渐变面板", cat: "modern", tag: "现代社媒 · 清爽" },
-  { id: "photo_overlay", name: "照片叠字", cat: "modern", tag: "现代社媒 · 全屏" },
-  { id: "magazine_bold", name: "杂志大字", cat: "modern", tag: "现代社媒 · 杂志" }
+  { id: "classic_for_sale", name: "经典 For Sale", cats: ["sale"], tag: "For Sale 专用" },
+  { id: "classic_for_rent", name: "经典 For Rent", cats: ["rent"], tag: "For Rent 专用" },
+  { id: "classic_leased", name: "经典 Leased 已租出", cats: ["leased"], tag: "Leased 专用" },
+  { id: "coming_soon", name: "官方 Coming Soon", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
+  { id: "brand_triptych", name: "品牌三图拼贴", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
+  { id: "gradient_panel", name: "渐变面板", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
+  { id: "photo_overlay", name: "照片叠字", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" },
+  { id: "magazine_bold", name: "杂志大字", cats: ["sale", "rent", "leased"], tag: "通用 · 售/租/已租" }
 ];
 
 const state = {
@@ -4123,15 +4123,15 @@ function renderSocialDrawerContent() {
 
   // Default: "templates"
   const cat = state.socialTplCat || "all";
-  const visibleTpls = cat === "all" ? SOCIAL_TEMPLATES : SOCIAL_TEMPLATES.filter(t => t.cat === cat);
+  const visibleTpls = cat === "all" ? SOCIAL_TEMPLATES : SOCIAL_TEMPLATES.filter(t => (t.cats || []).includes(cat));
   return `
     <div class="drawer-heading">🎛️ 版式模板库 <span style="font-size:0.72rem;color:#64748b;font-weight:600;">${visibleTpls.length} 套</span></div>
     <div class="tpl-cat-pills">
       ${[
         ["all", "全部"],
-        ["classic", "经典复刻"],
-        ["brand", "品牌高定"],
-        ["modern", "现代社媒"]
+        ["sale", "For Sale 出售"],
+        ["rent", "For Rent 招租"],
+        ["leased", "Leased 已租出"]
       ].map(([cid, clbl]) => `
         <button type="button" class="tpl-cat-pill ${cat === cid ? "active" : ""}"
           onclick="state.socialTplCat='${cid}'; renderApp();">${clbl}</button>
