@@ -454,6 +454,47 @@ function getTintedLogo(color) {
   return c;
 }
 
+function getTintedLogoMark(color) {
+  const base = getTintedLogo(color);
+  if (!base) return null;
+  state.logoMarkCache = state.logoMarkCache || {};
+  if (state.logoMarkCache[color]) return state.logoMarkCache[color];
+
+  const w = base.width, h = base.height;
+  let splitY = Math.floor(h * 0.65);
+  let minX = 0, maxX = w - 1, minY = 0, maxY = splitY - 1;
+
+  try {
+    const data = base.getContext("2d").getImageData(0, 0, w, h).data;
+    for (let y = Math.floor(h * 0.5); y < Math.floor(h * 0.8); y++) {
+      let rowHasPixel = false;
+      for (let x = 0; x < w; x += 4) {
+        if (data[(y * w + x) * 4 + 3] > 16) { rowHasPixel = true; break; }
+      }
+      if (!rowHasPixel) { splitY = y; break; }
+    }
+    minX = w; maxX = 0; minY = splitY; maxY = 0;
+    for (let y = 0; y < splitY; y++) {
+      for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 16) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX <= minX || maxY <= minY) { minX = 0; maxX = w - 1; minY = 0; maxY = splitY - 1; }
+  } catch (e) {}
+
+  const cw = maxX - minX + 1, ch = maxY - minY + 1;
+  const out = document.createElement("canvas");
+  out.width = cw; out.height = ch;
+  out.getContext("2d").drawImage(base, minX, minY, cw, ch, 0, 0, cw, ch);
+  state.logoMarkCache[color] = out;
+  return out;
+}
+
 function drawCoverImage(ctx, img, x, y, w, h, placeholder = "请上传房源/经纪照片") {
   if (!img) {
     ctx.fillStyle = "#e2e8f0";
@@ -1696,11 +1737,28 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
   ctx.closePath();
   ctx.fill();
 
-  const logo = getTintedLogo("#ffffff");
-  if (logo) {
-    const lh = Math.round(76 * scale);
-    const lw = Math.round((logo.width / logo.height) * lh);
-    ctx.drawImage(logo, Math.round(28 * scale), footY + Math.round((footH - lh) / 2) - Math.round(4 * scale), lw, lh);
+  const logoMark = getTintedLogoMark("#ffffff");
+  const logoX = Math.round(24 * scale);
+  let textX = logoX;
+  if (logoMark) {
+    const lh = Math.round(80 * scale);
+    const lw = Math.round((logoMark.width / logoMark.height) * lh);
+    const ly = footY + Math.round((footH - lh) / 2) - Math.round(4 * scale);
+    ctx.drawImage(logoMark, logoX, ly, lw, lh);
+    textX = logoX + lw + Math.round(14 * scale);
+  }
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `400 ${Math.round(25 * scale)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  let cx = textX;
+  for (const ch of "AVISION") {
+    ctx.fillText(ch, cx, footY + Math.round(64 * scale));
+    cx += ctx.measureText(ch).width + Math.round(9 * scale);
+  }
+  ctx.font = `400 ${Math.round(17 * scale)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  cx = textX;
+  for (const ch of "HOME") {
+    ctx.fillText(ch, cx, footY + Math.round(92 * scale));
+    cx += ctx.measureText(ch).width + Math.round(8 * scale);
   }
 
   // Middle icons + counts
