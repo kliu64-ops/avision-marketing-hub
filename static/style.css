@@ -962,3 +962,26 @@ textarea { resize: vertical; min-height: 74px; }
   color: #111827;
   border-color: #facc15;
 }
+
+.ctrl-lock-hint {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  color: #475569;
+  white-space: nowrap;
+}
+.ctrl-lock-hint.locked {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.tpl-tag.fixed {
+  color: #92400e;
+  font-weight: 700;
+}
+.tpl-tag.universal {
+  color: #1e40af;
+  font-weight: 700;
+}
