@@ -280,7 +280,9 @@ const SOCIAL_TEMPLATES = [
   { id: "brand_editorial", name: "品牌双拼卡片" },
   { id: "brand_arch", name: "品牌拱门画报" },
   { id: "brand_minimal_frame", name: "品牌极简画框" },
-  { id: "brand_triptych", name: "品牌三图拼贴" }
+  { id: "brand_triptych", name: "品牌三图拼贴" },
+  { id: "classic_for_rent", name: "经典 For Rent" },
+  { id: "classic_for_sale", name: "经典 For Sale" }
 ];
 
 const state = {
@@ -654,6 +656,8 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "brand_arch") return renderBrandArch(canvas, listing, agent, cw);
     if (state.socialTemplate === "brand_minimal_frame") return renderBrandMinimalFrame(canvas, listing, agent, cw);
     if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
     return renderGradientPanel(canvas, listing, agent, cw);
   }
   if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
@@ -1556,6 +1560,315 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
     ctx.textAlign = "center";
     ctx.fillText(OFFICE.disclaimer, W / 2, H - Math.round(16 * scale));
     ctx.textAlign = "left";
+  }
+}
+
+// 1.5E Classic Avision Shared Background, Header & 3-Panel Slanted Footer
+function drawClassicAvisionBackdrop(ctx, W, H, scale, cw) {
+  const isGreen = state.posterColorway === "green" || state.posterColorway === "darkGreen";
+  const cTop = isGreen ? cw.primary : "#516279";
+  const cMid = isGreen ? cw.secondary : "#6f8098";
+  const cBot = isGreen ? "#0e1d1a" : "#3f4e63";
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, cTop);
+  grad.addColorStop(0.5, cMid);
+  grad.addColorStop(1, cBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(W * 0.65, 0); ctx.lineTo(W * 0.25, H * 0.45); ctx.lineTo(0, H * 0.35);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(17,32,65,0.12)";
+  ctx.beginPath();
+  ctx.moveTo(W, H * 0.18); ctx.lineTo(W, H * 0.88); ctx.lineTo(W * 0.45, H * 0.52);
+  ctx.closePath(); ctx.fill();
+  [[0.22, 0.48, 42], [0.76, 0.68, 22], [0.95, 0.62, 34], [0.03, 0.72, 16]].forEach(([px, py, pr]) => {
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath(); ctx.arc(W * px, H * py, pr * scale, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
+  const isGreen = state.posterColorway === "green" || state.posterColorway === "darkGreen";
+  const ribbonBg = isGreen ? "#0b241f" : "#1a2a46";
+  const ribbonW = Math.round(W * 0.51);
+  const ribH = Math.round(48 * scale);
+  const ribY = Math.round(28 * scale);
+  const notch = Math.round(26 * scale);
+
+  ctx.save();
+  const rGrad = ctx.createLinearGradient(0, ribY, ribbonW, ribY);
+  rGrad.addColorStop(0, ribbonBg);
+  rGrad.addColorStop(1, "rgba(26,42,70,0.82)");
+  ctx.fillStyle = rGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, ribY);
+  ctx.lineTo(ribbonW, ribY);
+  ctx.lineTo(ribbonW - notch, ribY + ribH / 2);
+  ctx.lineTo(ribbonW, ribY + ribH);
+  ctx.lineTo(0, ribY + ribH);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText((listing.address || "").toUpperCase(), Math.round(60 * scale), ribY + Math.round(35 * scale));
+
+  const subY = ribY + ribH + Math.round(12 * scale);
+  const subH = Math.round(42 * scale);
+  ctx.fillStyle = "rgba(56, 73, 98, 0.72)";
+  ctx.fillRect(Math.round(44 * scale), subY, Math.round(W * 0.45), subH);
+  ctx.fillStyle = "#f1f5f9";
+  ctx.font = `600 ${Math.round(25 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText((listing.city || "").toUpperCase(), Math.round(60 * scale), subY + Math.round(30 * scale));
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.48)";
+  ctx.shadowBlur = Math.round(14 * scale);
+  ctx.shadowOffsetY = Math.round(5 * scale);
+  ctx.font = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.textAlign = "right";
+  const hGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(130 * scale));
+  hGrad.addColorStop(0, "#ffffff");
+  hGrad.addColorStop(0.32, "#cbd5e1");
+  hGrad.addColorStop(0.55, "#ffffff");
+  hGrad.addColorStop(0.82, "#94a3b8");
+  hGrad.addColorStop(1, "#f8fafc");
+  ctx.fillStyle = hGrad;
+  ctx.fillText(headline, W - Math.round(44 * scale), Math.round(124 * scale));
+  ctx.restore();
+  ctx.textAlign = "left";
+}
+
+function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
+  const footH = Math.round(142 * scale);
+  const footY = H - footH;
+  const slant = Math.round(36 * scale);
+
+  // Base dark bar
+  ctx.fillStyle = "#3f4d62";
+  ctx.fillRect(0, footY, W, footH);
+
+  // Middle slanted panel
+  const p1End = Math.round(W * 0.305);
+  const p2End = Math.round(W * 0.50);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = Math.round(12 * scale);
+  ctx.fillStyle = "#48566b";
+  ctx.beginPath();
+  ctx.moveTo(p1End - Math.round(20 * scale), footY - Math.round(8 * scale));
+  ctx.lineTo(p2End, footY - Math.round(8 * scale));
+  ctx.lineTo(p2End + slant, H);
+  ctx.lineTo(p1End - Math.round(20 * scale), H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Left slanted logo panel
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.42)";
+  ctx.shadowBlur = Math.round(14 * scale);
+  const lGrad = ctx.createLinearGradient(0, footY, p1End, H);
+  lGrad.addColorStop(0, "#5c6b80");
+  lGrad.addColorStop(1, "#374457");
+  ctx.fillStyle = lGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, footY - Math.round(12 * scale));
+  ctx.lineTo(p1End, footY - Math.round(12 * scale));
+  ctx.lineTo(p1End + slant, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Rightmost subtle light corner accent
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.beginPath();
+  ctx.moveTo(W - Math.round(52 * scale), H);
+  ctx.lineTo(W, footY + Math.round(40 * scale));
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) {
+    const lh = Math.round(76 * scale);
+    const lw = Math.round((logo.width / logo.height) * lh);
+    ctx.drawImage(logo, Math.round(28 * scale), footY + Math.round((footH - lh) / 2) - Math.round(4 * scale), lw, lh);
+  }
+
+  // Middle icons + counts
+  const ix = p1End + Math.round(38 * scale);
+  const iconSz = Math.round(28 * scale);
+  drawIcon(ctx, "bed", ix, footY + Math.round(16 * scale), iconSz, "#e2e8f0");
+  drawIcon(ctx, "bath", ix, footY + Math.round(56 * scale), iconSz, "#e2e8f0");
+  drawIcon(ctx, "parking", ix, footY + Math.round(96 * scale), iconSz, "#e2e8f0");
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `600 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`|   ${listing.beds || "1"}`, ix + Math.round(46 * scale), footY + Math.round(38 * scale));
+  ctx.fillText(`|   ${listing.baths || "1"}`, ix + Math.round(46 * scale), footY + Math.round(78 * scale));
+  ctx.fillText(`|   ${listing.parking || "0"}`, ix + Math.round(46 * scale), footY + Math.round(118 * scale));
+
+  // Right office details
+  const rx = p2End + Math.round(48 * scale);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 ${Math.round(27 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(OFFICE.company, rx, footY + Math.round(30 * scale));
+  ctx.font = `italic 700 ${Math.round(18 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(OFFICE.sub, rx, footY + Math.round(54 * scale));
+  ctx.font = `400 ${Math.round(44 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(OFFICE.tel, rx, footY + Math.round(102 * scale));
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = `500 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(OFFICE.address, rx, footY + Math.round(128 * scale));
+}
+
+// 1.5F Classic Avision FOR RENT (1:1 复刻原版 For Rent 模版)
+async function renderClassicForRent(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicAvisionHeader(ctx, W, scale, listing, "FOR RENT");
+
+  const cardX = Math.round(40 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(142 * scale);
+  const cardH = H - cardY - footH - Math.round(24 * scale);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.28)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  ctx.fillStyle = "rgba(64, 82, 107, 0.9)";
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(24 * scale));
+  ctx.fill();
+  ctx.restore();
+
+  const topStrip = Math.round(48 * scale);
+  const botStrip = Math.round(64 * scale);
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  drawCoverImage(ctx, img, cardX, cardY + topStrip, cardW, cardH - topStrip - botStrip, "Property Photo");
+
+  // Rotated Diamond Price Badge (top-left on photo)
+  const rawPrice = (listing.price || "$2,300 / mo").trim();
+  const parts = rawPrice.split("/");
+  const mainPrice = parts[0].trim();
+  const subUnit = parts[1] ? `/ ${parts[1].trim().toUpperCase().replace("MO", "MONTH").replace("MONTHNTH", "MONTH")}` : "";
+  const dCx = cardX + Math.round(118 * scale);
+  const dCy = cardY + topStrip + Math.round(78 * scale);
+  const dSize = Math.round(142 * scale);
+
+  ctx.save();
+  ctx.translate(dCx, dCy);
+  ctx.rotate(Math.PI / 4);
+  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = Math.round(16 * scale);
+  ctx.fillStyle = "#1d2b44";
+  roundRectPath(ctx, -dSize / 2, -dSize / 2, dSize, dSize, Math.round(22 * scale));
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.65)";
+  ctx.lineWidth = Math.max(2, Math.round(4 * scale));
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = `900 ${Math.round(38 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.fillText(mainPrice, dCx, subUnit ? dCy + Math.round(6 * scale) : dCy + Math.round(14 * scale));
+  if (subUnit) {
+    ctx.font = `700 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(subUnit, dCx, dCy + Math.round(34 * scale));
+  }
+  ctx.restore();
+
+  // Bottom bar inside rounded card
+  const firstHighlight = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || `${listing.beds} BED · ${listing.baths} BATH`;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(firstHighlight.slice(0, 42).toUpperCase(), cardX + Math.round(24 * scale), cardY + cardH - Math.round(24 * scale));
+  if (listing.mls_number) {
+    ctx.textAlign = "right";
+    ctx.fillText(`MLS® ${listing.mls_number}`, cardX + cardW - Math.round(24 * scale), cardY + cardH - Math.round(24 * scale));
+    ctx.textAlign = "left";
+  }
+
+  drawClassicAvisionFooter(ctx, W, H, scale, listing);
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(18 * scale), cardY + cardH - botStrip - qrSize - Math.round(14 * scale), qrSize);
+  }
+}
+
+// 1.5G Classic Avision FOR SALE (1:1 复刻原版 For Sale 模版)
+async function renderClassicForSale(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H } = getSocialMeta(listing);
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicAvisionHeader(ctx, W, scale, listing, "FOR SALE");
+
+  const cardX = Math.round(42 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(142 * scale);
+  const cardH = H - cardY - footH - Math.round(22 * scale);
+
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.32)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(24 * scale));
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, cardX, cardY, cardW, cardH, "Property Photo");
+  ctx.restore();
+
+  // White Horizontal Price Banner (top-right overlapping photo)
+  const banW = Math.round(W * 0.50);
+  const banH = Math.round(78 * scale);
+  const banX = W - banW;
+  const banY = cardY + Math.round(32 * scale);
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.28)";
+  ctx.shadowBlur = Math.round(16 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.96)";
+  roundRectPath(ctx, banX, banY, banW + Math.round(12 * scale), banH, { tl: Math.round(10 * scale), tr: 0, br: 0, bl: Math.round(10 * scale) });
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#334155";
+  ctx.font = `700 ${Math.round(19 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText("LISTING", banX + Math.round(22 * scale), banY + Math.round(34 * scale));
+  ctx.fillText("PRICE", banX + Math.round(22 * scale), banY + Math.round(58 * scale));
+
+  const priceStr = (listing.price || "$998,000").replace(/^\$/, "$ ");
+  ctx.font = `900 ${Math.round(52 * scale)}px -apple-system, sans-serif`;
+  ctx.lineWidth = Math.max(2, Math.round(4 * scale));
+  ctx.strokeStyle = "#334155";
+  ctx.strokeText(priceStr, banX + Math.round(124 * scale), banY + Math.round(58 * scale));
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(priceStr, banX + Math.round(124 * scale), banY + Math.round(58 * scale));
+
+  drawClassicAvisionFooter(ctx, W, H, scale, listing);
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(58 * scale), cardY + cardH - qrSize - Math.round(16 * scale), qrSize);
   }
 }
 
@@ -3023,6 +3336,30 @@ function renderSocialThumbPreview(tplId, l) {
         <div style="${bgStyle}border-radius:3px;opacity:0.76;"></div>
       </div>
       <div style="font-size:7px;font-weight:900;color:#fff;">${l.price || "$2,550"}</div>
+    </div>`;
+  }
+  if (tplId === "classic_for_rent") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+        <span style="color:#e2e8f0;font-size:7px;font-weight:900;">FOR RENT</span>
+      </div>
+      <div style="height:58%;${bgStyle}border-radius:4px;position:relative;border:2px solid #40526b;">
+        <div style="position:absolute;top:3px;left:4px;background:#1d2b44;color:#fff;font-size:5px;font-weight:900;padding:2px 4px;border-radius:3px;">${l.price || "$2,300"}</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
+    </div>`;
+  }
+  if (tplId === "classic_for_sale") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+        <span style="color:#e2e8f0;font-size:7px;font-weight:900;">FOR SALE</span>
+      </div>
+      <div style="height:58%;${bgStyle}border-radius:4px;position:relative;">
+        <div style="position:absolute;top:4px;right:0;background:#fff;color:#d97706;font-size:6px;font-weight:900;padding:1px 4px;border-radius:3px 0 0 3px;">${l.price || "$998,000"}</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
     </div>`;
   }
   return `<div class="tpl-thumb" style="background:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
