@@ -235,6 +235,7 @@ body {
   backdrop-filter: blur(4px);
 }
 .status-badge.lease { background: #0b3b35; }
+.status-badge.leased { background: #0f766e; }
 .status-badge.sold { background: #b45309; }
 .status-badge.oh { background: #1d4ed8; }
 .price-tag {

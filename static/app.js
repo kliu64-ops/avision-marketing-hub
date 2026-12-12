@@ -84,6 +84,7 @@ const LISTING_STATUSES = [
   "JUST LISTED",
   "FOR SALE",
   "FOR LEASE",
+  "LEASED",
   "OPEN HOUSE",
   "SOLD",
   "SOLD OVER ASKING"
@@ -109,7 +110,7 @@ const OFFICIAL_ASSETS = [
 ];
 
 const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
-const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v6";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v7";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
 const DEFAULT_AGENTS = [
@@ -206,7 +207,7 @@ const DEFAULT_LISTINGS = [
     parking: "Visitor",
     open_house_time: "By Appointment",
     highlights: "Bayview Ave & John St 黄金旺铺商业/零售单元出租\n755 sqft 实用面积配 12 尺挑高天花，门面醒目\n自带访客停车位，适合诊所、办公室、美容或零售业态\n即租即用，万锦 Thornhill 成熟高消费社区",
-    photos: [],
+    photos: ["https://photos.zolo.ca/378-john-street-markham-N14136176-1-p480.jpg?2026-10-31+23%3A43%3A07"],
     agent_id: 1
   },
   {
@@ -230,8 +231,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14148674",
     address: "75 Billes Heights #333",
     city: "北约克 North York",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "2",
     baths: "2",
@@ -246,8 +247,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14151738",
     address: "101 Erskine Ave #1111",
     city: "多伦多 Toronto (Mount Pleasant West)",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "1",
     baths: "1",
@@ -262,7 +263,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "N13864798",
     address: "24 Titan Trail",
     city: "万锦市 Markham (Cedarwood)",
-    price: "$898,000 · 已成交 Sold",
+    price: "$898,000 · 已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "3",
@@ -278,7 +279,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "C12726806",
     address: "4911 - 12 York St",
     city: "多伦多 Toronto (Financial District)",
-    price: "已成交 Sold",
+    price: "已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "1+1",
@@ -294,7 +295,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "N12410918",
     address: "818 - 15 Water Walk Dr",
     city: "万锦市 Markham (Unionville)",
-    price: "已成交 Sold",
+    price: "已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "2",
@@ -310,7 +311,7 @@ const DEFAULT_LISTINGS = [
     mls_number: "N12895580",
     address: "26 Andrew Hill Dr",
     city: "旺市 Vaughan",
-    price: "已成交 Sold",
+    price: "已售 Sold",
     status: "SOLD",
     deal_type: "sale",
     beds: "4+1",
@@ -326,8 +327,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "N13637550",
     address: "28 Prince Regent St #120",
     city: "万锦市 Markham (Cathedraltown)",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "3",
     baths: "2",
@@ -342,8 +343,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14205984",
     address: "607 - 188 Fairview Mall Dr",
     city: "北约克 North York",
-    price: "$2,300 / mo · 已租",
-    status: "SOLD",
+    price: "$2,300 / mo · 已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "1+1",
     baths: "2",
@@ -358,8 +359,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C14154860",
     address: "2301 - 275 Yorkland Rd",
     city: "北约克 North York",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "1",
     baths: "1",
@@ -374,8 +375,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "N14046668",
     address: "406 - 10 Rouge Valley Dr",
     city: "万锦市 Markham (Unionville)",
-    price: "$2,400 / mo · 已租",
-    status: "SOLD",
+    price: "$2,400 / mo · 已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "1+1",
     baths: "1",
@@ -390,8 +391,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C13018894",
     address: "35 Hollywood Ave #1011",
     city: "北约克 North York (Willowdale East)",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "2",
     baths: "2",
@@ -406,8 +407,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "C13440710",
     address: "27 McMahon Dr #1502",
     city: "北约克 North York (Bayview Village)",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    price: "已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "2",
     baths: "2",
@@ -422,8 +423,8 @@ const DEFAULT_LISTINGS = [
     mls_number: "N13726274",
     address: "101 Mumbai Dr",
     city: "万锦市 Markham (Middlefield)",
-    price: "$3,700 / mo · 已租",
-    status: "SOLD",
+    price: "$3,700 / mo · 已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
     beds: "4",
     baths: "4",
@@ -435,17 +436,17 @@ const DEFAULT_LISTINGS = [
   },
   {
     id: 20,
-    mls_number: "N12678076",
-    address: "915 - 6 David Eyer Rd",
-    city: "列治文山 Richmond Hill",
-    price: "已租 / 成交案例",
-    status: "SOLD",
+    mls_number: "N10405253",
+    address: "437 Fernleigh Circle",
+    city: "列治文山 Richmond Hill (Crosby)",
+    price: "$2,650 / mo · 已租 Leased",
+    status: "LEASED",
     deal_type: "lease",
-    beds: "2",
-    baths: "2",
-    parking: "1",
+    beds: "3",
+    baths: "1",
+    parking: "2",
     open_house_time: "",
-    highlights: "列治文山 Elgin East 精品低密度公寓 2 卧 2 卫，1,000-1,199 sqft\n宽敞方正大两居户型，近 Costco、404 高速与公园\n高尚安静社区，适合重视居住空间与品质的租客\nAvision Home Realty Inc. 2026-01 成功出租案例",
+    highlights: "列治文山 Crosby 名校学区独立平房 Bungalow 主层整租\n3 卧 1 卫配超长车道与单车库，步行 5 分钟可达 Bayview Secondary School\n近 GO Train、Viva 公交、购物中心及图书馆\nAvision Home Realty Inc. 成功出租案例",
     photos: [],
     agent_id: 1
   }
@@ -474,7 +475,8 @@ const SOCIAL_POST_TYPES = [
   { id: "coming_soon", label: "即将上市 · COMING SOON", badge: "COMING SOON · 即将上市", color: "#112041" },
   { id: "open_house", label: "周末看房 · OPEN HOUSE", badge: "OPEN HOUSE · 周末看房", color: "#0b3b35" },
   { id: "for_lease", label: "出租中 · FOR LEASE", badge: "FOR LEASE · 精选整租", color: "#1e3a8a" },
-  { id: "sold", label: "已成交 · SOLD", badge: "SOLD · 喜报成交", color: "#991b1b" },
+  { id: "leased", label: "已租出 · LEASED", badge: "LEASED · 成功出租", color: "#0f766e" },
+  { id: "sold", label: "已售 · SOLD", badge: "SOLD · 喜报成交", color: "#991b1b" },
   { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badge: "SOLD OVER ASKING · 超叫价成交", color: "#b45309" }
 ];
 
@@ -3539,7 +3541,7 @@ window.clearAgentFormForNew = function () {
 window.changeListingStatus = function (listingId, newStatus) {
   state.listings = state.listings.map(l => {
     if (l.id === Number(listingId)) {
-      const dealType = newStatus === "FOR LEASE" ? "lease" : "sale";
+      const dealType = (newStatus === "FOR LEASE" || newStatus === "LEASED") ? "lease" : "sale";
       return { ...l, status: newStatus, deal_type: dealType };
     }
     return l;
@@ -3694,7 +3696,7 @@ window.saveListingModal = async function () {
     city: document.getElementById("mCity").value,
     price: document.getElementById("mPrice").value,
     status: statusVal,
-    deal_type: statusVal === "FOR LEASE" ? "lease" : "sale",
+    deal_type: (statusVal === "FOR LEASE" || statusVal === "LEASED") ? "lease" : "sale",
     beds: document.getElementById("mBeds").value,
     baths: document.getElementById("mBaths").value,
     parking: document.getElementById("mPark").value,
@@ -3862,10 +3864,11 @@ function getFilteredListings() {
   return state.listings.filter(l => {
     const s = (l.status || "").toUpperCase();
     if (state.listingFilter === "sale" && (l.deal_type === "lease" || s.includes("LEASE") || s.includes("SOLD"))) return false;
-    if (state.listingFilter === "lease" && !(l.deal_type === "lease" || s.includes("LEASE"))) return false;
+    if (state.listingFilter === "lease" && !(s === "FOR LEASE" || (l.deal_type === "lease" && !s.includes("LEASED") && !s.includes("SOLD")))) return false;
     if (state.listingFilter === "coming" && !s.includes("即将") && !s.includes("COMING")) return false;
     if (state.listingFilter === "oh" && !s.includes("OPEN HOUSE")) return false;
     if (state.listingFilter === "sold" && !s.includes("SOLD")) return false;
+    if (state.listingFilter === "leased" && !s.includes("LEASED")) return false;
     if (state.listingSearch) {
       const q = state.listingSearch.toLowerCase();
       return (l.address + " " + l.city + " " + l.mls_number).toLowerCase().includes(q);
@@ -4613,15 +4616,16 @@ function renderMarketingSection() {
 
 function renderListingsHomepage() {
   const filtered = getFilteredListings();
-  const saleCount = state.listings.filter(l => l.deal_type !== "lease" && !(l.status || "").includes("SOLD")).length;
-  const leaseCount = state.listings.filter(l => l.deal_type === "lease" || (l.status || "").includes("LEASE")).length;
+  const saleCount = state.listings.filter(l => l.deal_type !== "lease" && !(l.status || "").includes("SOLD") && !(l.status || "").includes("LEASED")).length;
+  const leaseCount = state.listings.filter(l => (l.status || "").toUpperCase() === "FOR LEASE" || (l.deal_type === "lease" && !(l.status || "").includes("LEASED") && !(l.status || "").includes("SOLD"))).length;
   const soldCount = state.listings.filter(l => (l.status || "").includes("SOLD")).length;
+  const leasedCount = state.listings.filter(l => (l.status || "").includes("LEASED")).length;
 
   return `
     <div class="stats-row">
       <div class="stat-card"><div class="lbl">公司正在出售（For Sale）</div><div class="val">${saleCount}</div><div class="sub">含即将上市 / Open House</div></div>
       <div class="stat-card"><div class="lbl">公司正在出租（For Lease）</div><div class="val">${leaseCount}</div><div class="sub">住宅 / 公寓整租</div></div>
-      <div class="stat-card"><div class="lbl">近期已成交（Sold）</div><div class="val">${soldCount}</div><div class="sub">可用于喜报与战报展示</div></div>
+      <div class="stat-card"><div class="lbl">已售 Sold / 已租 Leased</div><div class="val">${soldCount} / ${leasedCount}</div><div class="sub">${soldCount} 套买卖成交 · ${leasedCount} 套成功出租</div></div>
       <div class="stat-card"><div class="lbl">Brokerage 经纪团队</div><div class="val">${state.agents.length}</div><div class="sub">当前执业经纪：${getCurrentAgent().name}</div></div>
     </div>
 
@@ -4629,11 +4633,12 @@ function renderListingsHomepage() {
       <div class="filter-pills">
         ${[
           ["all", `全部房源 (${state.listings.length})`],
-          ["sale", "🏷️ 出售中 For Sale"],
-          ["lease", "🔑 出租中 For Lease"],
+          ["sale", `🏷️ 出售中 For Sale (${saleCount})`],
+          ["lease", `🔑 出租中 For Lease (${leaseCount})`],
           ["coming", "✨ 即将上市"],
           ["oh", "🏡 Open House"],
-          ["sold", "🏆 已成交 Sold"]
+          ["sold", `🏆 已售 Sold (${soldCount})`],
+          ["leased", `✅ 已租 Leased (${leasedCount})`] 
         ].map(([id, lbl]) => `
           <button class="filter-pill ${state.listingFilter === id ? "active" : ""}" onclick="state.listingFilter='${id}'; renderApp();">${lbl}</button>
         `).join("")}
@@ -4652,7 +4657,7 @@ function renderListingsHomepage() {
     <div class="listings-grid">
       ${filtered.map(l => {
         const s = (l.status || "").toUpperCase();
-        const badgeCls = s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : ""));
+        const badgeCls = s.includes("LEASED") ? "leased" : (s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : "")));
         const thumb = (l.photos && l.photos[0]) ? `<img src="${l.photos[0]}" alt="${l.address}" />` : `<span>📷 暂未上传照片（可点编辑上传）</span>`;
         return `
           <div class="listing-card">
