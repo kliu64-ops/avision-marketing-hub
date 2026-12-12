@@ -747,11 +747,42 @@ function loadImage(src) {
 function getTintedLogo(color) {
   if (!state.logoImg) return null;
   if (state.logoCache[color]) return state.logoCache[color];
+  const img = state.logoImg;
+  if (!state.logoTightBox) {
+    const tmp = document.createElement("canvas");
+    tmp.width = img.width;
+    tmp.height = img.height;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(img, 0, 0);
+    let minX = 0, minY = 0, maxX = img.width - 1, maxY = img.height - 1;
+    try {
+      const data = tctx.getImageData(0, 0, img.width, img.height).data;
+      minX = img.width; minY = img.height; maxX = 0; maxY = 0;
+      for (let y = 0; y < img.height; y += 2) {
+        for (let x = 0; x < img.width; x += 2) {
+          if (data[(y * img.width + x) * 4 + 3] > 16) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) { minX = 0; minY = 0; maxX = img.width - 1; maxY = img.height - 1; }
+    } catch (e) {}
+    state.logoTightBox = {
+      x: Math.max(0, minX - 2),
+      y: Math.max(0, minY - 2),
+      w: Math.min(img.width - Math.max(0, minX - 2), maxX - minX + 5),
+      h: Math.min(img.height - Math.max(0, minY - 2), maxY - minY + 5)
+    };
+  }
+  const b = state.logoTightBox;
   const c = document.createElement("canvas");
-  c.width = state.logoImg.width;
-  c.height = state.logoImg.height;
+  c.width = b.w;
+  c.height = b.h;
   const ctx = c.getContext("2d");
-  ctx.drawImage(state.logoImg, 0, 0);
+  ctx.drawImage(img, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
   ctx.globalCompositeOperation = "source-in";
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, c.width, c.height);
@@ -1171,31 +1202,43 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     ctx.fillRect(splitX + 38, 0, W - splitX, H);
 
     const lx = splitX + Math.round(36 * scale);
-    const padY = Math.round(60 * scale);
+    const padY = Math.round(56 * scale);
     const maxColW = W - lx - Math.round(36 * scale);
     ctx.save();
-    ctx.font = `800 ${Math.round(21 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
-    const bw = Math.min(maxColW, Math.max(Math.round(240 * scale), ctx.measureText(badge).width + Math.round(40 * scale)));
-    roundRectPath(ctx, lx, padY, bw, Math.round(44 * scale), 22 * scale);
+    ctx.font = `800 ${Math.round(23 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+    const bw = Math.min(maxColW, Math.max(Math.round(240 * scale), ctx.measureText(badge).width + Math.round(44 * scale)));
+    roundRectPath(ctx, lx, padY, bw, Math.round(48 * scale), 24 * scale);
     ctx.fillStyle = "#0f172a"; ctx.fill();
     ctx.fillStyle = "#ffffff";
-    drawFittedText(ctx, badge, lx + 20 * scale, padY + 29 * scale, bw - 40 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 21 * scale, 13 * scale);
+    drawFittedText(ctx, badge, lx + 22 * scale, padY + 31 * scale, bw - 44 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 23 * scale, 13 * scale);
     ctx.restore();
 
     ctx.fillStyle = "#0f172a";
     if (price) {
-      drawFittedText(ctx, price, lx, padY + 122 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 62 * scale, 30 * scale);
+      drawFittedText(ctx, price, lx, padY + 124 * scale, maxColW, s => `900 ${s}px -apple-system, sans-serif`, 62 * scale, 30 * scale);
       if (priceSub) {
         ctx.fillStyle = "#b45309";
-        drawFittedText(ctx, priceSub, lx, padY + 158 * scale, maxColW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+        drawFittedText(ctx, priceSub, lx, padY + 160 * scale, maxColW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
       }
     }
-    const wOff = price ? (priceSub ? 200 : 180) : 112;
+    const wOff = price ? (priceSub ? 204 : 184) : 122;
     ctx.fillStyle = "#0f172a";
-    drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, padY + wOff * scale, maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
+    drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, padY + wOff * scale, maxColW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, price ? 32 * scale : 38 * scale, 18 * scale);
     ctx.fillStyle = "#475569";
-    drawFittedText(ctx, city, lx, padY + (wOff + 40) * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 15 * scale);
-    drawFittedText(ctx, specs, lx, padY + (wOff + 82) * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 14 * scale);
+    drawFittedText(ctx, city, lx, padY + (wOff + 44) * scale, maxColW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
+    drawFittedText(ctx, specs, lx, padY + (wOff + 86) * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 23 * scale, 14 * scale);
+    if (!price && listing.mls_number) {
+      ctx.fillStyle = "#64748b";
+      drawFittedText(ctx, `MLS® ${listing.mls_number}`, lx, padY + (wOff + 128) * scale, maxColW, s => `600 ${s}px -apple-system, sans-serif`, 21 * scale, 13 * scale);
+    }
+
+    const logoW = getTintedLogo("#ffffff");
+    if (logoW) {
+      const lh = Math.round(72 * scale), lw = (logoW.width / logoW.height) * lh;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 12;
+      ctx.drawImage(logoW, 38 * scale, 34 * scale, lw, lh);
+      ctx.restore();
+    }
 
     const avR = Math.round(84 * scale);
     const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(32 * scale)) : 0;
@@ -1209,7 +1252,7 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
     return;
   }
 
-  const photoH = Math.round(H * 0.62);
+  const photoH = Math.round(H * (price ? 0.61 : 0.67));
   drawCoverImage(ctx, mainPhoto, 0, 0, W, photoH);
   const grd = ctx.createLinearGradient(0, photoH - Math.round(140 * scale), 0, photoH + 10);
   grd.addColorStop(0, "rgba(255,255,255,0)");
@@ -1218,20 +1261,28 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
   ctx.fillStyle = grd;
   ctx.fillRect(0, photoH - Math.round(140 * scale), W, Math.round(150 * scale));
 
+  const topLogo = getTintedLogo("#ffffff");
+  if (topLogo) {
+    const lh = Math.round(74 * scale), lw = (topLogo.width / topLogo.height) * lh;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.48)"; ctx.shadowBlur = 14;
+    ctx.drawImage(topLogo, 44 * scale, 36 * scale, lw, lh);
+    ctx.restore();
+  }
+
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, photoH, W, H - photoH);
 
   const lx = Math.round(54 * scale);
   const fullW = W - lx * 2;
-  const topY = photoH - Math.round(20 * scale);
+  const topY = photoH - Math.round(28 * scale);
 
   ctx.save();
-  ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
-  const bw = Math.min(fullW, Math.max(260 * scale, ctx.measureText(badge).width + 44 * scale));
-  roundRectPath(ctx, lx, topY, bw, Math.round(46 * scale), 23 * scale);
+  ctx.font = `800 ${Math.round(25 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = Math.min(fullW, Math.max(240 * scale, ctx.measureText(badge).width + 48 * scale));
+  roundRectPath(ctx, lx, topY, bw, Math.round(50 * scale), 25 * scale);
   ctx.fillStyle = "#0f172a"; ctx.fill();
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, badge, lx + 22 * scale, topY + 30 * scale, bw - 44 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 22 * scale, 14 * scale);
+  drawFittedText(ctx, badge, lx + 24 * scale, topY + 33 * scale, bw - 48 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 14 * scale);
   ctx.restore();
 
   const avR = Math.round(118 * scale);
@@ -1242,18 +1293,22 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
 
   ctx.fillStyle = "#0f172a";
   if (price) {
-    drawFittedText(ctx, price, lx, topY + 118 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 68 * scale, 32 * scale);
+    drawFittedText(ctx, price, lx, topY + 122 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 68 * scale, 32 * scale);
     if (priceSub) {
       ctx.fillStyle = "#b45309";
-      drawFittedText(ctx, priceSub, lx, topY + 152 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+      drawFittedText(ctx, priceSub, lx, topY + 156 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
     }
   }
-  const pOff = price ? (priceSub ? 192 : 172) : 108;
+  const pOff = price ? (priceSub ? 196 : 176) : 108;
   ctx.fillStyle = "#0f172a";
-  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, topY + pOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
+  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, topY + pOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, price ? 32 * scale : 38 * scale, 18 * scale);
 
   ctx.fillStyle = "#475569";
-  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, topY + (pOff + 42) * scale, textMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 15 * scale);
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, topY + (pOff + 44) * scale, textMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 26 * scale, 15 * scale);
+  if (!price && listing.mls_number) {
+    ctx.fillStyle = "#64748b";
+    drawFittedText(ctx, `MLS® ${listing.mls_number}`, lx, topY + (pOff + 82) * scale, textMaxW, s => `600 ${s}px -apple-system, sans-serif`, 21 * scale, 13 * scale);
+  }
 
   const sepY = H - Math.round(135 * scale);
   ctx.strokeStyle = "#e2e8f0";
@@ -1261,9 +1316,9 @@ async function renderGradientPanel(canvas, listing, agent, cw) {
   ctx.beginPath(); ctx.moveTo(lx, sepY); ctx.lineTo(lx + footMaxW, sepY); ctx.stroke();
 
   ctx.fillStyle = accent;
-  drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, sepY + 42 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
+  drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, sepY + 42 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 25 * scale, 14 * scale);
   ctx.fillStyle = "#64748b";
-  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, sepY + 76 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
+  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, sepY + 76 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 21 * scale, 12 * scale);
 
   if (state.socialShowDisclaimer) {
     ctx.fillStyle = "#94a3b8";
@@ -1290,18 +1345,18 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
   const mainPhoto = await loadImage(photos[state.socialPhotoIndex % Math.max(1, photos.length)] || "");
   drawCoverImage(ctx, mainPhoto, 0, 0, W, H);
 
-  const grd = ctx.createLinearGradient(0, Math.round(H * 0.34), 0, H);
+  const grd = ctx.createLinearGradient(0, Math.round(H * 0.36), 0, H);
   grd.addColorStop(0, "rgba(15, 23, 42, 0)");
-  grd.addColorStop(0.45, "rgba(15, 23, 42, 0.58)");
-  grd.addColorStop(1, "rgba(10, 18, 32, 0.92)");
+  grd.addColorStop(0.45, "rgba(15, 23, 42, 0.62)");
+  grd.addColorStop(1, "rgba(10, 18, 32, 0.94)");
   ctx.fillStyle = grd;
-  ctx.fillRect(0, Math.round(H * 0.34), W, Math.round(H * 0.66));
+  ctx.fillRect(0, Math.round(H * 0.36), W, Math.round(H * 0.64));
 
   const logo = getTintedLogo("#ffffff");
   if (logo) {
-    const lh = Math.round(52 * scale), lw = (logo.width / logo.height) * lh;
-    ctx.save(); ctx.globalAlpha = 0.92;
-    ctx.drawImage(logo, 48 * scale, 42 * scale, lw, lh);
+    const lh = Math.round(78 * scale), lw = (logo.width / logo.height) * lh;
+    ctx.save(); ctx.globalAlpha = 0.95; ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 14;
+    ctx.drawImage(logo, 48 * scale, 40 * scale, lw, lh);
     ctx.restore();
   }
 
@@ -1312,36 +1367,36 @@ async function renderPhotoOverlay(canvas, listing, agent, cw) {
   const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
   const textMaxW = Math.max(200, fullW - (state.socialShowAvatar ? avR * 2 + Math.round(24 * scale) : 0));
   const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
-  const by = H - Math.round(335 * scale);
+  const by = H - Math.round((price ? 345 : 292) * scale);
 
   ctx.save();
-  ctx.font = `800 ${Math.round(22 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
-  const bw = Math.min(fullW, Math.max(250 * scale, ctx.measureText(badge).width + 40 * scale));
-  roundRectPath(ctx, lx, by, bw, Math.round(44 * scale), 22 * scale);
+  ctx.font = `800 ${Math.round(25 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const bw = Math.min(fullW, Math.max(240 * scale, ctx.measureText(badge).width + 46 * scale));
+  roundRectPath(ctx, lx, by, bw, Math.round(50 * scale), 25 * scale);
   ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, badge, lx + 20 * scale, by + 29 * scale, bw - 40 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 22 * scale, 14 * scale);
+  drawFittedText(ctx, badge, lx + 23 * scale, by + 33 * scale, bw - 46 * scale, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 25 * scale, 14 * scale);
   ctx.restore();
 
   ctx.fillStyle = "#ffffff";
   if (price) {
-    drawFittedText(ctx, price, lx, by + 118 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 70 * scale, 32 * scale);
+    drawFittedText(ctx, price, lx, by + 122 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 70 * scale, 32 * scale);
     if (priceSub) {
       ctx.fillStyle = "#fde047";
-      drawFittedText(ctx, priceSub, lx, by + 152 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+      drawFittedText(ctx, priceSub, lx, by + 156 * scale, textMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
     }
   }
-  const oOff = price ? (priceSub ? 192 : 172) : 106;
+  const oOff = price ? (priceSub ? 196 : 176) : 108;
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, by + oOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 32 * scale, 18 * scale);
-  ctx.fillStyle = "rgba(255,255,255,0.86)";
-  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, by + (oOff + 40) * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 24 * scale, 14 * scale);
+  drawFittedText(ctx, (listing.address || "").toUpperCase(), lx, by + oOff * scale, textMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, price ? 32 * scale : 38 * scale, 18 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  drawFittedText(ctx, `${city}  ·  ${specs}`, lx, by + (oOff + 42) * scale, footMaxW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 26 * scale, 15 * scale);
 
   ctx.fillStyle = "#facc15";
-  drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 78 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 44 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
+  drawFittedText(ctx, `${agent.name} · ${OFFICE.company}`, lx, H - 82 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 25 * scale, 14 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  drawFittedText(ctx, formatAgentContactLine(agent, lang), lx, H - 46 * scale, footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 21 * scale, 12 * scale);
 
   await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(148 * scale), avR, accent);
   if (state.socialShowQr) {
@@ -1361,8 +1416,16 @@ async function renderMagazineBold(canvas, listing, agent, cw) {
 
   const photos = listing.photos && listing.photos.length ? listing.photos : [];
   const mainPhoto = await loadImage(photos[state.socialPhotoIndex % Math.max(1, photos.length)] || "");
-  const splitY = Math.round(H * 0.56);
+  const splitY = Math.round(H * (price ? 0.56 : 0.62));
   drawCoverImage(ctx, mainPhoto, 0, 0, W, splitY);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) {
+    const lh = Math.round(74 * scale), lw = (logo.width / logo.height) * lh;
+    ctx.save(); ctx.globalAlpha = 0.94; ctx.shadowColor = "rgba(0,0,0,0.48)"; ctx.shadowBlur = 14;
+    ctx.drawImage(logo, 46 * scale, 36 * scale, lw, lh);
+    ctx.restore();
+  }
 
   ctx.fillStyle = "#0b0f17";
   ctx.fillRect(0, splitY, W, H - splitY);
@@ -1372,29 +1435,35 @@ async function renderMagazineBold(canvas, listing, agent, cw) {
   const avR = Math.round(112 * scale);
   const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(28 * scale)) : 0;
   const qrReserve = state.socialShowQr ? Math.round(112 * scale) : 0;
+  const textMaxW = Math.max(200, fullW - (state.socialShowAvatar ? avR * 2 + Math.round(24 * scale) : 0));
   const footMaxW = Math.max(180, fullW - avReserve - qrReserve);
 
   const headText = badge.split("·")[0].trim();
   ctx.fillStyle = "#facc15";
-  drawFittedText(ctx, headText, lx, splitY + 84 * scale, fullW, s => `900 ${s}px Impact, 'Arial Narrow', -apple-system, sans-serif`, 76 * scale, 38 * scale);
+  drawFittedText(ctx, headText, lx, splitY + (price ? 84 : 92) * scale, textMaxW, s => `900 ${s}px Impact, 'Arial Narrow', -apple-system, sans-serif`, price ? 76 * scale : 84 * scale, 38 * scale);
 
   ctx.fillStyle = "#ffffff";
   if (price) {
-    drawFittedText(ctx, price, lx, splitY + 148 * scale, fullW, s => `900 ${s}px -apple-system, sans-serif`, 54 * scale, 28 * scale);
+    drawFittedText(ctx, price, lx, splitY + 148 * scale, textMaxW, s => `900 ${s}px -apple-system, sans-serif`, 54 * scale, 28 * scale);
     if (priceSub) {
       ctx.fillStyle = "#fde047";
       drawFittedText(ctx, priceSub, lx, splitY + 180 * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 22 * scale, 13 * scale);
     }
   }
-  const mOff = price ? (priceSub ? 218 : 200) : 142;
-  ctx.fillStyle = "#e2e8f0";
-  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, lx, splitY + mOff * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 28 * scale, 16 * scale);
+  const mOff = price ? (priceSub ? 218 : 200) : 154;
+  ctx.fillStyle = "#f8fafc";
+  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, lx, splitY + mOff * scale, footMaxW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, price ? 28 * scale : 34 * scale, 16 * scale);
 
   ctx.fillStyle = "#94a3b8";
-  drawFittedText(ctx, `${specs}  |  MLS® ${listing.mls_number || "-"}`, lx, splitY + (mOff + 40) * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 22 * scale, 13 * scale);
+  drawFittedText(ctx, `${specs}  |  MLS® ${listing.mls_number || "-"}`, lx, splitY + (mOff + 44) * scale, footMaxW, s => `600 ${s}px -apple-system, sans-serif`, 24 * scale, 13 * scale);
+
+  const divY = H - Math.round(92 * scale);
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(lx, divY); ctx.lineTo(lx + footMaxW, divY); ctx.stroke();
 
   ctx.fillStyle = "#ffffff";
-  drawFittedText(ctx, `${agent.name} · ${OFFICE.company} · ${agent.phone}`, lx, H - 46 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 23 * scale, 13 * scale);
+  drawFittedText(ctx, `${agent.name} · ${OFFICE.company} · ${agent.phone}`, lx, H - 48 * scale, footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 13 * scale);
 
   await drawAgentCircleAvatar(ctx, agent, W - lx - avR, H - Math.round(146 * scale), avR, accent);
   if (state.socialShowQr) {
@@ -2005,21 +2074,31 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
   }
 
   // Portrait / Square
-  const topH = Math.round(88 * scale);
+  const topH = Math.round(96 * scale);
   let logoEndX = pad;
   if (logo) {
-    const lw = Math.round(180 * scale);
-    const lh = Math.round((logo.height / logo.width) * lw);
+    const lh = Math.round(66 * scale);
+    const lw = Math.round((logo.width / logo.height) * lh);
     ctx.drawImage(logo, pad, Math.round((topH - lh) / 2), lw, lh);
     logoEndX = pad + lw + Math.round(16 * scale);
   }
-  ctx.fillStyle = cw.secondary;
-  ctx.textAlign = "right";
-  drawFittedText(ctx, badge, W - pad, Math.round(topH / 2 + 7 * scale), Math.max(120, W - pad - logoEndX), s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
+  ctx.save();
+  ctx.font = `800 ${Math.round(23 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  const pillW = Math.min(Math.max(160 * scale, W - pad - logoEndX), Math.max(210 * scale, ctx.measureText(badge).width + 44 * scale));
+  const pillH = Math.round(44 * scale);
+  const pillX = W - pad - pillW;
+  const pillY = Math.round((topH - pillH) / 2);
+  roundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+  ctx.fillStyle = isWhite ? "#112041" : "rgba(255,255,255,0.16)";
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  drawFittedText(ctx, badge, pillX + pillW / 2, pillY + Math.round(30 * scale), pillW - Math.round(24 * scale), s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, 23 * scale, 13 * scale);
   ctx.textAlign = "left";
+  ctx.restore();
 
-  const footH = Math.round(280 * scale);
-  const gridY = topH + Math.round(6 * scale);
+  const footH = Math.round(288 * scale);
+  const gridY = topH + Math.round(4 * scale);
   const gridH = H - gridY - footH - pad;
   const mainH = Math.round(gridH * 0.62);
   const subH = gridH - mainH - gap;
@@ -2042,26 +2121,38 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
   ctx.restore();
 
   const fullW = W - pad * 2;
-  const fy = gridY + gridH + Math.round(52 * scale);
-  ctx.fillStyle = brandInk;
-  drawFittedText(ctx, price, pad, fy + Math.round(14 * scale), fullW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 64 * scale, 34 * scale);
-  drawFittedText(ctx, `${listing.address || ""} · ${city}`, pad, fy + Math.round(60 * scale), fullW, s => `700 ${s}px -apple-system, 'PingFang SC', sans-serif`, 30 * scale, 16 * scale);
-  ctx.fillStyle = cw.secondary;
-  drawFittedText(ctx, specs, pad, fy + Math.round(96 * scale), fullW, s => `600 ${s}px -apple-system, sans-serif`, 21 * scale, 14 * scale);
-
-  const avR = Math.round(72 * scale);
-  const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(20 * scale) : 0);
-  await drawAgentCircleAvatar(ctx, agent, pad + avR, avY, avR, cw.secondary);
-  const tx = state.socialShowAvatar ? pad + avR * 2 + Math.round(18 * scale) : pad;
+  const avR = Math.round(86 * scale);
+  const avX = W - pad - avR;
+  const avY = H - pad - avR - (state.socialShowDisclaimer ? Math.round(22 * scale) : 0);
   const qrReserve = state.socialShowQr ? Math.round(104 * scale) : 0;
-  const footMaxW = Math.max(160, W - pad - qrReserve - tx);
+  const avReserve = state.socialShowAvatar ? (avR * 2 + Math.round(24 * scale)) : 0;
+  const leftMaxW = Math.max(180, fullW - avReserve - qrReserve);
+
+  const fy = gridY + gridH + Math.round(48 * scale);
   ctx.fillStyle = brandInk;
-  drawFittedText(ctx, agent.name, tx, avY - Math.round(6 * scale), footMaxW, s => `800 ${s}px -apple-system, sans-serif`, 24 * scale, 14 * scale);
+  if (price) {
+    drawFittedText(ctx, price, pad, fy + Math.round(14 * scale), leftMaxW, s => `900 ${s}px 'Playfair Display', Georgia, serif`, 60 * scale, 30 * scale);
+  }
+  const addrY = fy + Math.round((price ? 58 : 12) * scale);
+  drawFittedText(ctx, `${(listing.address || "").toUpperCase()} · ${city}`, pad, addrY, leftMaxW, s => `800 ${s}px -apple-system, 'PingFang SC', sans-serif`, price ? 30 * scale : 36 * scale, 16 * scale);
   ctx.fillStyle = cw.secondary;
-  drawFittedText(ctx, `${agent.phone} · ${OFFICE.company}`, tx, avY + Math.round(22 * scale), footMaxW, s => `500 ${s}px -apple-system, sans-serif`, 19 * scale, 12 * scale);
+  drawFittedText(ctx, `${specs}${listing.mls_number ? `  |  MLS® ${listing.mls_number}` : ""}`, pad, addrY + Math.round(40 * scale), leftMaxW, s => `600 ${s}px -apple-system, sans-serif`, 23 * scale, 14 * scale);
+
+  const sepY = H - pad - Math.round(82 * scale) - (state.socialShowDisclaimer ? Math.round(20 * scale) : 0);
+  ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.14)" : "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad, sepY); ctx.lineTo(pad + leftMaxW, sepY); ctx.stroke();
+
+  ctx.fillStyle = brandInk;
+  drawFittedText(ctx, agent.name, pad, sepY + Math.round(34 * scale), leftMaxW, s => `800 ${s}px -apple-system, sans-serif`, 25 * scale, 14 * scale);
+  ctx.fillStyle = cw.secondary;
+  drawFittedText(ctx, `${agent.phone} · ${OFFICE.company}`, pad, sepY + Math.round(64 * scale), leftMaxW, s => `500 ${s}px -apple-system, sans-serif`, 20 * scale, 12 * scale);
+
+  await drawAgentCircleAvatar(ctx, agent, avX, avY, avR, cw.secondary);
   if (state.socialShowQr) {
     const qrSize = Math.round(86 * scale);
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - pad - qrSize, avY - qrSize / 2, qrSize);
+    const qrX = state.socialShowAvatar ? (avX - avR - qrSize - Math.round(16 * scale)) : (W - pad - qrSize);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, avY - qrSize / 2, qrSize);
   }
   if (state.socialShowDisclaimer) {
     ctx.fillStyle = cw.secondary;
@@ -3155,37 +3246,38 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   const photoImg = await loadImage((listing.photos && listing.photos[0]) || "");
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-  roundRectPath(ctx, 56, 206, W - 112, 835, 34);
+  roundRectPath(ctx, 56, 200, W - 112, 864, 34);
   ctx.fillStyle = "#e2e8f0"; ctx.fill(); ctx.clip();
-  drawCoverImage(ctx, photoImg, 56, 206, W - 112, 835);
+  drawCoverImage(ctx, photoImg, 56, 200, W - 112, 864);
   ctx.restore();
 
   // 即将上市模板不显示价格
 
   ctx.save();
-  roundRectPath(ctx, 88, 1082, W - 176, 300, 28);
-  ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
+  roundRectPath(ctx, 80, 1094, W - 160, 294, 28);
+  ctx.fillStyle = "rgba(255,255,255,0.96)"; ctx.fill();
   ctx.restore();
 
-  const rawLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(s => s && !/[\u4e00-\u9fff]/.test(s)).slice(0, 6);
+  const rawLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(s => s && !/[\u4e00-\u9fff]/.test(s)).slice(0, 5);
   const lines = rawLines.length ? rawLines : [
     `${listing.beds || 1} Bedrooms · ${listing.baths || 1} Bathrooms · ${listing.parking || 0} Parking`,
     `Prime Location in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}`,
     `MLS® # ${listing.mls_number || "Exclusive"} · ${OFFICE.company}`,
     `Book Your Private Showing Today: ${agent.phone}`
   ];
-  ctx.fillStyle = "#323232";
-  ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
+  const stepY = lines.length <= 4 ? 58 : Math.max(44, Math.floor(225 / lines.length));
+  const startY = 1094 + Math.round((294 - (lines.length - 1) * stepY) / 2) + 8;
+  ctx.fillStyle = "#1e293b";
   lines.forEach((line, idx) => {
-    const ly = 1138 + idx * 42;
-    ctx.beginPath(); ctx.arc(135, ly - 9, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText(line.slice(0, 44), 160, ly);
+    const ly = startY + idx * stepY;
+    ctx.beginPath(); ctx.arc(130, ly - 10, 5, 0, Math.PI * 2); ctx.fill();
+    drawFittedText(ctx, line, 156, ly, W - 260, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 30, 18);
   });
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
   ctx.fillRect(0, 1420, W, 230);
   const logo = getTintedLogo("#ffffff");
-  if (logo) { const lh = 132, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 52, 1468, lw, lh); }
+  if (logo) { const lh = 132, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 64, 1468, lw, lh); }
 
   const specX = 415;
   drawIcon(ctx, "bath", specX, 1456, 38, "#ffffff");
