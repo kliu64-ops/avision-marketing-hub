@@ -109,7 +109,7 @@ const OFFICIAL_ASSETS = [
 ];
 
 const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
-const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v4";
+const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v5";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
 const DEFAULT_AGENTS = [
@@ -127,42 +127,10 @@ const DEFAULT_AGENTS = [
   }
 ];
 
-// Avision Home Realty Inc. 真实挂牌与近期房源
+// 仅收录经核验为 AVISION HOME REALTY INC. 挂牌/代理且照片来源一致的房源
 const DEFAULT_LISTINGS = [
   {
     id: 1,
-    mls_number: "C14250870",
-    address: "5F - 20 Prince Arthur Ave",
-    city: "多伦多 Toronto (Annex / Yorkville)",
-    price: "$2,550 / mo",
-    status: "FOR LEASE",
-    deal_type: "lease",
-    beds: "1",
-    baths: "1",
-    parking: "0",
-    open_house_time: "By Appointment",
-    highlights: "Yorkville / Annex 核心地段精品公寓整租 (600-699 sqft)\n2026-12-11 最新挂牌，步行即达多伦多大学、地铁站与名品街\n格局方正采光好，高性价比市中心白领与学生首选\nAvision Home Realty Inc. 官方代理，欢迎预约看房",
-    photos: ["https://www.hollyburn.com/drive/uploads/2017/10/20-Prince-Arthur-Present.jpg"],
-    agent_id: 1
-  },
-  {
-    id: 2,
-    mls_number: "C14212374",
-    address: "155 Yorkville Ave #1817",
-    city: "多伦多 Toronto (C02 Yorkville)",
-    price: "$2,600 / mo",
-    status: "FOR LEASE",
-    deal_type: "lease",
-    beds: "1+1",
-    baths: "1",
-    parking: "1",
-    open_house_time: "By Appointment",
-    highlights: "Yorkville 奢华转角单元 Corner Unit，610 sqft 全落地玻璃窗\n1 卧 + 书房 (Den)，配地下专属停车位 (Underground)\n步行至 Bloor-Yorkville 商圈、博物馆及多所高校\n大楼 24 小时礼宾及完善健身娱乐设施，即刻可预约入住",
-    photos: ["https://shared-s3.property.ca/public/images/buildings/1343/residences-of-yorkville-plaza-155-yorkville-ave-original-1.jpg"],
-    agent_id: 1
-  },
-  {
-    id: 3,
     mls_number: "E13783600",
     address: "270 Palmdale Dr #PH09",
     city: "士嘉堡 Scarborough / Toronto",
@@ -174,23 +142,55 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "Sat & Sun 2:00 PM - 4:00 PM",
     highlights: "超值转角顶层 Penthouse 单位，1,000-1,199 sqft 超大空间\n2 卧 1 卫带 1 室内车库车位，视野开阔无遮挡\n地税仅 $1,650/年，管理费 $799/月，性价比极高\n近 401/404 高速、超市及社区公园，自住投资皆宜",
-    photos: ["https://shared-s3.property.ca/public/images/buildings/1828/270-palmdale-drive-condos-original-689ceeba868681.27933498.jpg"],
+    photos: ["https://cdn.repliers.io/IMG-E14209146_790223076b80da8b0d03730674ed3f8b1eaf6e91b64816e4852136b0086ee34a.jpg?class=small&v=1"],
+    agent_id: 1
+  },
+  {
+    id: 2,
+    mls_number: "E14209146",
+    address: "270 Palmdale Dr #PH09 (整租)",
+    city: "士嘉堡 Scarborough / Toronto",
+    price: "$2,300 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "2",
+    baths: "1",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: "Avision Home Realty Inc. 官方挂牌整租，顶层 Penthouse 转角户型\n1,000-1,199 sqft 宽敞格局，2 卧 1 卫配 1 室内车库车位\n生活交通极其便利，近 401/404 高速、华人大统华商圈及公园\n维护极佳随时可预约入住",
+    photos: ["https://cdn.repliers.io/IMG-E14209146_790223076b80da8b0d03730674ed3f8b1eaf6e91b64816e4852136b0086ee34a.jpg?class=small&v=1"],
+    agent_id: 1
+  },
+  {
+    id: 3,
+    mls_number: "C14212374",
+    address: "155 Yorkville Ave #1817",
+    city: "多伦多 Toronto (C02 Yorkville)",
+    price: "$2,600 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "1+1",
+    baths: "1",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: "Yorkville 奢华转角单元 Corner Unit，610 sqft 全落地玻璃窗\n1 卧 + 书房 (Den)，配地下专属停车位 (Underground)\n步行至 Bloor-Yorkville 商圈、博物馆及多所高校\n大楼 24 小时礼宾及完善健身娱乐设施，即刻可预约入住",
+    photos: [],
     agent_id: 1
   },
   {
     id: 4,
-    mls_number: "E14169122",
-    address: "3121 Sheppard Ave E #522",
-    city: "多伦多 Toronto (E05)",
-    price: "咨询经纪报价",
-    status: "FOR SALE",
-    deal_type: "sale",
-    beds: "2",
+    mls_number: "N13865452",
+    address: "391 Crosby Ave",
+    city: "列治文山 Richmond Hill",
+    price: "$3,000 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "3",
     baths: "2",
-    parking: "1",
+    parking: "3",
     open_house_time: "By Appointment",
-    highlights: "2026-12-01 最新上市 Condo 公寓，Toronto E05 成熟社区\n紧邻 Sheppard Ave E 交通干道与 404/401 高速出入口\n周边华人超市、餐饮及生活配套一应俱全\nAvision Home Realty Inc. 独家代理挂牌，欢迎垂询详情",
-    photos: ["https://cdn.repliers.io/itso/IMG-40840420_1.jpg?class=small&v=1"],
+    highlights: "Bayview Secondary School 顶尖名校学区独立平房 Bungalow\n3 卧 2 卫全新升级：工程木地板、新台面、新水电与中央空调\n安静成熟社区，近 Go Train 站、Yonge 街及各大公园\n拎包入住品质，适合重视学区的家庭整租",
+    photos: ["https://trreb-image.ampre.ca/VNMgpgB-xtQ54TPqXsYHdZ_T1uR_67s3m5VJxttGWA8/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20261006012837/L3RycmViL2xpc3RpbmdzLzQ0LzgxLzgwLzM2L3AvNDkyZTdiZTgtZDU1MC00NjY0LTgyOGYtNDc3YjU1ODBiYjMxLmpwZw.jpg"],
     agent_id: 1
   },
   {
@@ -206,23 +206,23 @@ const DEFAULT_LISTINGS = [
     parking: "Visitor",
     open_house_time: "By Appointment",
     highlights: "Bayview Ave & John St 黄金旺铺商业/零售单元出租\n755 sqft 实用面积配 12 尺挑高天花，门面醒目\n自带访客停车位，适合诊所、办公室、美容或零售业态\n即租即用，万锦 Thornhill 成熟高消费社区",
-    photos: ["https://photos.zolo.ca/380-john-street-markham-N13869894-1-p480.jpg?2026-10-06+20%3A16%3A09"],
+    photos: [],
     agent_id: 1
   },
   {
     id: 6,
-    mls_number: "N13865452",
-    address: "391 Crosby Ave",
+    mls_number: "N13075864",
+    address: "34 McCallum Dr",
     city: "列治文山 Richmond Hill",
-    price: "整租热推中",
+    price: "$1,900 / mo",
     status: "FOR LEASE",
     deal_type: "lease",
-    beds: "3",
-    baths: "2",
-    parking: "2",
+    beds: "2",
+    baths: "1",
+    parking: "1",
     open_house_time: "By Appointment",
-    highlights: "Bayview Secondary School 顶尖名校学区独立平房 Bungalow\n3 卧 2 卫全新升级：工程木地板、新台面、新水电与中央空调\n安静成熟社区，近 Go Train 站、Yonge 街及各大公园\n拎包入住品质，适合重视学区的家庭整租",
-    photos: ["https://photos.zolo.ca/391-crosby-avenue-richmond-hill-N13865452-2.jpg?2026-10-06+07%3A47%3A57"],
+    highlights: "列治文山安静高尚社区精装 2 卧 1 卫出租单元\n格局实用采光充足，配 1 个专属停车位\n近 Yonge 街商圈、交通干道、优质学校与社区公园\nAvision Home Realty Inc. 官方挂牌，欢迎预约看房",
+    photos: ["https://photos.alphotoscdn.com/file/al-photos-s3/TREB_RESO/N13075864/15c1d563-be5c-4622-8b89-c094757f8195.webp"],
     agent_id: 1
   },
   {
@@ -238,7 +238,23 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "",
     highlights: "King's Landing @ Concord Park Place 奢华公寓 2 卧 2 卫\n727 sqft 室内 + 138 sqft 超大户外露台，全屋 Miele 高端厨电\n配 1 个地下车位，近 Leslie 地铁站、IKEA 与高速\nAvision Home Realty Inc. 高效成功出租案例",
-    photos: ["https://cdn.repliers.io/IMG-C14235218_7380198e85a2f62316e8139546d0c0ccb37f2af59a7ad6744bfb93205adac63c.jpg?class=medium&v=3"],
+    photos: ["https://cdn.repliers.io/IMG-C14148674_7ad1be2773eb10dc6bf6a6ec75d4b4e57746ff89e4c2c53825e868af132f4e1b.jpg?class=medium&v=3"],
+    agent_id: 1
+  },
+  {
+    id: 8,
+    mls_number: "C14151738",
+    address: "101 Erskine Ave #1111",
+    city: "多伦多 Toronto (Mount Pleasant West)",
+    price: "已租 / 成交案例",
+    status: "SOLD",
+    deal_type: "lease",
+    beds: "1",
+    baths: "1",
+    parking: "0",
+    open_house_time: "",
+    highlights: "Yonge & Eglinton 黄金地段精品 1 卧 1 卫高层公寓\n步行即达 Eglinton 地铁站、商圈、餐厅与公园\n现代开放式厨房与明亮落地窗，白领租客首选\nAvision Home Realty Inc. 2026-11 成功出租案例",
+    photos: ["https://trreb-image.ampre.ca/Rpny3ZLua33ZxvH9-qJT0AB7ZDxxaSisUpKvjTHh638/rs:fit:1920:1920/aq:size:512000:25:75/wm:.5:so:0:50:.4/wmsh:10/wmt:PHNwYW4gZm9yZWdyb3VuZD0nd2hpdGUnIGZvbnQ9JzY4Jz5BVklTSU9OIEhPTUUgUkVBTFRZIElOQy4sIEJyb2tlcmFnZTwvc3Bhbj4/cb:20261022144234/L3RycmViL2xpc3RpbmdzLzQ1LzE5LzM4LzQwL3AvOTk3ZTczNjMtZmUzMS00NzIyLTlmZTItMWYyNzQxZmU2OTI5LmpwZw.jpg"],
     agent_id: 1
   }
 ];
