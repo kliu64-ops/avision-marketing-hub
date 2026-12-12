@@ -1636,10 +1636,27 @@ function drawClassicAvisionBackdrop(ctx, W, H, scale, cw) {
 function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   const isGreen = state.posterColorway === "green" || state.posterColorway === "darkGreen";
   const ribbonBg = isGreen ? "#0b241f" : "#1a2a46";
-  const ribbonW = Math.round(W * 0.51);
   const ribH = Math.round(48 * scale);
   const ribY = Math.round(28 * scale);
   const notch = Math.round(26 * scale);
+
+  const headlineFont = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.font = headlineFont;
+  const headlineW = ctx.measureText(headline).width;
+  const maxRight = Math.max(Math.round(W * 0.45), W - Math.round(44 * scale) - headlineW - Math.round(28 * scale));
+
+  const addrText = (listing.address || "").toUpperCase();
+  const addrX = Math.round(60 * scale);
+  let addrFontSize = Math.round(30 * scale);
+  const maxAddrTextW = Math.max(Math.round(120 * scale), maxRight - addrX - notch - Math.round(18 * scale));
+  ctx.font = `800 ${addrFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+  let addrTextW = ctx.measureText(addrText).width;
+  if (addrTextW > maxAddrTextW) {
+    addrFontSize = Math.max(Math.round(18 * scale), Math.floor(addrFontSize * (maxAddrTextW / addrTextW)));
+    ctx.font = `800 ${addrFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+    addrTextW = ctx.measureText(addrText).width;
+  }
+  const ribbonW = Math.min(maxRight, Math.max(Math.round(W * 0.51), addrX + addrTextW + notch + Math.round(20 * scale)));
 
   ctx.save();
   const rGrad = ctx.createLinearGradient(0, ribY, ribbonW, ribY);
@@ -1657,22 +1674,36 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   ctx.restore();
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${Math.round(30 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText((listing.address || "").toUpperCase(), Math.round(60 * scale), ribY + Math.round(35 * scale));
+  ctx.font = `800 ${addrFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(addrText, addrX, ribY + Math.round((ribH + addrFontSize * 0.72) / 2));
 
   const subY = ribY + ribH + Math.round(12 * scale);
   const subH = Math.round(42 * scale);
+  const subX = Math.round(44 * scale);
+  const subTextX = Math.round(60 * scale);
+  const cityText = (listing.city || "").toUpperCase();
+  let subFontSize = Math.round(25 * scale);
+  const maxCityTextW = Math.max(Math.round(120 * scale), maxRight - subTextX - Math.round(18 * scale));
+  ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+  let cityTextW = ctx.measureText(cityText).width;
+  if (cityTextW > maxCityTextW) {
+    subFontSize = Math.max(Math.round(15 * scale), Math.floor(subFontSize * (maxCityTextW / cityTextW)));
+    ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+    cityTextW = ctx.measureText(cityText).width;
+  }
+  const subW = Math.min(maxRight - subX, Math.max(Math.round(W * 0.45), (subTextX - subX) + cityTextW + Math.round(20 * scale)));
+
   ctx.fillStyle = "rgba(56, 73, 98, 0.72)";
-  ctx.fillRect(Math.round(44 * scale), subY, Math.round(W * 0.45), subH);
+  ctx.fillRect(subX, subY, subW, subH);
   ctx.fillStyle = "#f1f5f9";
-  ctx.font = `600 ${Math.round(25 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText((listing.city || "").toUpperCase(), Math.round(60 * scale), subY + Math.round(30 * scale));
+  ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(cityText, subTextX, subY + Math.round((subH + subFontSize * 0.72) / 2));
 
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.48)";
   ctx.shadowBlur = Math.round(14 * scale);
   ctx.shadowOffsetY = Math.round(5 * scale);
-  ctx.font = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.font = headlineFont;
   ctx.textAlign = "right";
   const hGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(130 * scale));
   hGrad.addColorStop(0, "#ffffff");
@@ -1762,16 +1793,16 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
   }
 
   // Middle icons + counts
-  const ix = p1End + Math.round(38 * scale);
-  const iconSz = Math.round(28 * scale);
-  drawIcon(ctx, "bed", ix, footY + Math.round(16 * scale), iconSz, "#e2e8f0");
-  drawIcon(ctx, "bath", ix, footY + Math.round(56 * scale), iconSz, "#e2e8f0");
-  drawIcon(ctx, "parking", ix, footY + Math.round(96 * scale), iconSz, "#e2e8f0");
+  const ix = p1End + Math.round(34 * scale);
+  const iconSz = Math.round(36 * scale);
+  drawIcon(ctx, "bed", ix, footY + Math.round(9 * scale), iconSz, "#e2e8f0");
+  drawIcon(ctx, "bath", ix, footY + Math.round(53 * scale), iconSz, "#e2e8f0");
+  drawIcon(ctx, "parking", ix, footY + Math.round(97 * scale), iconSz, "#e2e8f0");
   ctx.fillStyle = "#ffffff";
-  ctx.font = `600 ${Math.round(22 * scale)}px -apple-system, sans-serif`;
-  ctx.fillText(`|   ${listing.beds || "1"}`, ix + Math.round(46 * scale), footY + Math.round(38 * scale));
-  ctx.fillText(`|   ${listing.baths || "1"}`, ix + Math.round(46 * scale), footY + Math.round(78 * scale));
-  ctx.fillText(`|   ${listing.parking || "0"}`, ix + Math.round(46 * scale), footY + Math.round(118 * scale));
+  ctx.font = `700 ${Math.round(30 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(`|  ${listing.beds || "1"}`, ix + Math.round(52 * scale), footY + Math.round(37 * scale));
+  ctx.fillText(`|  ${listing.baths || "1"}`, ix + Math.round(52 * scale), footY + Math.round(81 * scale));
+  ctx.fillText(`|  ${listing.parking || "0"}`, ix + Math.round(52 * scale), footY + Math.round(125 * scale));
 
   // Right office details
   const rx = p2End + Math.round(48 * scale);
