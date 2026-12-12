@@ -985,3 +985,51 @@ textarea { resize: vertical; min-height: 74px; }
   color: #1e40af;
   font-weight: 700;
 }
+
+.listing-agent-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  font-size: 0.78rem;
+  color: #166534;
+}
+.listing-agent-av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #86efac;
+  flex-shrink: 0;
+}
+.listing-agent-av-ph {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.listing-agent-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listing-agent-role {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0b3b35;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}

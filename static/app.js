@@ -582,6 +582,7 @@ const SOCIAL_TEMPLATES = [
 const state = {
   mainTab: "listings", // listings | marketing | agents
   listingFilter: "all", // all | sale | lease | coming | oh | sold
+  listingAgentFilter: "all", // all | <agent_id>
   listingSearch: "",
   editingListingId: null, // modal state
   showListingModal: false,
@@ -3844,6 +3845,20 @@ window.changeListingStatus = function (listingId, newStatus) {
   renderApp();
 };
 
+window.changeListingAgent = function (listingId, agentId) {
+  const nextId = Number(agentId);
+  const ag = state.agents.find(a => a.id === nextId);
+  state.listings = state.listings.map(l => {
+    if (l.id === Number(listingId)) {
+      return { ...l, agent_id: nextId };
+    }
+    return l;
+  });
+  saveStore(STORAGE_LISTINGS_KEY, state.listings);
+  toast(`代理经纪已更新为：${ag ? ag.name : "默认经纪"}`);
+  renderApp();
+};
+
 window.openListingModal = function (id) {
   state.editingListingId = id ? Number(id) : null;
   state.showListingModal = true;
@@ -4159,6 +4174,10 @@ window.copyTextVal = function (id) {
 // =====================================================================
 // UI RENDERER
 // =====================================================================
+function getListingAgent(l) {
+  return state.agents.find(a => a.id === Number(l && l.agent_id)) || getCurrentAgent();
+}
+
 function getFilteredListings() {
   return state.listings.filter(l => {
     const s = (l.status || "").toUpperCase();
@@ -4168,9 +4187,13 @@ function getFilteredListings() {
     if (state.listingFilter === "oh" && !s.includes("OPEN HOUSE")) return false;
     if (state.listingFilter === "sold" && !s.includes("SOLD")) return false;
     if (state.listingFilter === "leased" && !s.includes("LEASED")) return false;
+    if (state.listingAgentFilter && state.listingAgentFilter !== "all") {
+      if (Number(l.agent_id || 1) !== Number(state.listingAgentFilter)) return false;
+    }
     if (state.listingSearch) {
       const q = state.listingSearch.toLowerCase();
-      return (l.address + " " + l.city + " " + l.mls_number).toLowerCase().includes(q);
+      const ag = getListingAgent(l);
+      return (l.address + " " + l.city + " " + l.mls_number + " " + (ag ? ag.name : "")).toLowerCase().includes(q);
     }
     return true;
   });
@@ -4995,7 +5018,14 @@ function renderListingsHomepage() {
         `).join("")}
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input class="inp" style="width:185px;" placeholder="搜索地址 / 城市 / MLS#..." value="${state.listingSearch}" oninput="state.listingSearch=this.value; renderApp();" />
+        <select class="inp" style="width:170px;font-weight:700;" onchange="state.listingAgentFilter=this.value; renderApp();">
+          <option value="all" ${state.listingAgentFilter === "all" ? "selected" : ""}>👤 全部代理经纪 (${state.listings.length})</option>
+          ${state.agents.map(ag => {
+            const cnt = state.listings.filter(item => Number(item.agent_id || 1) === ag.id).length;
+            return `<option value="${ag.id}" ${String(state.listingAgentFilter) === String(ag.id) ? "selected" : ""}>${ag.name} (${cnt})</option>`;
+          }).join("")}
+        </select>
+        <input class="inp" style="width:185px;" placeholder="搜索地址 / 城市 / MLS# / 经纪..." value="${state.listingSearch}" oninput="state.listingSearch=this.value; renderApp();" />
         <div style="display:flex;gap:6px;align-items:center;background:#f8fafc;padding:4px 6px;border-radius:10px;border:1px solid #cbd5e1;">
           <input id="homeQuickMls" class="inp" style="width:150px;padding:6px 10px;border:none;background:transparent;" placeholder="输入 MLS# 直接建档..." onkeydown="if(event.key==='Enter') quickCreateByMls(this.value)" />
           <button class="btn btn-sm btn-gold" onclick="quickCreateByMls(document.getElementById('homeQuickMls').value)">⚡ 按 MLS# 建立</button>
@@ -5010,6 +5040,10 @@ function renderListingsHomepage() {
         const s = (l.status || "").toUpperCase();
         const badgeCls = s.includes("LEASED") ? "leased" : (s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : "")));
         const thumb = (l.photos && l.photos[0]) ? `<img src="${l.photos[0]}" alt="${l.address}" />` : `<span>📷 暂未上传照片（可点编辑上传）</span>`;
+        const ag = getListingAgent(l);
+        const agAv = ag && ag.avatar_data
+          ? `<img src="${ag.avatar_data}" alt="${ag.name}" class="listing-agent-av" />`
+          : `<span class="listing-agent-av-ph">${((ag && ag.name) || "A").slice(0, 2).toUpperCase()}</span>`;
         return `
           <div class="listing-card">
             <div class="listing-thumb">
@@ -5022,6 +5056,11 @@ function renderListingsHomepage() {
                 <div class="listing-title">${l.address}</div>
                 <div class="listing-sub">${l.city}  ·  MLS# ${l.mls_number || "-"}</div>
               </div>
+              <div class="listing-agent-chip">
+                ${agAv}
+                <span class="listing-agent-name">代理经纪：<strong>${ag ? ag.name : "-"}</strong></span>
+                ${ag && ag.title ? `<span class="listing-agent-role">${ag.title}</span>` : ""}
+              </div>
               <div class="listing-specs">
                 <span>🛏 ${l.beds} 卧</span>
                 <span>🛁 ${l.baths} 卫</span>
@@ -5032,6 +5071,12 @@ function renderListingsHomepage() {
                 <label>快速改 Status：</label>
                 <select class="inp" onchange="changeListingStatus(${l.id}, this.value)">
                   ${LISTING_STATUSES.map(st => `<option ${l.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                </select>
+              </div>
+              <div class="listing-status-row">
+                <label>指派代理经纪：</label>
+                <select class="inp" onchange="changeListingAgent(${l.id}, this.value)">
+                  ${state.agents.map(aOpt => `<option value="${aOpt.id}" ${Number(l.agent_id || 1) === aOpt.id ? "selected" : ""}>${aOpt.name}</option>`).join("")}
                 </select>
               </div>
               <div class="shortcut-bar">
