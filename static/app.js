@@ -116,7 +116,7 @@ const OFFICIAL_ASSETS = [
   { category: "listing_photo", filename: "437 Fernleigh Circle.png", url: "../design_assets/Listing/437 Fernleigh Circle.png" }
 ];
 
-const STORAGE_AGENTS_KEY = "avision_mkt_agents_v2";
+const STORAGE_AGENTS_KEY = "avision_mkt_agents_v4";
 const STORAGE_LISTINGS_KEY = "avision_mkt_listings_v10";
 const STORAGE_SAVED_KEY = "avision_mkt_saved_v2";
 
@@ -124,13 +124,109 @@ const DEFAULT_AGENTS = [
   {
     id: 1,
     name: "Kenny Liu",
-    title: "BROKER",
+    title: "Broker of Record",
     phone: "416-856-1997",
     email: "kliu64@gmail.com",
     instagram: "kennyliu.toronto",
     wechat: "kennyliu001",
     qr_url: "https://www.avisionhome.com",
     avatar_data: window.KENNY_AVATAR_DATA_URL || "",
+    qr_data: ""
+  },
+  {
+    id: 2,
+    name: "Aaron Jiang",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Aaron Jiang"]) || "",
+    qr_data: ""
+  },
+  {
+    id: 3,
+    name: "Eva Zhang",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  },
+  {
+    id: 4,
+    name: "Katie Zhu",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  },
+  {
+    id: 5,
+    name: "Joanne Chen",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  },
+  {
+    id: 6,
+    name: "Bowie Liu",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  },
+  {
+    id: 7,
+    name: "Eddie Lin",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: "",
+    qr_data: ""
+  },
+  {
+    id: 8,
+    name: "William Huang",
+    title: "Salesperson",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["William Huang"]) || "",
+    qr_data: ""
+  },
+  {
+    id: 9,
+    name: "Sylvia Xie",
+    title: "Broker",
+    phone: "905-531-3388",
+    email: "",
+    instagram: "",
+    wechat: "",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Sylvia Xie"]) || "",
     qr_data: ""
   }
 ];
