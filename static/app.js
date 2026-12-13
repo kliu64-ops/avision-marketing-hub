@@ -3142,11 +3142,6 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   const cardY = Math.round(148 * scale);
   const cardW = W - cardX * 2;
   const cardH = H - cardY - footH - Math.round(20 * scale);
-  const leftW = Math.round(cardW * 0.50);
-  const rightW = cardW - leftW;
-  const topH = Math.round(cardH * 0.49);
-  const botH = cardH - topH;
-
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.34)";
   ctx.shadowBlur = Math.round(22 * scale);
@@ -3155,11 +3150,9 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   ctx.fill();
   ctx.clip();
 
-  drawCoverImage(ctx, img1, cardX, cardY, leftW, cardH, "Property Photo 1");
-  drawCoverImage(ctx, img2 || img1, cardX + leftW, cardY, rightW, topH, "Property Photo 2");
-  drawCoverImage(ctx, img3 || img2 || img1, cardX + leftW, cardY + topH, rightW, botH, "Property Photo 3");
+  drawCoverImage(ctx, img1, cardX, cardY, cardW, cardH, "Property Photo");
 
-  // Subtle bokeh inside collage
+  // Subtle bokeh inside photo card
   [[0.46, 0.21, 20], [0.68, 0.19, 26], [0.95, 0.72, 22], [0.76, 0.85, 18], [0.35, 0.76, 16], [0.18, 0.90, 20]].forEach(([bx, by, br]) => {
     ctx.fillStyle = "rgba(255,255,255,0.10)";
     ctx.beginPath();
