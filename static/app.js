@@ -5382,26 +5382,16 @@ async function renderBusinessCard(canvas, agent) {
     drawHalftoneWave(ctx, 410, 405, W - 410, 221, ct.halftone, ct.isDark ? 0.28 : 0.18);
 
     ctx.save();
-    roundRectPath(ctx, 0, 175, 418, H - 175, { tl: 0, tr: 185, br: 0, bl: 0 });
+    roundRectPath(ctx, 0, 145, 418, H - 145, { tl: 0, tr: 195, br: 0, bl: 0 });
     ctx.fillStyle = ct.isDark ? "#8a95a6" : ct.photoBg;
     ctx.fill();
-    ctx.restore();
+    ctx.clip();
 
     const avatar = await loadImage(agent.avatar_data || "");
     if (avatar) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 40, 420, H - 40);
-      ctx.clip();
-      const ir = avatar.width / avatar.height;
-      const dw = 390, dh = 576;
-      const rr = dw / dh;
-      let sx = 0, sy = 0, sw = avatar.width, sh = avatar.height;
-      if (ir > rr) { sw = avatar.height * rr; sx = (avatar.width - sw) / 2; }
-      else { sh = avatar.width / rr; sy = Math.round((avatar.height - sh) * 0.05); }
-      ctx.drawImage(avatar, sx, sy, sw, sh, 12, 50, dw, dh);
-      ctx.restore();
+      drawCoverImage(ctx, avatar, 0, 145, 418, H - 145);
     }
+    ctx.restore();
 
     const rx = 460;
     ctx.fillStyle = ct.nameColor;
