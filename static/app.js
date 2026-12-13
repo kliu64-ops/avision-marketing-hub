@@ -7154,7 +7154,7 @@ function renderDrawerContent() {
       ${signGroups.map(([grp, items]) => `
         <div class="fg"><label>${grp}</label>
           <div class="colorway-pills">
-            ${items.map(([k, lbl]) => `<button class="color-pill ${state.signType === k ? "active" : ""}" onclick="state.signType='${k}'; if('${k}'==='vvip_flag'||'${k}'==='vvip_banner'||'${k}'==='vvip_sandwich'){state.signHeadline='VVIP SALES EVENT';} else if('${k}'==='oh_a_frame'||'${k}'==='oh_lawn'||'${k}'==='feather_flag'){state.signHeadline='OPEN HOUSE';} renderApp();">${lbl}</button>`).join("")}
+            ${items.map(([k, lbl]) => `<button class="color-pill ${state.signType === k ? "active" : ""}" onclick="state.signType='${k}'; if('${k}'==='vvip_flag'||'${k}'==='vvip_banner'||'${k}'==='vvip_sandwich'){state.signHeadline='VVIP SALES EVENT';} else if('${k}'==='oh_a_frame'||'${k}'==='oh_lawn'||'${k}'==='feather_flag'){state.signHeadline='OPEN HOUSE';} else if('${k}'==='for_sale_sign'||'${k}'==='for_sale_square'){state.signHeadline='FOR SALE';} renderApp();">${lbl}</button>`).join("")}
           </div>
         </div>
       `).join("")}
