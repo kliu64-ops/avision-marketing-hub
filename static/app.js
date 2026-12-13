@@ -4804,19 +4804,19 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       const isLeft = side === "left";
       const avImg = await loadImage(ag.avatar_data || "");
       const isDual = Boolean(agent2);
-      const r = isDual ? 66 : 96;
-      const acx = isDual ? (isLeft ? 104 : 692) : 162;
-      const acy = footY + Math.round(footH / 2) - 4;
+      const r = isDual ? 76 : 118;
+      const acx = isDual ? (isLeft ? 108 : 696) : 178;
+      const acy = isDual ? (footY + Math.round(footH / 2) - 4) : (footY + 104);
 
       if (avImg) {
-        drawPortraitInCircle(ctx, avImg, acx, acy, r, isDual ? 5 : 6, "#ffffff");
+        drawPortraitInCircle(ctx, avImg, acx, acy, r, isDual ? 5 : 7, "#ffffff");
       } else {
         ctx.save();
         ctx.beginPath();
         ctx.arc(acx, acy, r, 0, Math.PI * 2);
         ctx.fillStyle = "#1e3a5f";
         ctx.fill();
-        ctx.lineWidth = isDual ? 5 : 6;
+        ctx.lineWidth = isDual ? 5 : 7;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
         ctx.fillStyle = "#ffffff";
@@ -4828,44 +4828,44 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
         ctx.restore();
       }
 
-      const bx = isDual ? (isLeft ? 194 : 782) : 296;
-      const maxNameW = isDual ? 220 : 420;
+      const bx = isDual ? (isLeft ? 204 : 792) : 374;
+      const maxNameW = isDual ? 210 : 380;
       ctx.fillStyle = "#ffffff";
-      ctx.font = isDual ? "900 44px Impact, 'Arial Narrow', -apple-system, sans-serif" : "900 58px Impact, 'Arial Narrow', -apple-system, sans-serif";
-      ctx.fillText(ag.name || "", bx, footY + (isDual ? 76 : 82), maxNameW);
+      ctx.font = isDual ? "900 44px Impact, 'Arial Narrow', -apple-system, sans-serif" : "900 62px Impact, 'Arial Narrow', -apple-system, sans-serif";
+      ctx.fillText(ag.name || "", bx, footY + (isDual ? 74 : 78), maxNameW);
       const nmW = Math.min(maxNameW, ctx.measureText(ag.name || "").width);
-      ctx.font = isDual ? "700 17px -apple-system, sans-serif" : "700 22px -apple-system, sans-serif";
+      ctx.font = isDual ? "700 17px -apple-system, sans-serif" : "700 23px -apple-system, sans-serif";
       ctx.fillStyle = "#e2e8f0";
       const titleParts = (ag.title || "Broker").split(",");
-      const titleMaxW = isDual ? 145 : 220;
-      ctx.fillText(titleParts[0].trim(), bx + nmW + 12, footY + (isDual ? 60 : 62), titleMaxW);
-      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 12, footY + (isDual ? 80 : 86), titleMaxW);
+      const titleMaxW = isDual ? 135 : 220;
+      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + (isDual ? 58 : 58), titleMaxW);
+      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + (isDual ? 78 : 84), titleMaxW);
 
-      drawIcon(ctx, "phone", bx, footY + (isDual ? 104 : 108), isDual ? 24 : 28, "#cbd5e1");
+      drawIcon(ctx, "phone", bx, footY + (isDual ? 102 : 104), isDual ? 24 : 32, "#cbd5e1");
       ctx.fillStyle = "#ffffff";
-      ctx.font = isDual ? "400 28px -apple-system, sans-serif" : "400 34px -apple-system, sans-serif";
-      ctx.fillText(ag.phone || OFFICE.tel, bx + (isDual ? 32 : 38), footY + (isDual ? 124 : 134), isDual ? 240 : 420);
+      ctx.font = isDual ? "400 28px -apple-system, sans-serif" : "400 36px -apple-system, sans-serif";
+      ctx.fillText(ag.phone || OFFICE.tel, bx + (isDual ? 32 : 42), footY + (isDual ? 124 : 134), isDual ? 230 : 420);
 
       if (ag.email) {
-        drawIcon(ctx, "email", bx, footY + (isDual ? 154 : 162), isDual ? 22 : 24, "#cbd5e1");
+        drawIcon(ctx, "email", bx, footY + (isDual ? 154 : 162), isDual ? 22 : 26, "#cbd5e1");
         ctx.fillStyle = "#e2e8f0";
-        ctx.font = isDual ? "400 20px -apple-system, sans-serif" : "400 24px -apple-system, sans-serif";
-        ctx.fillText(ag.email, bx + (isDual ? 30 : 36), footY + (isDual ? 172 : 182), isDual ? 245 : 440);
+        ctx.font = isDual ? "400 20px -apple-system, sans-serif" : "400 25px -apple-system, sans-serif";
+        ctx.fillText(ag.email, bx + (isDual ? 30 : 38), footY + (isDual ? 172 : 184), isDual ? 235 : 430);
       }
 
       const logoMark = getTintedLogoMark("#ffffff");
-      const lx = isDual ? (isLeft ? 454 : 1034) : 926;
+      const lx = isDual ? (isLeft ? 444 : 1024) : 856;
       if (logoMark) {
-        const lh = isDual ? 38 : 52, lw = Math.round((logoMark.width / logoMark.height) * lh);
-        const ly = footY + (isDual ? 142 : 124);
+        const lh = isDual ? 48 : 82, lw = Math.round((logoMark.width / logoMark.height) * lh);
+        const ly = isDual ? (footY + 132) : (footY + Math.round((footH - lh) / 2) - 4);
         ctx.drawImage(logoMark, lx, ly, lw, lh);
         ctx.fillStyle = "#ffffff";
-        ctx.font = isDual ? "400 13px -apple-system, sans-serif" : "400 18px -apple-system, sans-serif";
-        let cx = lx + lw + 8;
-        for (const ch of "AVISION") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.44)); cx += ctx.measureText(ch).width + (isDual ? 3 : 5); }
-        ctx.font = isDual ? "400 10px -apple-system, sans-serif" : "400 13px -apple-system, sans-serif";
-        cx = lx + lw + 8;
-        for (const ch of "HOME") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.84)); cx += ctx.measureText(ch).width + (isDual ? 3 : 5); }
+        ctx.font = isDual ? "400 15px -apple-system, sans-serif" : "400 26px -apple-system, sans-serif";
+        let cx = lx + lw + (isDual ? 8 : 14);
+        for (const ch of "AVISION") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.44)); cx += ctx.measureText(ch).width + (isDual ? 3 : 7); }
+        ctx.font = isDual ? "400 11px -apple-system, sans-serif" : "400 18px -apple-system, sans-serif";
+        cx = lx + lw + (isDual ? 8 : 14);
+        for (const ch of "HOME") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.84)); cx += ctx.measureText(ch).width + (isDual ? 3 : 7); }
       }
     };
 
