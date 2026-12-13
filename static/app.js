@@ -3783,7 +3783,7 @@ function getPortraitCutout(img) {
   };
   const trySeed = (idx) => {
     if (bgMask[idx]) return;
-    if (colorDist(idx, bgR, bgG, bgB) <= 52) {
+    if (colorDist(idx, bgR, bgG, bgB) <= 38) {
       bgMask[idx] = 1;
       q[qt++] = idx;
     }
@@ -3807,9 +3807,13 @@ function getPortraitCutout(img) {
     const cr = d[co], cg = d[co + 1], cb = d[co + 2];
     const checkNbr = (ni) => {
       if (bgMask[ni]) return;
+      const nx = ni % w, ny = (ni / w) | 0;
+      const inCore = nx > w * 0.28 && nx < w * 0.72 && ny > h * 0.20;
       const dStudio = colorDist(ni, bgR, bgG, bgB);
       const dLocal = colorDist(ni, cr, cg, cb);
-      if (dStudio <= 46 && dLocal <= 24) {
+      const maxStudio = inCore ? 20 : 36;
+      const maxLocal = inCore ? 4.5 : 9;
+      if (dStudio <= maxStudio && dLocal <= maxLocal) {
         bgMask[ni] = 1;
         q[qt++] = ni;
       }
@@ -3818,6 +3822,33 @@ function getPortraitCutout(img) {
     if (cx < w - 1) checkNbr(cur + 1);
     if (cy > 0) checkNbr(cur - w);
     if (cy < h - 1) checkNbr(cur + w);
+  }
+
+  // Fill any enclosed foreground holes so suit/shirt/face never has missing chunks
+  const fgVisit = new Uint8Array(n);
+  const fq = new Int32Array(n);
+  let fqh = 0, fqt = 0;
+  for (let x = 0; x < w; x++) {
+    if (bgMask[x] === 1) { fgVisit[x] = 1; fq[fqt++] = x; }
+    const bi = (h - 1) * w + x;
+    if (bgMask[bi] === 1 && !fgVisit[bi]) { fgVisit[bi] = 1; fq[fqt++] = bi; }
+  }
+  for (let y = 0; y < h; y++) {
+    const li = y * w, ri = y * w + (w - 1);
+    if (bgMask[li] === 1 && !fgVisit[li]) { fgVisit[li] = 1; fq[fqt++] = li; }
+    if (bgMask[ri] === 1 && !fgVisit[ri]) { fgVisit[ri] = 1; fq[fqt++] = ri; }
+  }
+  while (fqh < fqt) {
+    const cur = fq[fqh++];
+    const cx = cur % w, cy = (cur / w) | 0;
+    const pushBg = (ni) => { if (bgMask[ni] === 1 && !fgVisit[ni]) { fgVisit[ni] = 1; fq[fqt++] = ni; } };
+    if (cx > 0) pushBg(cur - 1);
+    if (cx < w - 1) pushBg(cur + 1);
+    if (cy > 0) pushBg(cur - w);
+    if (cy < h - 1) pushBg(cur + w);
+  }
+  for (let i = 0; i < n; i++) {
+    if (bgMask[i] === 1 && !fgVisit[i]) bgMask[i] = 0;
   }
 
   // Apply alpha + soft 1px feathering on foreground boundary
@@ -3833,11 +3864,11 @@ function getPortraitCutout(img) {
       if (cy < h - 1 && bgMask[i + w]) bgNeighbors++;
       if (bgNeighbors > 0) {
         const dStudio = colorDist(i, bgR, bgG, bgB);
-        if (dStudio < 68) {
-          const a = Math.max(0, Math.min(255, Math.round(((dStudio - 36) / 32) * 255)));
+        if (dStudio < 42) {
+          const a = Math.max(0, Math.min(255, Math.round(((dStudio - 18) / 24) * 255)));
           d[i * 4 + 3] = Math.min(d[i * 4 + 3], a);
         } else if (bgNeighbors >= 2) {
-          d[i * 4 + 3] = Math.min(d[i * 4 + 3], 185);
+          d[i * 4 + 3] = Math.min(d[i * 4 + 3], 210);
         }
       }
     }
@@ -4000,7 +4031,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
 
   const t = getClassicTheme();
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  if (state.posterColorway === "blue") { grad.addColorStop(0, "#112041"); grad.addColorStop(0.45, "#4b5a75"); grad.addColorStop(1, "#112041"); }
+  if (state.posterColorway === "blue") { grad.addColorStop(0, "#516279"); grad.addColorStop(0.5, "#6f8098"); grad.addColorStop(1, "#3f4e63"); }
   else if (state.posterColorway === "white") { grad.addColorStop(0, "#f8fafc"); grad.addColorStop(0.5, "#e8edf3"); grad.addColorStop(1, "#dbe3ec"); }
   else if (state.posterColorway === "darkGreen") { grad.addColorStop(0, "#0A1E1A"); grad.addColorStop(0.5, "#415A55"); grad.addColorStop(1, "#0A1E1A"); }
   else { grad.addColorStop(0, "#323a38"); grad.addColorStop(0.45, "#6b7572"); grad.addColorStop(1, "#262d2b"); }
@@ -4079,7 +4110,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
     drawFittedText(ctx, line, 156, ly, W - 260, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 30, 18);
   });
 
-  ctx.fillStyle = t.isLight ? "#112041" : (state.posterColorway === "darkGreen" ? "rgba(6, 20, 17, 0.72)" : state.posterColorway === "green" ? "rgba(30, 36, 34, 0.68)" : "rgba(15, 23, 42, 0.55)");
+  ctx.fillStyle = t.isLight ? "#112041" : (state.posterColorway === "darkGreen" ? "rgba(6, 20, 17, 0.72)" : state.posterColorway === "green" ? "rgba(30, 36, 34, 0.68)" : "#3f4d62");
   ctx.fillRect(0, 1420, W, 230);
   const mark = getTintedLogoMark("#ffffff");
   if (mark) {
