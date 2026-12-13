@@ -648,7 +648,8 @@ const state = {
   pptCustomBody: "",
 
   brochurePage: 1,
-  brochureAgent2Id: "auto",
+  brochureAgent2Id: "none",
+  brochureCustomQrData: "",
   farmingSide: "front",
   farmingArea: "Markham Unionville & Cachet",
   farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
@@ -4764,7 +4765,20 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.fillText("H O U S E", qrBoxX + qrBoxW / 2, qrBoxY + 34);
     ctx.fillText("T O U R", qrBoxX + qrBoxW / 2, qrBoxY + qrBoxH - 16);
     ctx.textAlign = "left";
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrBoxX + 35, qrBoxY + 46, 116);
+    const customQrImg = state.brochureCustomQrData ? await loadImage(state.brochureCustomQrData) : null;
+    if (customQrImg) {
+      ctx.drawImage(customQrImg, qrBoxX + 35, qrBoxY + 46, 116, 116);
+    } else {
+      ctx.save();
+      roundRectPath(ctx, qrBoxX + 32, qrBoxY + 45, 122, 116, 14);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Bottom Navy Footer
     const footY = 1362, footH = H - footY;
@@ -4773,46 +4787,69 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     const drawCoverAgent = async (ag, side) => {
       const isLeft = side === "left";
       const avImg = await loadImage(ag.avatar_data || "");
+      const isDual = Boolean(agent2);
+      const r = isDual ? 66 : 96;
+      const acx = isDual ? (isLeft ? 104 : 692) : 162;
+      const acy = footY + Math.round(footH / 2) - 4;
+
       if (avImg) {
-        const r = 120;
-        const cx = isLeft ? 186 : W - 186;
-        const cy = footY - r - 18;
-        drawPortraitInCircle(ctx, avImg, cx, cy, r, 7, "#ffffff");
+        drawPortraitInCircle(ctx, avImg, acx, acy, r, isDual ? 5 : 6, "#ffffff");
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(acx, acy, r, 0, Math.PI * 2);
+        ctx.fillStyle = "#1e3a5f";
+        ctx.fill();
+        ctx.lineWidth = isDual ? 5 : 6;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 ${Math.round(r * 0.68)}px -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const initials = (ag.name || "AH").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+        ctx.fillText(initials, acx, acy + 2);
+        ctx.restore();
       }
-      const bx = isLeft ? 62 : 620;
-      const maxNameW = agent2 ? 320 : 640;
+
+      const bx = isDual ? (isLeft ? 194 : 782) : 296;
+      const maxNameW = isDual ? 220 : 420;
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 58px Impact, 'Arial Narrow', -apple-system, sans-serif";
-      ctx.fillText(ag.name || "", bx, footY + 76, maxNameW);
+      ctx.font = isDual ? "900 44px Impact, 'Arial Narrow', -apple-system, sans-serif" : "900 58px Impact, 'Arial Narrow', -apple-system, sans-serif";
+      ctx.fillText(ag.name || "", bx, footY + (isDual ? 76 : 82), maxNameW);
       const nmW = Math.min(maxNameW, ctx.measureText(ag.name || "").width);
-      ctx.font = "700 20px -apple-system, sans-serif";
+      ctx.font = isDual ? "700 17px -apple-system, sans-serif" : "700 22px -apple-system, sans-serif";
       ctx.fillStyle = "#e2e8f0";
       const titleParts = (ag.title || "Broker").split(",");
-      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + 58, 180);
-      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + 80, 180);
+      const titleMaxW = isDual ? 145 : 220;
+      ctx.fillText(titleParts[0].trim(), bx + nmW + 12, footY + (isDual ? 60 : 62), titleMaxW);
+      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 12, footY + (isDual ? 80 : 86), titleMaxW);
 
-      drawIcon(ctx, "phone", bx, footY + 104, 28, "#cbd5e1");
+      drawIcon(ctx, "phone", bx, footY + (isDual ? 104 : 108), isDual ? 24 : 28, "#cbd5e1");
       ctx.fillStyle = "#ffffff";
-      ctx.font = "400 32px -apple-system, sans-serif";
-      ctx.fillText(ag.phone || OFFICE.tel, bx + 38, footY + 128, 290);
+      ctx.font = isDual ? "400 28px -apple-system, sans-serif" : "400 34px -apple-system, sans-serif";
+      ctx.fillText(ag.phone || OFFICE.tel, bx + (isDual ? 32 : 38), footY + (isDual ? 124 : 134), isDual ? 240 : 420);
 
-      drawIcon(ctx, "email", bx, footY + 158, 24, "#cbd5e1");
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "400 22px -apple-system, sans-serif";
-      ctx.fillText(ag.email || OFFICE.email, bx + 36, footY + 178, 300);
+      if (ag.email) {
+        drawIcon(ctx, "email", bx, footY + (isDual ? 154 : 162), isDual ? 22 : 24, "#cbd5e1");
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = isDual ? "400 20px -apple-system, sans-serif" : "400 24px -apple-system, sans-serif";
+        ctx.fillText(ag.email, bx + (isDual ? 30 : 36), footY + (isDual ? 172 : 182), isDual ? 245 : 440);
+      }
 
       const logoMark = getTintedLogoMark("#ffffff");
-      const lx = isLeft ? (agent2 ? 412 : 910) : 982;
+      const lx = isDual ? (isLeft ? 454 : 1034) : 926;
       if (logoMark) {
-        const lh = 46, lw = Math.round((logoMark.width / logoMark.height) * lh);
-        ctx.drawImage(logoMark, lx, footY + 132, lw, lh);
+        const lh = isDual ? 38 : 52, lw = Math.round((logoMark.width / logoMark.height) * lh);
+        const ly = footY + (isDual ? 142 : 124);
+        ctx.drawImage(logoMark, lx, ly, lw, lh);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "400 16px -apple-system, sans-serif";
-        let cx = lx + lw + 10;
-        for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 152); cx += ctx.measureText(ch).width + 4; }
-        ctx.font = "400 12px -apple-system, sans-serif";
-        cx = lx + lw + 10;
-        for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 172); cx += ctx.measureText(ch).width + 4; }
+        ctx.font = isDual ? "400 13px -apple-system, sans-serif" : "400 18px -apple-system, sans-serif";
+        let cx = lx + lw + 8;
+        for (const ch of "AVISION") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.44)); cx += ctx.measureText(ch).width + (isDual ? 3 : 5); }
+        ctx.font = isDual ? "400 10px -apple-system, sans-serif" : "400 13px -apple-system, sans-serif";
+        cx = lx + lw + 8;
+        for (const ch of "HOME") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.84)); cx += ctx.measureText(ch).width + (isDual ? 3 : 5); }
       }
     };
 
@@ -6088,14 +6125,16 @@ function renderDrawerContent() {
           ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
         </select>
       </div>
-      <div class="fg"><label>联合经纪人（封面右侧，可选单人或双人）</label>
+      <div class="fg"><label>联合经纪人 Co-list（可选加第二位经纪）</label>
         <select class="inp" onchange="state.brochureAgent2Id=this.value; renderApp();">
-          <option value="auto" ${state.brochureAgent2Id === "auto" ? "selected" : ""}>默认双人联合 (自动匹配第二位经纪)</option>
-          <option value="none" ${state.brochureAgent2Id === "none" ? "selected" : ""}>仅单人出图</option>
-          ${state.agents.filter(x => x.id !== a.id).map(x => `<option value="${x.id}" ${String(state.brochureAgent2Id) === String(x.id) ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+          <option value="none" ${state.brochureAgent2Id === "none" ? "selected" : ""}>仅单人经纪（默认）</option>
+          ${state.agents.filter(x => x.id !== a.id).map(x => `<option value="${x.id}" ${String(state.brochureAgent2Id) === String(x.id) ? "selected" : ""}>Co-list: ${x.name} (${x.title})</option>`).join("")}
         </select>
       </div>
-      <div class="fg"><label>House Tour 二维码链接</label><input class="inp" value="${a.qr_url || "https://www.avisionhome.com"}" oninput="getCurrentAgent().qr_url=this.value; saveStore('${STORAGE_AGENTS_KEY}', state.agents); renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>House Tour 二维码框（默认空白相框，可上传新二维码）</label>
+        <input type="file" accept="image/*" class="inp" onchange="const f=this.files&&this.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{state.brochureCustomQrData=ev.target.result; renderApp();}; r.readAsDataURL(f);" />
+        ${state.brochureCustomQrData ? `<button class="btn btn-sm" style="margin-top:6px;" onclick="state.brochureCustomQrData=''; renderApp();">清空恢复空白相框</button>` : ""}
+      </div>
       <div class="fg"><label>房源亮点文案（每行一条，冒号前自动加粗）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
       <div class="fg"><label>上传多张房源照片（当前 ${(l.photos || []).length} 张，建议上传 10+ 张填满第 3 页 8 宫格）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
     `;
