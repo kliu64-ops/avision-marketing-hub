@@ -2165,37 +2165,92 @@ async function renderBrandTriptych(canvas, listing, agent, cw) {
 }
 
 // 1.5E Classic Avision Shared Background, Header & 3-Panel Slanted Footer
+function getClassicTheme() {
+  const key = state.posterColorway || "blue";
+  if (key === "white") {
+    return {
+      isLight: true,
+      cTop: "#f8fafc", cMid: "#eef2f6", cBot: "#e2e8f0",
+      ribbonBg: "#112041", ribbonEnd: "rgba(17,32,65,0.88)",
+      subBg: "rgba(17,32,65,0.09)", subText: "#112041",
+      headGrad: ["#112041", "#334155", "#112041"],
+      footBase: "#eef2f6", footMid: "#e2e8f0", footLeft: ["#ffffff", "#f1f5f9"],
+      footText: "#112041", footSub: "#475569", footIcon: "#112041", footCorner: "#112041",
+      rentCardBg: "rgba(255,255,255,0.96)", diamondBg: "#112041",
+      leasedTint: ["rgba(241,245,249,0.78)", "rgba(226,232,240,0.68)", "rgba(203,213,225,0.82)"],
+      leasedRib: ["rgba(17,32,65,0.94)", "rgba(30,41,59,0.86)"]
+    };
+  }
+  if (key === "green") {
+    return {
+      isLight: false,
+      cTop: "#4a5451", cMid: "#697370", cBot: "#323a38",
+      ribbonBg: "#242b29", ribbonEnd: "rgba(50,58,56,0.82)",
+      subBg: "rgba(50,58,56,0.72)", subText: "#f1f5f9",
+      headGrad: ["#ffffff", "#d1d5db", "#ffffff"],
+      footBase: "#323a38", footMid: "#3e4745", footLeft: ["#525c59", "#2a312f"],
+      footText: "#ffffff", footSub: "#e2e8f0", footIcon: "#e2e8f0", footCorner: "rgba(255,255,255,0.82)",
+      rentCardBg: "rgba(58,68,65,0.92)", diamondBg: "#242b29",
+      leasedTint: ["rgba(50,58,56,0.74)", "rgba(74,84,81,0.60)", "rgba(34,40,38,0.82)"],
+      leasedRib: ["rgba(36,43,41,0.94)", "rgba(50,58,56,0.86)"]
+    };
+  }
+  if (key === "darkGreen") {
+    return {
+      isLight: false,
+      cTop: "#0A1E1A", cMid: "#2d4a44", cBot: "#071512",
+      ribbonBg: "#061411", ribbonEnd: "rgba(10,30,26,0.85)",
+      subBg: "rgba(10,30,26,0.76)", subText: "#ecfdf5",
+      headGrad: ["#ffffff", "#a7f3d0", "#ffffff"],
+      footBase: "#0A1E1A", footMid: "#122d27", footLeft: ["#1e423a", "#081714"],
+      footText: "#ffffff", footSub: "#d1fae5", footIcon: "#d1fae5", footCorner: "rgba(255,255,255,0.82)",
+      rentCardBg: "rgba(16,42,37,0.92)", diamondBg: "#0A1E1A",
+      leasedTint: ["rgba(10,30,26,0.76)", "rgba(30,62,55,0.62)", "rgba(6,18,15,0.84)"],
+      leasedRib: ["rgba(6,20,17,0.94)", "rgba(16,42,37,0.86)"]
+    };
+  }
+  return {
+    isLight: false,
+    cTop: "#516279", cMid: "#6f8098", cBot: "#3f4e63",
+    ribbonBg: "#1a2a46", ribbonEnd: "rgba(26,42,70,0.82)",
+    subBg: "rgba(56,73,98,0.72)", subText: "#f1f5f9",
+    headGrad: ["#ffffff", "#cbd5e1", "#ffffff"],
+    footBase: "#3f4d62", footMid: "#48566b", footLeft: ["#5c6b80", "#374457"],
+    footText: "#ffffff", footSub: "#e2e8f0", footIcon: "#e2e8f0", footCorner: "rgba(255,255,255,0.82)",
+    rentCardBg: "rgba(64,82,107,0.90)", diamondBg: "#1d2b44",
+    leasedTint: ["rgba(48,57,70,0.72)", "rgba(66,75,88,0.58)", "rgba(35,42,52,0.80)"],
+    leasedRib: ["rgba(28,38,56,0.92)", "rgba(36,48,68,0.84)"]
+  };
+}
+
 function drawClassicAvisionBackdrop(ctx, W, H, scale, cw) {
-  const isGreen = state.posterColorway === "green" || state.posterColorway === "darkGreen";
-  const cTop = isGreen ? cw.primary : "#516279";
-  const cMid = isGreen ? cw.secondary : "#6f8098";
-  const cBot = isGreen ? "#0e1d1a" : "#3f4e63";
+  const t = getClassicTheme();
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, cTop);
-  grad.addColorStop(0.5, cMid);
-  grad.addColorStop(1, cBot);
+  grad.addColorStop(0, t.cTop);
+  grad.addColorStop(0.5, t.cMid);
+  grad.addColorStop(1, t.cBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
   ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fillStyle = t.isLight ? "rgba(17,32,65,0.04)" : "rgba(255,255,255,0.06)";
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(W * 0.65, 0); ctx.lineTo(W * 0.25, H * 0.45); ctx.lineTo(0, H * 0.35);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(17,32,65,0.12)";
+  ctx.fillStyle = t.isLight ? "rgba(17,32,65,0.06)" : "rgba(17,32,65,0.12)";
   ctx.beginPath();
   ctx.moveTo(W, H * 0.18); ctx.lineTo(W, H * 0.88); ctx.lineTo(W * 0.45, H * 0.52);
   ctx.closePath(); ctx.fill();
   [[0.22, 0.48, 42], [0.76, 0.68, 22], [0.95, 0.62, 34], [0.03, 0.72, 16]].forEach(([px, py, pr]) => {
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillStyle = t.isLight ? "rgba(17,32,65,0.06)" : "rgba(255,255,255,0.12)";
     ctx.beginPath(); ctx.arc(W * px, H * py, pr * scale, 0, Math.PI * 2); ctx.fill();
   });
   ctx.restore();
 }
 
 function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
-  const isGreen = state.posterColorway === "green" || state.posterColorway === "darkGreen";
-  const ribbonBg = isGreen ? "#0b241f" : "#1a2a46";
+  const t = getClassicTheme();
+  const ribbonBg = t.ribbonBg;
   const ribH = Math.round(48 * scale);
   const ribY = Math.round(28 * scale);
   const notch = Math.round(26 * scale);
@@ -2205,7 +2260,7 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   const headlineW = ctx.measureText(headline).width;
   const maxRight = Math.max(Math.round(W * 0.45), W - Math.round(44 * scale) - headlineW - Math.round(28 * scale));
 
-  const addrText = (listing.address || "").toUpperCase();
+  const addrText = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim().toUpperCase();
   const addrX = Math.round(60 * scale);
   let addrFontSize = Math.round(30 * scale);
   const maxAddrTextW = Math.max(Math.round(120 * scale), maxRight - addrX - notch - Math.round(18 * scale));
@@ -2221,7 +2276,7 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   ctx.save();
   const rGrad = ctx.createLinearGradient(0, ribY, ribbonW, ribY);
   rGrad.addColorStop(0, ribbonBg);
-  rGrad.addColorStop(1, "rgba(26,42,70,0.82)");
+  rGrad.addColorStop(1, t.ribbonEnd);
   ctx.fillStyle = rGrad;
   ctx.beginPath();
   ctx.moveTo(0, ribY);
@@ -2253,24 +2308,22 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   }
   const subW = Math.min(maxRight - subX, Math.max(Math.round(W * 0.45), (subTextX - subX) + cityTextW + Math.round(20 * scale)));
 
-  ctx.fillStyle = "rgba(56, 73, 98, 0.72)";
+  ctx.fillStyle = t.subBg;
   ctx.fillRect(subX, subY, subW, subH);
-  ctx.fillStyle = "#f1f5f9";
+  ctx.fillStyle = t.subText;
   ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.fillText(cityText, subTextX, subY + Math.round((subH + subFontSize * 0.72) / 2));
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.48)";
+  ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.18)" : "rgba(0,0,0,0.48)";
   ctx.shadowBlur = Math.round(14 * scale);
   ctx.shadowOffsetY = Math.round(5 * scale);
   ctx.font = headlineFont;
   ctx.textAlign = "right";
   const hGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(130 * scale));
-  hGrad.addColorStop(0, "#ffffff");
-  hGrad.addColorStop(0.32, "#cbd5e1");
-  hGrad.addColorStop(0.55, "#ffffff");
-  hGrad.addColorStop(0.82, "#94a3b8");
-  hGrad.addColorStop(1, "#f8fafc");
+  hGrad.addColorStop(0, t.headGrad[0]);
+  hGrad.addColorStop(0.45, t.headGrad[1]);
+  hGrad.addColorStop(1, t.headGrad[2]);
   ctx.fillStyle = hGrad;
   ctx.fillText(headline, W - Math.round(44 * scale), Math.round(124 * scale));
   ctx.restore();
@@ -2278,21 +2331,22 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
 }
 
 function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
+  const t = getClassicTheme();
   const footH = Math.round(142 * scale);
   const footY = H - footH;
   const slant = Math.round(36 * scale);
 
-  // Base dark bar
-  ctx.fillStyle = "#3f4d62";
+  // Base bar
+  ctx.fillStyle = t.footBase;
   ctx.fillRect(0, footY, W, footH);
 
   // Middle slanted panel
   const p1End = Math.round(W * 0.305);
   const p2End = Math.round(W * 0.50);
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.12)" : "rgba(0,0,0,0.35)";
   ctx.shadowBlur = Math.round(12 * scale);
-  ctx.fillStyle = "#48566b";
+  ctx.fillStyle = t.footMid;
   ctx.beginPath();
   ctx.moveTo(p1End - Math.round(20 * scale), footY - Math.round(8 * scale));
   ctx.lineTo(p2End, footY - Math.round(8 * scale));
@@ -2304,11 +2358,11 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
 
   // Left slanted logo panel
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.42)";
+  ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.14)" : "rgba(0,0,0,0.42)";
   ctx.shadowBlur = Math.round(14 * scale);
   const lGrad = ctx.createLinearGradient(0, footY, p1End, H);
-  lGrad.addColorStop(0, "#5c6b80");
-  lGrad.addColorStop(1, "#374457");
+  lGrad.addColorStop(0, t.footLeft[0]);
+  lGrad.addColorStop(1, t.footLeft[1]);
   ctx.fillStyle = lGrad;
   ctx.beginPath();
   ctx.moveTo(0, footY - Math.round(12 * scale));
@@ -2319,8 +2373,8 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
   ctx.fill();
   ctx.restore();
 
-  // Rightmost subtle light corner accent
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  // Rightmost subtle corner accent
+  ctx.fillStyle = t.footCorner;
   ctx.beginPath();
   ctx.moveTo(W - Math.round(52 * scale), H);
   ctx.lineTo(W, footY + Math.round(40 * scale));
@@ -2328,7 +2382,7 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
   ctx.closePath();
   ctx.fill();
 
-  const logoMark = getTintedLogoMark("#ffffff");
+  const logoMark = getTintedLogoMark(t.footText);
   const logoX = Math.round(24 * scale);
   let textX = logoX;
   if (logoMark) {
@@ -2338,7 +2392,7 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
     ctx.drawImage(logoMark, logoX, ly, lw, lh);
     textX = logoX + lw + Math.round(14 * scale);
   }
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = t.footText;
   ctx.font = `400 ${Math.round(25 * scale)}px -apple-system, 'Helvetica Neue', sans-serif`;
   let cx = textX;
   for (const ch of "AVISION") {
@@ -2355,10 +2409,10 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
   // Middle icons + counts
   const ix = p1End + Math.round(34 * scale);
   const iconSz = Math.round(36 * scale);
-  drawIcon(ctx, "bed", ix, footY + Math.round(9 * scale), iconSz, "#e2e8f0");
-  drawIcon(ctx, "bath", ix, footY + Math.round(53 * scale), iconSz, "#e2e8f0");
-  drawIcon(ctx, "parking", ix, footY + Math.round(97 * scale), iconSz, "#e2e8f0");
-  ctx.fillStyle = "#ffffff";
+  drawIcon(ctx, "bed", ix, footY + Math.round(9 * scale), iconSz, t.footIcon);
+  drawIcon(ctx, "bath", ix, footY + Math.round(53 * scale), iconSz, t.footIcon);
+  drawIcon(ctx, "parking", ix, footY + Math.round(97 * scale), iconSz, t.footIcon);
+  ctx.fillStyle = t.footText;
   ctx.font = `700 ${Math.round(30 * scale)}px -apple-system, sans-serif`;
   ctx.fillText(`|  ${listing.beds || "1"}`, ix + Math.round(52 * scale), footY + Math.round(37 * scale));
   ctx.fillText(`|  ${listing.baths || "1"}`, ix + Math.round(52 * scale), footY + Math.round(81 * scale));
@@ -2366,14 +2420,14 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
 
   // Right office details
   const rx = p2End + Math.round(48 * scale);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = t.footText;
   ctx.font = `900 ${Math.round(27 * scale)}px -apple-system, sans-serif`;
   ctx.fillText(OFFICE.company, rx, footY + Math.round(30 * scale));
   ctx.font = `italic 700 ${Math.round(18 * scale)}px -apple-system, sans-serif`;
   ctx.fillText(OFFICE.sub, rx, footY + Math.round(54 * scale));
   ctx.font = `400 ${Math.round(44 * scale)}px -apple-system, sans-serif`;
   ctx.fillText(OFFICE.tel, rx, footY + Math.round(102 * scale));
-  ctx.fillStyle = "#e2e8f0";
+  ctx.fillStyle = t.footSub;
   ctx.font = `500 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
   ctx.fillText(OFFICE.address, rx, footY + Math.round(128 * scale));
 }
@@ -2388,6 +2442,7 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
   drawClassicAvisionHeader(ctx, W, scale, listing, "FOR RENT");
 
+  const t = getClassicTheme();
   const cardX = Math.round(40 * scale);
   const cardY = Math.round(146 * scale);
   const cardW = W - cardX * 2;
@@ -2397,9 +2452,14 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.28)";
   ctx.shadowBlur = Math.round(22 * scale);
-  ctx.fillStyle = "rgba(64, 82, 107, 0.9)";
+  ctx.fillStyle = t.rentCardBg;
   roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(24 * scale));
   ctx.fill();
+  if (t.isLight) {
+    ctx.strokeStyle = "rgba(17,32,65,0.12)";
+    ctx.lineWidth = Math.max(1.5, 2 * scale);
+    ctx.stroke();
+  }
   ctx.restore();
 
   const topStrip = Math.round(48 * scale);
@@ -2422,7 +2482,7 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   ctx.rotate(Math.PI / 4);
   ctx.shadowColor = "rgba(0,0,0,0.35)";
   ctx.shadowBlur = Math.round(16 * scale);
-  ctx.fillStyle = "#1d2b44";
+  ctx.fillStyle = t.diamondBg;
   roundRectPath(ctx, -dSize / 2, -dSize / 2, dSize, dSize, Math.round(22 * scale));
   ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.65)";
@@ -2444,7 +2504,7 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   // Bottom bar inside rounded card
   const rawHl = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
   const firstHighlight = (rawHl && !/[\u4e00-\u9fff]/.test(rawHl)) ? rawHl : `${listing.beds || 1} BED · ${listing.baths || 1} BATH · ${listing.parking || 0} PARKING · ${formatCityForLang(listing.city, "en")}`;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
   const mlsText = listing.mls_number ? `MLS® ${listing.mls_number}` : "";
   const mlsW = mlsText ? ctx.measureText(mlsText).width + Math.round(28 * scale) : 0;
@@ -3082,33 +3142,35 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   const img2 = await loadImage(photos.length ? photos[(baseIdx + 1) % photos.length] : null);
   const img3 = await loadImage(photos.length ? photos[(baseIdx + 2) % photos.length] : null);
 
-  // 1. Blurred desaturated charcoal-slate photo backdrop
-  ctx.fillStyle = "#3b434e";
+  const t = getClassicTheme();
+
+  // 1. Blurred desaturated photo backdrop with branding colour tint
+  ctx.fillStyle = t.cBot;
   ctx.fillRect(0, 0, W, H);
   if (img1) {
     ctx.save();
-    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0.25) brightness(0.62)`;
+    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0.25) brightness(${t.isLight ? "0.96" : "0.62"})`;
     drawCoverImage(ctx, img1, -24, -24, W + 48, H + 48, "");
     ctx.restore();
   }
   const bgTint = ctx.createLinearGradient(0, 0, W, H);
-  bgTint.addColorStop(0, "rgba(48, 57, 70, 0.72)");
-  bgTint.addColorStop(0.5, "rgba(66, 75, 88, 0.58)");
-  bgTint.addColorStop(1, "rgba(35, 42, 52, 0.80)");
+  bgTint.addColorStop(0, t.leasedTint[0]);
+  bgTint.addColorStop(0.5, t.leasedTint[1]);
+  bgTint.addColorStop(1, t.leasedTint[2]);
   ctx.fillStyle = bgTint;
   ctx.fillRect(0, 0, W, H);
 
   // Soft outer bokeh circles
   ctx.save();
   [[0.12, 0.08, 22], [0.68, 0.09, 26], [0.97, 0.62, 18], [0.02, 0.72, 14]].forEach(([px, py, pr]) => {
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillStyle = t.isLight ? "rgba(17,32,65,0.06)" : "rgba(255,255,255,0.08)";
     ctx.beginPath();
     ctx.arc(W * px, H * py, pr * scale, 0, Math.PI * 2);
     ctx.fill();
   });
   ctx.restore();
 
-  // 2. Top-left dark ribbon address + city
+  // 2. Top-left ribbon address + city
   const ribY = Math.round(30 * scale);
   const ribH = Math.round(44 * scale);
   const addrX = Math.round(52 * scale);
@@ -3123,8 +3185,8 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   }
   const ribW = Math.min(W - Math.round(60 * scale), Math.max(Math.round(W * 0.50), addrX + ctx.measureText(addrText).width + Math.round(44 * scale)));
   const rGrad = ctx.createLinearGradient(0, ribY, ribW, ribY);
-  rGrad.addColorStop(0, "rgba(28, 38, 56, 0.92)");
-  rGrad.addColorStop(0.82, "rgba(36, 48, 68, 0.84)");
+  rGrad.addColorStop(0, t.leasedRib[0]);
+  rGrad.addColorStop(0.82, t.leasedRib[1]);
   rGrad.addColorStop(1, "rgba(48, 58, 76, 0.0)");
   ctx.fillStyle = rGrad;
   ctx.fillRect(0, ribY, ribW, ribH);
@@ -3134,7 +3196,7 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   ctx.fillText(addrText, addrX, ribY + Math.round((ribH + addrFontSize * 0.72) / 2));
 
   const cityText = (formatCityForLang(listing.city, lang) || formatCityForLang(listing.city, "en") || "TORONTO").toUpperCase();
-  ctx.fillStyle = "rgba(226, 232, 240, 0.82)";
+  ctx.fillStyle = t.isLight ? "rgba(17, 32, 65, 0.85)" : "rgba(226, 232, 240, 0.85)";
   ctx.font = `500 ${Math.round(34 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.fillText(cityText, addrX, ribY + ribH + Math.round(46 * scale));
 
@@ -3222,13 +3284,15 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
 
+  const t = getClassicTheme();
   const grad = ctx.createLinearGradient(0, 0, W, H);
   if (state.posterColorway === "blue") { grad.addColorStop(0, "#112041"); grad.addColorStop(0.45, "#4b5a75"); grad.addColorStop(1, "#112041"); }
+  else if (state.posterColorway === "white") { grad.addColorStop(0, "#f8fafc"); grad.addColorStop(0.5, "#e8edf3"); grad.addColorStop(1, "#dbe3ec"); }
   else if (state.posterColorway === "darkGreen") { grad.addColorStop(0, "#0A1E1A"); grad.addColorStop(0.5, "#415A55"); grad.addColorStop(1, "#0A1E1A"); }
-  else { grad.addColorStop(0, "#4e5661"); grad.addColorStop(0.45, "#87909c"); grad.addColorStop(1, "#323a38"); }
+  else { grad.addColorStop(0, "#323a38"); grad.addColorStop(0.45, "#6b7572"); grad.addColorStop(1, "#262d2b"); }
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-  ctx.save(); ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.save(); ctx.fillStyle = t.isLight ? "rgba(17,32,65,0.05)" : "rgba(255,255,255,0.06)";
   ctx.beginPath(); ctx.arc(140, 140, 220, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(1120, 1180, 260, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -3245,15 +3309,15 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   }
   const leftMaxW = Math.max(260, W - 56 - actualStatusW - 96);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   const csAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
   drawFittedText(ctx, csAddr, 64, 88, leftMaxW, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 42, 24);
-  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.fillStyle = t.isLight ? "#475569" : "rgba(255,255,255,0.92)";
   drawFittedText(ctx, formatCityForLang(listing.city, "en"), 64, 148, leftMaxW, (sz) => `500 ${sz}px -apple-system, sans-serif`, 34, 20);
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.42)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
-  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.18)" : "rgba(0,0,0,0.42)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.textAlign = "right";
   ctx.fillText(statusText, W - 56, 146);
@@ -3272,6 +3336,11 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.save();
   roundRectPath(ctx, 80, 1094, W - 160, 294, 28);
   ctx.fillStyle = "rgba(255,255,255,0.96)"; ctx.fill();
+  if (t.isLight) {
+    ctx.strokeStyle = "rgba(17,32,65,0.12)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
   ctx.restore();
 
   const rawLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(s => s && !/[\u4e00-\u9fff]/.test(s)).slice(0, 5);
@@ -3290,7 +3359,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
     drawFittedText(ctx, line, 156, ly, W - 260, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 30, 18);
   });
 
-  ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+  ctx.fillStyle = t.isLight ? "#112041" : (state.posterColorway === "darkGreen" ? "rgba(6, 20, 17, 0.72)" : state.posterColorway === "green" ? "rgba(30, 36, 34, 0.68)" : "rgba(15, 23, 42, 0.55)");
   ctx.fillRect(0, 1420, W, 230);
   const mark = getTintedLogoMark("#ffffff");
   if (mark) {
@@ -5300,6 +5369,16 @@ function renderMarketingSection() {
             <select class="ctrl-pill-agent" onchange="switchActiveAgent(this.value)">
               ${state.agents.map(ag => `<option value="${ag.id}" ${ag.id === curAgent.id ? "selected" : ""}>${ag.name} (${ag.title})</option>`).join("")}
             </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-lbl">品牌配色</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              ${Object.entries(COLORWAYS).map(([k, v]) => `
+                <button type="button" title="${v.label}" onclick="state.posterColorway='${k}'; renderApp();"
+                  style="width:24px;height:24px;border-radius:50%;border:${state.posterColorway === k ? "2.5px solid #38bdf8" : "1.5px solid rgba(255,255,255,0.45)"};background:${v.primary};cursor:pointer;box-shadow:${state.posterColorway === k ? "0 0 0 2px rgba(56,189,248,0.35)" : "none"};padding:0;transition:transform .12s;"
+                ></button>
+              `).join("")}
+            </div>
           </div>
         </div>
         <div class="studio-body">
