@@ -564,7 +564,7 @@ const SOCIAL_POST_TYPES = [
   { id: "open_house", label: "周末看房 · OPEN HOUSE", badgeEn: "OPEN HOUSE", badgeZh: "周末看房", color: "#0b3b35", cat: "sale" },
   { id: "for_lease", label: "出租中 · FOR LEASE", badgeEn: "FOR LEASE", badgeZh: "精选整租", color: "#1e3a8a", cat: "rent" },
   { id: "leased", label: "已租出 · LEASED", badgeEn: "LEASED", badgeZh: "已成功出租", color: "#0f766e", cat: "leased" },
-  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "喜报成交", color: "#991b1b", cat: "sold" },
+  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "成功售出", color: "#991b1b", cat: "sold" },
   { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badgeEn: "SOLD OVER ASKING", badgeZh: "超叫价成交", color: "#b45309", cat: "sold" }
 ];
 
@@ -3902,7 +3902,7 @@ async function renderClassicSold(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Giant Gold SOLD overlapping top-left of photo
-  const soldLabel = lang === "zh" ? "已售成交" : "SOLD";
+  const soldLabel = lang === "zh" ? "成功售出" : "SOLD";
   const soldSz = lang === "zh" ? Math.round(112 * scale) : Math.round(168 * scale);
   const soldFont = `900 ${soldSz}px -apple-system, 'PingFang SC', sans-serif`;
   drawGoldStrokeText(ctx, soldLabel, Math.round(68 * scale), Math.round(244 * scale), soldFont, Math.round(W * 0.48), Math.max(3, Math.round(6 * scale)));
@@ -3958,7 +3958,7 @@ async function renderClassicSoldOver(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Giant Gold Stacked Headline: SOLD / OVER ASKING / WITHIN X DAYS
-  const line1 = lang === "zh" ? "喜报已售" : "SOLD";
+  const line1 = lang === "zh" ? "成功售出" : "SOLD";
   const line2 = lang === "zh" ? "超叫价成交" : "OVER ASKING";
   const rawDays = (listing.sold_days !== undefined ? listing.sold_days : "WITHIN 9 DAYS").trim();
   const line3 = rawDays
