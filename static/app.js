@@ -2350,7 +2350,7 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline, lang = "en")
   ctx.shadowOffsetY = Math.round(5 * scale);
   ctx.font = headlineFont;
   ctx.textAlign = "right";
-  const headGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(126 * scale));
+  const hGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(126 * scale));
   hGrad.addColorStop(0, t.headGrad[0]);
   hGrad.addColorStop(0.45, t.headGrad[1]);
   hGrad.addColorStop(1, t.headGrad[2]);
