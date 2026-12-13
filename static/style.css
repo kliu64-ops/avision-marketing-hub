@@ -878,11 +878,12 @@ textarea { resize: vertical; min-height: 74px; }
   background-color: #1b222c;
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;
-  padding: 24px 24px 68px;
+  padding: 16px 20px 68px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 14px;
   overflow: auto;
   position: relative;
   height: 100%;
@@ -895,10 +896,11 @@ textarea { resize: vertical; min-height: 74px; }
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
   border-radius: 4px;
   background: #ffffff;
+  margin: auto 0;
 }
 .canvas-frame-wrap canvas {
   display: block;
-  max-height: calc(100vh - 340px);
+  max-height: calc(100vh - 400px);
   max-width: 100%;
   width: auto;
   height: auto;
@@ -1041,4 +1043,124 @@ textarea { resize: vertical; min-height: 74px; }
 }
 .listing-agent-chip.unassigned .listing-agent-av-ph {
   background: #64748b;
+}
+
+/* 5-Second Social Animation Floating Pill Bar */
+.anim-pill-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  max-width: 100%;
+  z-index: 6;
+}
+.anim-bar-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+.anim-mode-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.anim-mode-pill {
+  appearance: none;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.anim-mode-pill:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #0f172a;
+}
+.anim-mode-pill.active {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.22);
+}
+.anim-replay-btn {
+  appearance: none;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.anim-replay-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.anim-progress-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+.anim-progress-track {
+  width: 78px;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.anim-progress-fill {
+  height: 100%;
+  background: #0b3b35;
+  border-radius: 999px;
+  transition: width 0.04s linear;
+}
+.anim-time-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 68px;
+}
+.anim-export-btn {
+  appearance: none;
+  border: none;
+  background: #111827;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.24);
+}
+.anim-export-btn:hover:not(:disabled) {
+  background: #1f2937;
+  transform: translateY(-1px);
+}
+.anim-export-btn:disabled {
+  background: #b91c1c;
+  cursor: wait;
+  opacity: 0.92;
 }

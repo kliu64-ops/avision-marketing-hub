@@ -608,6 +608,9 @@ const state = {
   socialCustomBadge: "",
   socialPhotoFilter: "none", // none | bright | warm | dramatic
   socialExportFormat: "png", // png | jpg
+  socialAnim: "none", // none | float | pan | breathe | slide | fade
+  socialAnimElapsed: 5.0,
+  socialAnimRecording: false,
 
   agents: [],
   listings: [],
@@ -1146,23 +1149,325 @@ async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
 // =====================================================================
 // MASTER STUDIO CANVAS RENDERER
 // =====================================================================
+// Social Media 5-Second Animation & Video Export Engine
+// =====================================================================
+const SOCIAL_ANIM_MODES = [
+  { id: "none", label: "静态" },
+  { id: "float", label: "优雅上浮" },
+  { id: "pan", label: "轻盈推拉" },
+  { id: "breathe", label: "呼吸缩放" },
+  { id: "slide", label: "杂志滑入" },
+  { id: "fade", label: "极简淡入" }
+];
+
+const _socialAnim = {
+  rafId: null,
+  baseCanvas: null,
+  durationMs: 5000,
+  renderToken: 0
+};
+
+function stopSocialAnimLoop() {
+  if (_socialAnim.rafId) {
+    cancelAnimationFrame(_socialAnim.rafId);
+    _socialAnim.rafId = null;
+  }
+}
+
+function snapshotSocialBaseCanvas(canvas) {
+  if (!canvas || !canvas.width || !canvas.height) return;
+  if (!_socialAnim.baseCanvas) {
+    _socialAnim.baseCanvas = document.createElement("canvas");
+  }
+  const base = _socialAnim.baseCanvas;
+  base.width = canvas.width;
+  base.height = canvas.height;
+  const bctx = base.getContext("2d");
+  bctx.clearRect(0, 0, base.width, base.height);
+  bctx.drawImage(canvas, 0, 0);
+}
+
+function updateSocialAnimHud(elapsedSec) {
+  const clamped = Math.max(0, Math.min(5.0, elapsedSec));
+  state.socialAnimElapsed = clamped;
+  const fill = document.getElementById("animProgressFill");
+  if (fill) fill.style.width = `${(clamped / 5.0) * 100}%`;
+  const label = document.getElementById("animTimeLabel");
+  if (label) label.textContent = `${clamped.toFixed(1)}s / 5.0s`;
+  if (state.socialAnimRecording) {
+    const btn = document.getElementById("animExportBtn");
+    if (btn) btn.textContent = `⏺ 录制中 ${clamped.toFixed(1)}s`;
+  }
+}
+
+function syncSocialAnimPills() {
+  document.querySelectorAll(".anim-mode-pill").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === state.socialAnim);
+  });
+}
+
+function drawSocialAnimFrame(canvas, base, mode, elapsedSec) {
+  if (!canvas || !base) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const p = Math.max(0, Math.min(1, elapsedSec / 5.0));
+  const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+  const easeOutQuart = x => 1 - Math.pow(1 - x, 4);
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  if (mode === "none") {
+    ctx.drawImage(base, 0, 0);
+    ctx.restore();
+    return;
+  }
+
+  // Clean dark editorial backdrop during intro fades/slides
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, w, h);
+
+  let scale = 1;
+  let dx = 0;
+  let dy = 0;
+  let alpha = 1;
+  let sheenPos = -1;
+
+  if (mode === "float") {
+    const tEnter = Math.min(1, elapsedSec / 1.35);
+    const eEnter = easeOutCubic(tEnter);
+    dy = (1 - eEnter) * Math.round(h * 0.045);
+    scale = 1.045 - 0.045 * easeOutCubic(p);
+    alpha = 0.08 + 0.92 * Math.min(1, elapsedSec / 0.85);
+    if (elapsedSec >= 1.2 && elapsedSec <= 3.6) {
+      sheenPos = (elapsedSec - 1.2) / 2.4;
+    }
+  } else if (mode === "pan") {
+    scale = 1.0 + 0.085 * p;
+    dx = (-0.018 + 0.036 * p) * w;
+    alpha = 0.25 + 0.75 * Math.min(1, elapsedSec / 0.45);
+  } else if (mode === "breathe") {
+    const wave = Math.sin(Math.PI * p);
+    scale = 1.0 + 0.048 * wave;
+    alpha = 0.35 + 0.65 * Math.min(1, elapsedSec / 0.4);
+    if (elapsedSec >= 1.0 && elapsedSec <= 4.0) {
+      sheenPos = (elapsedSec - 1.0) / 3.0;
+    }
+  } else if (mode === "slide") {
+    const tSlide = Math.min(1, elapsedSec / 1.25);
+    const eSlide = easeOutQuart(tSlide);
+    dx = (1 - eSlide) * Math.round(w * 0.11);
+    scale = 1.03 - 0.03 * easeOutCubic(p);
+    alpha = Math.min(1, elapsedSec / 0.65);
+    if (elapsedSec >= 1.3 && elapsedSec <= 3.5) {
+      sheenPos = (elapsedSec - 1.3) / 2.2;
+    }
+  } else if (mode === "fade") {
+    alpha = easeOutCubic(Math.min(1, elapsedSec / 1.55));
+    scale = 1.04 - 0.04 * easeOutCubic(p);
+  }
+
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(w / 2 + dx, h / 2 + dy);
+  ctx.scale(scale, scale);
+  ctx.drawImage(base, -w / 2, -h / 2, w, h);
+  ctx.restore();
+
+  // Subtle luxury diagonal light sheen
+  if (sheenPos >= 0 && sheenPos <= 1) {
+    ctx.save();
+    const sx = (sheenPos * 1.8 - 0.4) * w;
+    const grad = ctx.createLinearGradient(sx - w * 0.18, 0, sx + w * 0.18, h * 0.45);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(0.5, "rgba(255,255,255,0.14)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+}
+
+function playSocialAnim(onComplete) {
+  stopSocialAnimLoop();
+  const canvas = document.getElementById("studioCanvas");
+  const base = _socialAnim.baseCanvas;
+  if (!canvas || !base) {
+    if (onComplete) onComplete();
+    return;
+  }
+  if (state.socialAnim === "none") {
+    drawSocialAnimFrame(canvas, base, "none", 5.0);
+    updateSocialAnimHud(5.0);
+    if (onComplete) onComplete();
+    return;
+  }
+
+  const startTs = performance.now();
+  const mode = state.socialAnim;
+
+  function tick(now) {
+    const elapsedMs = now - startTs;
+    const elapsedSec = Math.min(5.0, elapsedMs / 1000);
+    drawSocialAnimFrame(canvas, base, mode, elapsedSec);
+    updateSocialAnimHud(elapsedSec);
+    if (elapsedMs < _socialAnim.durationMs) {
+      _socialAnim.rafId = requestAnimationFrame(tick);
+    } else {
+      _socialAnim.rafId = null;
+      drawSocialAnimFrame(canvas, base, mode, 5.0);
+      updateSocialAnimHud(5.0);
+      if (onComplete) onComplete();
+    }
+  }
+  _socialAnim.rafId = requestAnimationFrame(tick);
+}
+
+window.setSocialAnim = function (mode) {
+  if (state.socialAnimRecording) return;
+  state.socialAnim = mode;
+  syncSocialAnimPills();
+  if (mode === "none") {
+    stopSocialAnimLoop();
+    const canvas = document.getElementById("studioCanvas");
+    if (canvas && _socialAnim.baseCanvas) {
+      drawSocialAnimFrame(canvas, _socialAnim.baseCanvas, "none", 5.0);
+    }
+    updateSocialAnimHud(5.0);
+  } else {
+    playSocialAnim();
+  }
+};
+
+window.replaySocialAnim = function () {
+  if (state.socialAnimRecording) return;
+  if (state.socialAnim === "none") {
+    state.socialAnim = "float";
+    syncSocialAnimPills();
+  }
+  playSocialAnim();
+};
+
+window.exportSocialVideo5s = function () {
+  if (state.socialAnimRecording) return;
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas || !_socialAnim.baseCanvas) return;
+  if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+    return toast("当前浏览器暂不支持导出视频，建议使用 Chrome 或最新版 Safari");
+  }
+
+  if (state.socialAnim === "none") {
+    state.socialAnim = "float";
+    syncSocialAnimPills();
+    toast("已自动启用「优雅上浮」动效，正在录制 5 秒视频…");
+  } else {
+    toast("正在录制 5 秒高清动效视频，请稍候…");
+  }
+
+  const mimeCandidates = [
+    "video/mp4;codecs=avc1.42E01E",
+    "video/mp4",
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm"
+  ];
+  const chosenMime = mimeCandidates.find(m => {
+    try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+  }) || "";
+
+  let stream;
+  try {
+    stream = canvas.captureStream(30);
+  } catch (err) {
+    return toast("当前图片受跨域限制无法录屏，请点击左侧「上传」使用本地照片后再导出视频");
+  }
+
+  let recorder;
+  try {
+    const opts = { videoBitsPerSecond: 6000000 };
+    if (chosenMime) opts.mimeType = chosenMime;
+    recorder = new MediaRecorder(stream, opts);
+  } catch (err) {
+    return toast("浏览器初始化视频录制器失败，请尝试使用 Chrome 导出");
+  }
+
+  const chunks = [];
+  state.socialAnimRecording = true;
+  const btn = document.getElementById("animExportBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏺ 录制中 0.0s";
+  }
+
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    state.socialAnimRecording = false;
+    const exportBtn = document.getElementById("animExportBtn");
+    if (exportBtn) {
+      exportBtn.disabled = false;
+      exportBtn.textContent = "🎬 导出 5 秒视频";
+    }
+    try {
+      stream.getTracks().forEach(t => t.stop());
+    } catch (e) {}
+    if (!chunks.length) {
+      return toast("视频录制未生成数据，请重试");
+    }
+    const finalMime = recorder.mimeType || chosenMime || "video/webm";
+    const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(chunks, { type: finalMime });
+    const url = URL.createObjectURL(blob);
+    const l = getCurrentListing();
+    const safeAddr = (l.address || "design").replace(/[^\w\u4e00-\u9fa5-]+/g, "_");
+    const fname = `Avision_5s_${state.socialAnim}_${safeAddr}.${ext}`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`已导出 5 秒动效视频（${ext.toUpperCase()}）：` + fname);
+  };
+
+  recorder.start(100);
+  playSocialAnim(() => {
+    setTimeout(() => {
+      if (recorder.state !== "inactive") recorder.stop();
+    }, 120);
+  });
+};
+
+// =====================================================================
 async function renderActiveStudioCanvas() {
+  stopSocialAnimLoop();
   const canvas = document.getElementById("studioCanvas");
   if (!canvas) return;
+  const myToken = ++_socialAnim.renderToken;
   const listing = getCurrentListing();
   const agent = getCurrentAgent();
   const cw = COLORWAYS[state.posterColorway] || COLORWAYS.blue;
 
   if (state.mktSub === "posters") {
-    if (state.socialTemplate === "coming_soon") return renderComingSoonPoster(canvas, listing, agent, cw);
-    if (state.socialTemplate === "photo_overlay") return renderPhotoOverlay(canvas, listing, agent, cw);
-    if (state.socialTemplate === "magazine_bold") return renderMagazineBold(canvas, listing, agent, cw);
-    if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_leased_gold") return renderClassicLeasedGold(canvas, listing, agent, cw);
-    return renderGradientPanel(canvas, listing, agent, cw);
+    if (state.socialTemplate === "coming_soon") await renderComingSoonPoster(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "photo_overlay") await renderPhotoOverlay(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "magazine_bold") await renderMagazineBold(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "brand_triptych") await renderBrandTriptych(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_for_rent") await renderClassicForRent(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_for_sale") await renderClassicForSale(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_leased") await renderClassicLeased(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_leased_gold") await renderClassicLeasedGold(canvas, listing, agent, cw);
+    else await renderGradientPanel(canvas, listing, agent, cw);
+
+    if (myToken !== _socialAnim.renderToken) return;
+    snapshotSocialBaseCanvas(canvas);
+    if (state.socialAnim !== "none") {
+      playSocialAnim();
+    } else {
+      updateSocialAnimHud(5.0);
+    }
+    return;
   }
   if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
   if (state.mktSub === "holiday") return renderHolidayPoster(canvas, agent, cw);
@@ -4417,7 +4722,7 @@ window.saveAgentProfile = function (asNew) {
 };
 
 window.downloadStudioCanvas = function () {
-  const canvas = document.getElementById("studioCanvas");
+  const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
   const ext = (state.mktSub === "posters" && state.socialExportFormat === "jpg") ? "jpg" : "png";
@@ -4431,7 +4736,7 @@ window.downloadStudioCanvas = function () {
 };
 
 window.copyStudioCanvasToClipboard = async function () {
-  const canvas = document.getElementById("studioCanvas");
+  const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
   if (!canvas) return;
   try {
     const blob = await new Promise(res => canvas.toBlob(res, "image/png", 1.0));
@@ -5274,6 +5579,22 @@ function renderMarketingSection() {
             ${renderSocialDrawerContent()}
           </div>
           <div class="pro-stage">
+            <div class="anim-pill-bar no-print">
+              <span class="anim-bar-label">✨ 5秒动效</span>
+              <div class="anim-mode-group">
+                ${SOCIAL_ANIM_MODES.map(m => `
+                  <button type="button" class="anim-mode-pill ${state.socialAnim === m.id ? "active" : ""}" data-mode="${m.id}" onclick="setSocialAnim('${m.id}')">${m.label}</button>
+                `).join("")}
+              </div>
+              <button type="button" class="anim-replay-btn" onclick="replaySocialAnim()">▶ 重播 5 秒</button>
+              <div class="anim-progress-wrap">
+                <div class="anim-progress-track">
+                  <div id="animProgressFill" class="anim-progress-fill" style="width:${((state.socialAnimElapsed || 5.0) / 5.0) * 100}%"></div>
+                </div>
+                <span id="animTimeLabel" class="anim-time-label">${(state.socialAnimElapsed || 5.0).toFixed(1)}s / 5.0s</span>
+              </div>
+              <button type="button" id="animExportBtn" class="anim-export-btn" ${state.socialAnimRecording ? "disabled" : ""} onclick="exportSocialVideo5s()">${state.socialAnimRecording ? "⏺ 录制中..." : "🎬 导出 5 秒视频"}</button>
+            </div>
             <div class="canvas-frame-wrap zoom-${state.socialZoom || "fit"}">
               <canvas id="studioCanvas"></canvas>
               ${state.socialShowGuides ? `<div class="guide-overlay"><div class="guide-grid-lines"></div></div>` : ""}
