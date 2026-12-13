@@ -937,15 +937,10 @@ function drawIcon(ctx, type, x, y, size, color) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   if (type === "phone") {
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.25, y + size * 0.15);
-    ctx.quadraticCurveTo(x + size * 0.15, y + size * 0.5, x + size * 0.5, y + size * 0.85);
-    ctx.lineTo(x + size * 0.85, y + size * 0.72);
-    ctx.lineTo(x + size * 0.7, y + size * 0.55);
-    ctx.lineTo(x + size * 0.55, y + size * 0.62);
-    ctx.quadraticCurveTo(x + size * 0.38, y + size * 0.45, x + size * 0.45, y + size * 0.3);
-    ctx.lineTo(x + size * 0.3, y + size * 0.12);
-    ctx.stroke();
+    ctx.translate(x, y);
+    ctx.scale(size / 24, size / 24);
+    const p = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
+    ctx.fill(p);
   } else if (type === "email") {
     ctx.strokeRect(x + size * 0.1, y + size * 0.22, size * 0.8, size * 0.56);
     ctx.beginPath();
