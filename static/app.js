@@ -2240,8 +2240,8 @@ function getClassicTheme() {
     footBase: "#3f4d62", footMid: "#48566b", footLeft: ["#5c6b80", "#374457"],
     footText: "#ffffff", footSub: "#e2e8f0", footIcon: "#e2e8f0", footCorner: "rgba(255,255,255,0.82)",
     rentCardBg: "rgba(64,82,107,0.90)", diamondBg: "#1d2b44",
-    leasedTint: ["rgba(48,57,70,0.72)", "rgba(66,75,88,0.58)", "rgba(35,42,52,0.80)"],
-    leasedRib: ["rgba(28,38,56,0.92)", "rgba(36,48,68,0.84)"]
+    leasedTint: ["rgba(81,98,121,0.78)", "rgba(111,128,152,0.62)", "rgba(63,78,99,0.84)"],
+    leasedRib: ["rgba(26,42,70,0.92)", "rgba(56,73,98,0.84)"]
   };
 }
 
