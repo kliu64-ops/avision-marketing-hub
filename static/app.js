@@ -2201,7 +2201,7 @@ function getClassicTheme() {
       cTop: "#0A1E1A", cMid: "#2d4a44", cBot: "#071512",
       ribbonBg: "#061411", ribbonEnd: "rgba(10,30,26,0.85)",
       subBg: "rgba(10,30,26,0.76)", subText: "#ecfdf5",
-      headGrad: ["#ffffff", "#a7f3d0", "#ffffff"],
+      headGrad: ["#ffffff", "#cbd5d0", "#ffffff"],
       footBase: "#0A1E1A", footMid: "#122d27", footLeft: ["#1e423a", "#081714"],
       footText: "#ffffff", footSub: "#d1fae5", footIcon: "#d1fae5", footCorner: "rgba(255,255,255,0.82)",
       rentCardBg: "rgba(16,42,37,0.92)", diamondBg: "#0A1E1A",
@@ -3298,16 +3298,16 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.restore();
 
   const statusText = "COMING SOON";
-  let statusSz = 96;
-  const maxStatusW = 500;
+  let statusSz = 112;
+  const maxStatusW = 680;
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
   let actualStatusW = ctx.measureText(statusText).width;
   if (actualStatusW > maxStatusW) {
-    statusSz = Math.max(48, Math.floor(statusSz * (maxStatusW / actualStatusW)));
+    statusSz = Math.max(58, Math.floor(statusSz * (maxStatusW / actualStatusW)));
     ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
     actualStatusW = ctx.measureText(statusText).width;
   }
-  const leftMaxW = Math.max(260, W - 56 - actualStatusW - 96);
+  const leftMaxW = Math.max(300, W - 56 - actualStatusW - 68);
 
   ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   const csAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
@@ -3320,7 +3320,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.textAlign = "right";
-  ctx.fillText(statusText, W - 56, 146);
+  ctx.fillText(statusText, W - 56, 150);
   ctx.restore();
 
   const photoImg = await loadImage((listing.photos && listing.photos[0]) || "");
