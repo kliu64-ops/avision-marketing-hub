@@ -1129,9 +1129,46 @@ function getSocialMeta(listing, tplOverride) {
   };
 }
 
+function drawPortraitInCircle(ctx, img, cx, cy, r, borderW = 4, borderColor = "#ffffff") {
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.26)";
+  ctx.shadowBlur = Math.round(r * 0.26);
+  ctx.shadowOffsetY = Math.round(r * 0.08);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + borderW, 0, Math.PI * 2);
+  ctx.fillStyle = borderColor;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  if (img) {
+    const ir = img.width / img.height;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (ir > 1) {
+      sw = img.height;
+      sx = (img.width - sw) / 2;
+    } else {
+      sh = img.width;
+      // Top-bias vertical crop so head/forehead is never clipped off
+      sy = Math.round((img.height - sh) * 0.08);
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, cx - r, cy - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}
+
 async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
   if (!state.socialShowAvatar) return;
   const avImg = await loadImage(agent.avatar_data || "");
+  if (avImg) {
+    drawPortraitInCircle(ctx, avImg, cx, cy, r, 4, "#ffffff");
+    return;
+  }
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.22)";
   ctx.shadowBlur = Math.round(r * 0.25);
@@ -1146,9 +1183,7 @@ async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.clip();
-  if (avImg) {
-    drawCoverImage(ctx, avImg, cx - r, cy - r, r * 2, r * 2);
-  } else {
+  {
     const grd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
     grd.addColorStop(0, accent || "#112041");
     grd.addColorStop(1, "#0b3b35");
@@ -3634,24 +3669,13 @@ async function renderClassicComingSoonAgent(canvas, listing, agent, cw) {
     cix += Math.round(24 * scale) + ctx.measureText(it.val).width + Math.round(18 * scale);
   });
 
-  // Bottom-left Agent Portrait Cutout (auto background removal, no box)
+  // Bottom-left Agent Portrait inside clean circle
   const avImg = await loadImage(agent.avatar_data || "");
-  const cutoutImg = avImg ? getPortraitCutout(avImg) : null;
-  if (cutoutImg) {
-    const maxPW = Math.round(318 * scale);
-    const maxPH = Math.round(392 * scale);
-    const ratio = Math.min(maxPW / cutoutImg.width, maxPH / cutoutImg.height);
-    const drawW = Math.round(cutoutImg.width * ratio);
-    const drawH = Math.round(cutoutImg.height * ratio);
-    const pX = Math.round(10 * scale);
-    const pY = H - drawH;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.42)";
-    ctx.shadowBlur = Math.round(18 * scale);
-    ctx.shadowOffsetX = Math.round(4 * scale);
-    ctx.shadowOffsetY = Math.round(-2 * scale);
-    ctx.drawImage(cutoutImg, pX, pY, drawW, drawH);
-    ctx.restore();
+  if (avImg) {
+    const r = Math.round(118 * scale);
+    const cx = Math.round(166 * scale);
+    const cy = H - Math.round(138 * scale);
+    drawPortraitInCircle(ctx, avImg, cx, cy, r, Math.max(4, Math.round(6 * scale)), "#ffffff");
   } else {
     const pW = Math.round(220 * scale);
     const pH = Math.round(220 * scale);
@@ -4750,24 +4774,10 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       const isLeft = side === "left";
       const avImg = await loadImage(ag.avatar_data || "");
       if (avImg) {
-        const maxW = 350, maxH = 440;
-        const sc = Math.min(maxW / avImg.width, maxH / avImg.height);
-        const dw = Math.round(avImg.width * sc), dh = Math.round(avImg.height * sc);
-        const px = isLeft ? 28 : W - dw - 28;
-        const py = footY - dh;
-        ctx.save();
-        roundRectPath(ctx, px + 8, py + 40, dw - 16, dh - 30, 80);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.fill();
-        ctx.restore();
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, W, footY + 2);
-        ctx.clip();
-        ctx.shadowColor = "rgba(0,0,0,0.34)";
-        ctx.shadowBlur = 18;
-        ctx.drawImage(avImg, px, py, dw, dh);
-        ctx.restore();
+        const r = 120;
+        const cx = isLeft ? 186 : W - 186;
+        const cy = footY - r - 18;
+        drawPortraitInCircle(ctx, avImg, cx, cy, r, 7, "#ffffff");
       }
       const bx = isLeft ? 62 : 620;
       const maxNameW = agent2 ? 320 : 640;
@@ -7026,19 +7036,19 @@ function renderApp() {
 (async function init() {
   state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
   state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
-  const needCutoutSync = !localStorage.getItem("avision_cutout_v2");
+  const needOrigSync = !localStorage.getItem("avision_orig_avatar_v3");
   let agentsUpdated = false;
   state.agents.forEach(ag => {
-    if (ag.id === 1 && window.KENNY_AVATAR_DATA_URL && (needCutoutSync || !ag.avatar_data)) {
+    if (ag.id === 1 && window.KENNY_AVATAR_DATA_URL && (needOrigSync || !ag.avatar_data)) {
       ag.avatar_data = window.KENNY_AVATAR_DATA_URL;
       agentsUpdated = true;
-    } else if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name] && (needCutoutSync || !ag.avatar_data)) {
+    } else if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name] && (needOrigSync || !ag.avatar_data)) {
       ag.avatar_data = window.AGENT_AVATARS_DATA[ag.name];
       agentsUpdated = true;
     }
   });
   if (agentsUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
-  if (needCutoutSync) localStorage.setItem("avision_cutout_v2", "1");
+  if (needOrigSync) localStorage.setItem("avision_orig_avatar_v3", "1");
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
