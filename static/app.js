@@ -4859,45 +4859,83 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     });
 
     const rawHl = (listing.highlights || "").split("\n").map(s => s.replace(/\s*[（(]整租[)）]\s*/g, "").trim()).filter(Boolean);
-    const hlItems = rawHl.length ? rawHl.slice(0, 4) : [
+    const hlItems = rawHl.length ? rawHl.slice(0, 6) : [
       `Spacious & Bright Home: This ${listing.beds || 4} bed, ${listing.baths || 4} bath home features bright open-concept living and quality finishes throughout.`,
       `Upgraded Kitchen: Modern cabinetry, stone countertops, and stainless steel appliances, ideal for everyday living and entertaining.`,
       `Functional Layout: Generous principal rooms with abundant natural light and versatile space for work or family.`,
       `Prime Location: Situated in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}, close to top schools, parks, transit, and shopping.`
     ];
-    let hy = 966;
-    const maxW = W - 190;
-    hlItems.forEach(item => {
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath(); ctx.arc(118, hy - 8, 4.5, 0, Math.PI * 2); ctx.fill();
-      const colonIdx = item.indexOf(":") !== -1 ? item.indexOf(":") : item.indexOf("：");
-      const prefix = colonIdx > 0 && colonIdx < 36 ? item.slice(0, colonIdx + 1) + " " : "";
-      const rest = prefix ? item.slice(colonIdx + 1).trim() : item;
-      let line = "", cx = 140, lineNum = 0;
-      if (prefix) {
-        ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillStyle = "#0f172a";
-        ctx.fillText(prefix, cx, hy);
-        cx += ctx.measureText(prefix).width;
-      }
-      ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
-      ctx.fillStyle = "#334155";
-      const tokens = /[\u4e00-\u9fff]/.test(rest) ? rest.split("") : rest.split(/(\s+)/);
-      for (const tok of tokens) {
-        const testW = ctx.measureText(line + tok).width;
-        if (cx + testW > 140 + maxW && line) {
-          ctx.fillText(line, cx, hy);
-          line = tok.trimStart();
-          hy += 34;
-          cx = 140;
-          lineNum++;
-          if (lineNum >= 2) break;
-        } else {
-          line += tok;
+    const zoneTop = 942, zoneBottom = 1200, availH = zoneBottom - zoneTop;
+    const startX = 140, maxW = W - 190;
+
+    const layoutHighlights = (fontSize) => {
+      const lineH = Math.round(fontSize * 1.42);
+      const itemGap = Math.round(fontSize * 0.42);
+      const laidOut = [];
+      let totalH = 0;
+      for (const item of hlItems) {
+        const colonIdx = item.indexOf(":") !== -1 ? item.indexOf(":") : item.indexOf("：");
+        const prefix = colonIdx > 0 && colonIdx < 36 ? item.slice(0, colonIdx + 1) + " " : "";
+        const rest = prefix ? item.slice(colonIdx + 1).trim() : item;
+        let prefixW = 0;
+        if (prefix) {
+          ctx.font = `700 ${fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+          prefixW = ctx.measureText(prefix).width;
         }
+        ctx.font = `400 ${fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+        const tokens = /[\u4e00-\u9fff]/.test(rest) ? rest.split("") : rest.split(/(\s+)/);
+        const lines = [];
+        let curLine = "", curStartOffset = prefixW;
+        for (const tok of tokens) {
+          const testW = ctx.measureText(curLine + tok).width;
+          if (curStartOffset + testW > maxW && curLine) {
+            lines.push({ text: curLine, xOffset: curStartOffset });
+            curLine = tok.trimStart();
+            curStartOffset = 0;
+          } else {
+            curLine += tok;
+          }
+        }
+        if (curLine.trim() || lines.length === 0) {
+          lines.push({ text: curLine, xOffset: curStartOffset });
+        }
+        laidOut.push({ prefix, lines });
+        totalH += lines.length * lineH + itemGap;
       }
-      if (line.trim()) ctx.fillText(line, cx, hy);
-      hy += 44;
+      if (laidOut.length > 0) totalH -= itemGap;
+      return { fontSize, lineH, itemGap, laidOut, totalH };
+    };
+
+    let chosen = layoutHighlights(19);
+    for (let fs = 34; fs >= 19; fs--) {
+      const attempt = layoutHighlights(fs);
+      if (attempt.totalH <= availH) {
+        chosen = attempt;
+        break;
+      }
+    }
+
+    let hy = zoneTop + Math.max(0, Math.round((availH - chosen.totalH) / 2)) + Math.round(chosen.fontSize * 0.85);
+    const dotR = Math.max(4, Math.round(chosen.fontSize * 0.17));
+    chosen.laidOut.forEach(entry => {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(116, hy - Math.round(chosen.fontSize * 0.32), dotR, 0, Math.PI * 2);
+      ctx.fill();
+      if (entry.prefix) {
+        ctx.font = `700 ${chosen.fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(entry.prefix, startX, hy);
+      }
+      ctx.font = `400 ${chosen.fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+      ctx.fillStyle = "#334155";
+      entry.lines.forEach((ln, idx) => {
+        if (hy <= zoneBottom + 8) {
+          ctx.fillText(ln.text, startX + ln.xOffset, hy);
+        }
+        if (idx < entry.lines.length - 1) hy += chosen.lineH;
+      });
+      hy += chosen.lineH + chosen.itemGap;
     });
 
     const img2 = await loadImage(getPhoto(2));
