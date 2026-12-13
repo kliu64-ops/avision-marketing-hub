@@ -5673,11 +5673,19 @@ async function renderSign(canvas, agent, listing) {
     for (let i = 0; i < 6; i++) {
       const cx = 65 + i * 102;
       ctx.save();
-      ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.12 + i * 0.1})` : `rgba(255,255,255,${0.1 + i * 0.08})`;
       ctx.beginPath();
       ctx.moveTo(cx, chevY - 58); ctx.lineTo(cx + 50, chevY - 58); ctx.lineTo(cx + 102, chevY);
       ctx.lineTo(cx + 50, chevY + 58); ctx.lineTo(cx, chevY + 58); ctx.lineTo(cx + 52, chevY);
-      ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     const infoY = type === "vvip_flag" ? 865 : 730;
@@ -5687,29 +5695,37 @@ async function renderSign(canvas, agent, listing) {
     ctx.fillText(agent.name || "Kenny Liu", W - 44, infoY, W - 90);
     ctx.font = "800 28px Impact, 'Arial Narrow', sans-serif";
     ctx.fillText((agent.title || "SALES REPRESENTATIVE").toUpperCase(), W - 44, infoY + 46, W - 90);
-    drawIcon(ctx, "phone", W - 440, infoY + 86, 48, muted);
+
+    const phoneStr = agent.phone || "";
     ctx.font = "900 66px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText(agent.phone || "", W - 44, infoY + 135, 390);
-    drawIcon(ctx, "email", W - 450, infoY + 180, 32, muted);
+    const phoneW = Math.min(ctx.measureText(phoneStr).width, 390);
+    drawIcon(ctx, "phone", W - 44 - phoneW - 56, infoY + 86, 48, muted);
+    ctx.fillText(phoneStr, W - 44, infoY + 135, 390);
+
+    const emailStr = agent.email || "";
     ctx.font = "700 26px -apple-system, sans-serif";
-    ctx.fillText(agent.email || "", W - 44, infoY + 206, 400);
+    const emailW = Math.min(ctx.measureText(emailStr).width, 400);
+    drawIcon(ctx, "email", W - 44 - emailW - 42, infoY + 180, 32, muted);
+    ctx.fillText(emailStr, W - 44, infoY + 206, 400);
     ctx.textAlign = "left";
 
     const bandY = H - 280;
+    const portY = infoY + 250;
     ctx.save();
-    roundRectPath(ctx, 0, infoY + 250, 495, bandY - (infoY + 250), { tl: 0, tr: 165, br: 0, bl: 0 });
-    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(255,255,255,0.22)";
-    ctx.fill(); ctx.restore();
-
+    roundRectPath(ctx, 0, portY, 495, bandY - portY, { tl: 0, tr: 165, br: 0, bl: 0 });
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
     const avatar = await loadImage(agent.avatar_data || "");
-    if (avatar) { drawCoverImage(ctx, avatar, 0, infoY + 230, 470, bandY - (infoY + 230)); }
+    if (avatar) { drawCoverImage(ctx, avatar, 0, portY - 10, 495, bandY - portY + 10); }
+    ctx.restore();
 
     const qrSize = 135, qrX = W - qrSize - 42, qrY = infoY + 245;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
     if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
     else drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
 
-    ctx.fillStyle = isWhite ? "#112041" : "rgba(255,255,255,0.16)";
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
     ctx.fillRect(0, bandY, W, H - bandY);
     drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, "#ffffff", 0.14);
     const logo = getTintedLogo("#ffffff");
@@ -5718,11 +5734,11 @@ async function renderSign(canvas, agent, listing) {
     drawIcon(ctx, "email", 285, bandY + 94, 30, "#ffffff");
     drawIcon(ctx, "pin", 285, bandY + 144, 30, "#ffffff");
     ctx.fillStyle = "#ffffff"; ctx.font = "700 26px -apple-system, sans-serif";
-    ctx.fillText(OFFICE.officeTel, 328, bandY + 68);
+    ctx.fillText("(905) 531-3388", 328, bandY + 68);
     ctx.fillText(OFFICE.fax, 328, bandY + 118);
     ctx.font = "700 20px -apple-system, sans-serif";
     ctx.fillText("7100 WARDEN AVE #1A", 328, bandY + 162);
-    ctx.fillText("MARKHAM, ON L3R8B5", 328, bandY + 188);
+    ctx.fillText("MARKHAM, ON L3R 8B5", 328, bandY + 188);
     ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 13px -apple-system, sans-serif";
     ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 18); ctx.textAlign = "left";
     ctx.restore();
@@ -5750,11 +5766,19 @@ async function renderSign(canvas, agent, listing) {
     for (let i = 0; i < 6; i++) {
       const cx = 65 + i * 130, cy = 555;
       ctx.save();
-      ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.12 + i * 0.1})` : `rgba(255,255,255,${0.1 + i * 0.08})`;
       ctx.beginPath();
       ctx.moveTo(cx, cy - 72); ctx.lineTo(cx + 62, cy - 72); ctx.lineTo(cx + 126, cy);
       ctx.lineTo(cx + 62, cy + 72); ctx.lineTo(cx, cy + 72); ctx.lineTo(cx + 64, cy);
-      ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     ctx.fillStyle = fg; ctx.textAlign = "right";
@@ -5762,30 +5786,33 @@ async function renderSign(canvas, agent, listing) {
     ctx.fillText(agent.name || "Kenny Liu", W - 46, 775, 580);
     ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
     ctx.fillText((agent.title || "BROKER OF RECORD").toUpperCase(), W - 46, 828, 580);
-    drawIcon(ctx, "phone", W - 515, 868, 54, muted);
+    const bPhoneStr = agent.phone || "";
     ctx.font = "900 84px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText(agent.phone || "", W - 46, 922, 460);
+    const bPhoneW = Math.min(ctx.measureText(bPhoneStr).width, 460);
+    drawIcon(ctx, "phone", W - 46 - bPhoneW - 64, 868, 54, muted);
+    ctx.fillText(bPhoneStr, W - 46, 922, 460);
     ctx.textAlign = "left";
 
     const bandY = H - 250;
     ctx.save();
-    roundRectPath(ctx, 0, 1140, 610, bandY - 1140, { tl: 0, tr: 190, br: 0, bl: 0 });
-    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(255,255,255,0.2)";
-    ctx.fill(); ctx.restore();
-
+    roundRectPath(ctx, 0, 1020, 560, bandY - 1020, { tl: 0, tr: 190, br: 0, bl: 0 });
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
     const avatar = await loadImage(agent.avatar_data || "");
-    if (avatar) { drawCoverImage(ctx, avatar, 0, 920, 620, bandY - 920); }
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 1005, 560, bandY - 1005); }
+    ctx.restore();
 
-    const mx = 530;
+    const mx = 548;
     [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
       .filter(x => x.val).forEach((it, idx) => {
-        const iy = 1190 + idx * 78;
+        const iy = 1235 + idx * 78;
         drawIcon(ctx, it.icon, mx, iy, 40, muted);
         ctx.fillStyle = fg; ctx.font = "700 28px Impact, 'Arial Narrow', sans-serif";
         ctx.fillText(it.val, mx + 52, iy + 32, W - mx - 70);
       });
 
-    ctx.fillStyle = isWhite ? "#112041" : "rgba(255,255,255,0.16)";
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
     ctx.fillRect(0, bandY, W, H - bandY);
     drawHalftoneWave(ctx, 0, bandY + 35, W, H - bandY - 35, "#ffffff", 0.14);
     const logo = getTintedLogo("#ffffff");
@@ -5794,11 +5821,11 @@ async function renderSign(canvas, agent, listing) {
     drawIcon(ctx, "email", 310, bandY + 92, 32, "#ffffff");
     drawIcon(ctx, "pin", 310, bandY + 142, 32, "#ffffff");
     ctx.fillStyle = "#ffffff"; ctx.font = "700 26px -apple-system, sans-serif";
-    ctx.fillText(OFFICE.officeTel, 354, bandY + 66);
+    ctx.fillText("(905) 531-3388", 354, bandY + 66);
     ctx.fillText(OFFICE.fax, 354, bandY + 116);
     ctx.font = "700 21px -apple-system, sans-serif";
     ctx.fillText("7100 WARDEN AVE #1A", 354, bandY + 162);
-    ctx.fillText("MARKHAM, ON L3R8B5", 354, bandY + 190);
+    ctx.fillText("MARKHAM, Ontario L3R8B5", 354, bandY + 190);
     const qrSize = 148, qrX = W - qrSize - 38, qrY = bandY + 38;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
     if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
@@ -5829,21 +5856,30 @@ async function renderSign(canvas, agent, listing) {
     for (let i = 0; i < 6; i++) {
       const cx = 125 + i * 160, cy = 565;
       ctx.save();
-      ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.12 + i * 0.1})` : `rgba(255,255,255,${0.1 + i * 0.08})`;
       ctx.beginPath();
       ctx.moveTo(cx, cy - 84); ctx.lineTo(cx + 72, cy - 84); ctx.lineTo(cx + 148, cy);
       ctx.lineTo(cx + 72, cy + 84); ctx.lineTo(cx, cy + 84); ctx.lineTo(cx + 76, cy);
-      ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     const bandY = H - 300;
     ctx.save();
     roundRectPath(ctx, 0, 860, 520, bandY - 860, { tl: 0, tr: 210, br: 0, bl: 0 });
-    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(255,255,255,0.2)";
-    ctx.fill(); ctx.restore();
-
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
     const avatar = await loadImage(agent.avatar_data || "");
-    if (avatar) { drawCoverImage(ctx, avatar, 0, 680, 490, bandY - 680); }
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 845, 520, bandY - 845); }
+    ctx.restore();
 
     const rx = 505;
     ctx.fillStyle = fg;
@@ -5863,7 +5899,7 @@ async function renderSign(canvas, agent, listing) {
         ctx.fillText(it.val, rx + 170, iy + 38, 490);
       });
 
-    ctx.fillStyle = isWhite ? "#112041" : "rgba(255,255,255,0.16)";
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
     ctx.fillRect(0, bandY, W, H - bandY);
     drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, "#ffffff", 0.14);
     const logo = getTintedLogo("#ffffff");
@@ -5872,11 +5908,11 @@ async function renderSign(canvas, agent, listing) {
     drawIcon(ctx, "email", 400, bandY + 106, 38, "#ffffff");
     drawIcon(ctx, "pin", 400, bandY + 162, 38, "#ffffff");
     ctx.fillStyle = "#ffffff"; ctx.font = "700 30px -apple-system, sans-serif";
-    ctx.fillText(OFFICE.officeTel, 452, bandY + 78);
+    ctx.fillText("(905) 531-3388", 452, bandY + 78);
     ctx.fillText(OFFICE.fax, 452, bandY + 134);
     ctx.font = "700 24px -apple-system, sans-serif";
     ctx.fillText("7100 WARDEN AVE #1A", 452, bandY + 186);
-    ctx.fillText("MARKHAM, ON L3R8B5", 452, bandY + 218);
+    ctx.fillText("MARKHAM, Ontario L3R8B5", 452, bandY + 218);
     const qrSize = 180, qrX = W - qrSize - 46, qrY = bandY + 42;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
     if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
@@ -6002,48 +6038,85 @@ async function renderSign(canvas, agent, listing) {
   }
 
   if (type === "oh_signin") {
-    const W = 1275, H = 1650;
+    const W = 1650, H = 1275;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
 
-    const logo = getTintedLogo("#111111");
-    if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 86, 75, lw, lh); }
+    const hdrBg = state.signColorway === "white" ? "#112041" : cw.primary;
+    ctx.fillStyle = hdrBg; ctx.fillRect(0, 0, W, 245);
 
-    ctx.fillStyle = "#111111"; ctx.textAlign = "right";
-    ctx.font = "900 72px 'Montserrat', 'Arial Black', sans-serif";
-    ctx.fillText("OPEN HOUSE", W - 86, 135);
-    ctx.fillText("SIGN IN", W - 86, 212);
-    ctx.textAlign = "left";
-
-    ctx.font = "600 26px -apple-system, sans-serif";
-    ctx.fillText(`Address:  ${listing.address || ""}`, 86, 286);
-    ctx.fillText(`Date:  ${new Date().toLocaleDateString("en-CA")}`, 790, 286);
-    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(205, 294); ctx.lineTo(750, 294); ctx.moveTo(870, 294); ctx.lineTo(W - 86, 294); ctx.stroke();
-
-    const tx = 86, ty = 345, tw = W - 172, rowH = 92, rows = 13;
-    const cols = [0, 220, 440, 740, 960, tw];
-    const headers = ["FIRST NAME", "LAST NAME", "EMAIL", "PHONE", "WITH AGENT?"];
-    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(tx, ty, tw, 64);
-    ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
-    ctx.strokeRect(tx, ty, tw, 64 + rows * rowH);
-    for (let c = 1; c < cols.length - 1; c++) {
-      ctx.beginPath(); ctx.moveTo(tx + cols[c], ty); ctx.lineTo(tx + cols[c], ty + 64 + rows * rowH); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, 245); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.11)";
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 24; i++) {
+      ctx.beginPath();
+      ctx.moveTo(580 + i * 26, 260);
+      ctx.bezierCurveTo(850 + i * 18, 90, 1280 + i * 24, 210, W + 60, -10 + i * 14);
+      ctx.stroke();
     }
-    ctx.fillStyle = "#111111"; ctx.font = "800 20px -apple-system, sans-serif"; ctx.textAlign = "center";
-    headers.forEach((h, i) => ctx.fillText(h, tx + (cols[i] + cols[i + 1]) / 2, ty + 40));
+    ctx.restore();
+
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 76, 54, lw, lh); }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(615, 76, 4, 94);
+
+    ctx.font = "900 72px 'Montserrat', 'Arial Black', sans-serif";
+    ctx.fillText("OPEN HOUSE", 705, 118);
+    ctx.fillText("SIGN IN", 705, 198);
+
+    const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+    barGrad.addColorStop(0, "#2f3d56");
+    barGrad.addColorStop(0.82, "#4d5768");
+    barGrad.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = barGrad; ctx.fillRect(0, 245, W, 22);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "italic 700 40px -apple-system, sans-serif";
+    ctx.fillText("Address:", 76, 336);
+    ctx.fillText("Date:", 1090, 336);
+    if (listing.address) {
+      ctx.font = "600 32px -apple-system, sans-serif";
+      ctx.fillText(listing.address, 268, 334, 720);
+    }
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(256, 342); ctx.lineTo(990, 342); ctx.moveTo(1216, 342); ctx.lineTo(W - 76, 342); ctx.stroke();
+
+    const tx = 76, ty = 382, tw = W - 152, headH = 74, rowH = 78, rows = 9;
+    const cols = [0, 298, 596, 956, 1200, tw];
+    const headers = ["FIRST NAME", "LAST NAME", "EMAIL", "PHONE", "WITH AGENT?"];
+
+    ctx.fillStyle = "#4d5768"; ctx.fillRect(tx, ty, tw, headH);
+    for (let r = 0; r < rows; r++) {
+      const ry = ty + headH + r * rowH;
+      ctx.fillStyle = r % 2 === 1 ? "#d5d8de" : "#ffffff";
+      ctx.fillRect(tx, ry, tw, rowH);
+    }
+
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.2;
+    ctx.strokeRect(tx, ty, tw, headH + rows * rowH);
+    for (let c = 1; c < cols.length - 1; c++) {
+      ctx.beginPath(); ctx.moveTo(tx + cols[c], ty); ctx.lineTo(tx + cols[c], ty + headH + rows * rowH); ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 28px 'Montserrat', 'Arial Black', sans-serif"; ctx.textAlign = "center";
+    headers.forEach((h, i) => ctx.fillText(h, tx + (cols[i] + cols[i + 1]) / 2, ty + 47));
     ctx.textAlign = "left";
 
     for (let r = 0; r < rows; r++) {
-      const ry = ty + 64 + r * rowH;
+      const ry = ty + headH + r * rowH;
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(tx, ry); ctx.lineTo(tx + tw, ry); ctx.stroke();
       const ax = tx + cols[4];
-      ctx.strokeRect(ax + 18, ry + 34, 22, 22);
-      ctx.strokeRect(ax + 86, ry + 34, 22, 22);
-      ctx.font = "600 17px -apple-system, sans-serif"; ctx.fillStyle = "#334155";
-      ctx.fillText("YES", ax + 45, ry + 51);
-      ctx.fillText("NO", ax + 113, ry + 51);
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(ax + 30, ry + 20, 38, 38);
+      ctx.strokeRect(ax + 168, ry + 20, 38, 38);
+      ctx.font = "700 22px -apple-system, sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText("YES", ax + 84, ry + 47);
+      ctx.fillText("NO", ax + 222, ry + 47);
     }
     return;
   }
@@ -6053,48 +6126,85 @@ async function renderSign(canvas, agent, listing) {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
     const isFront = (state.doorHangerSide || "front") === "front";
-    const bg = state.signColorway === "white" ? "#ffffff" : cw.primary;
-    const fg = state.signColorway === "white" ? "#112041" : "#ffffff";
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const bandBg = state.signColorway === "white" ? "#112041" : cw.primary;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "#f1f5f9";
-    ctx.beginPath(); ctx.arc(W / 2, 165, 92, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W / 2 + 92, 165); ctx.lineTo(W, 165); ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 635);
+    ctx.quadraticCurveTo(W / 2, 815, 0, 635);
+    ctx.closePath();
+    ctx.fillStyle = bandBg;
+    ctx.fill();
+    ctx.clip();
 
-    const logoTop = getTintedLogo(fg);
-    if (logoTop) { const lh = 96, lw = (logoTop.width / logoTop.height) * lh; ctx.drawImage(logoTop, (W - lw) / 2, 340, lw, lh); }
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath(); ctx.arc(40, 150, 420, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = fg;
+    ctx.fillStyle = "#525252";
+    ctx.beginPath(); ctx.arc(W / 2, 290, 148, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 4; ctx.stroke();
+
+    const logoTop = getTintedLogo("#ffffff");
+    if (logoTop) { const lh = 104, lw = (logoTop.width / logoTop.height) * lh; ctx.drawImage(logoTop, (W - lw) / 2, 515, lw, lh); }
+    ctx.restore();
+
+    const drawDoubleLinesAmp = (cy) => {
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(125, cy - 10); ctx.lineTo(325, cy - 10);
+      ctx.moveTo(125, cy + 8); ctx.lineTo(325, cy + 8);
+      ctx.moveTo(425, cy - 10); ctx.lineTo(625, cy - 10);
+      ctx.moveTo(425, cy + 8); ctx.lineTo(625, cy + 8);
+      ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.textAlign = "center";
+      ctx.font = "900 54px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("&", W / 2, cy + 18);
+    };
+
+    ctx.fillStyle = "#1e293b"; ctx.textAlign = "center";
     if (isFront) {
-      ctx.textAlign = "center";
-      ctx.font = "800 56px 'Montserrat', sans-serif"; ctx.fillText("PLEASE", W / 2, 575);
-      ctx.font = "900 105px 'Montserrat', 'Arial Black', sans-serif"; ctx.fillText("COME IN!", W / 2, 695);
-      ctx.font = "700 84px 'Georgia', serif"; ctx.fillText("&", W / 2, 815);
-      ctx.font = "800 62px 'Montserrat', sans-serif"; ctx.fillText("ENJOY THE", W / 2, 925);
-      ctx.font = "900 82px 'Montserrat', 'Arial Black', sans-serif"; ctx.fillText("OPEN HOUSE", W / 2, 1025);
+      ctx.font = "italic 900 94px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("PLEASE", W / 2, 920);
+      ctx.font = "900 165px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("COME IN!", W / 2, 1082);
+      drawDoubleLinesAmp(1132);
+      ctx.font = "900 84px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("ENJOY THE", W / 2, 1245);
+      ctx.font = "900 128px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN HOUSE", W / 2, 1380);
     } else {
-      ctx.textAlign = "center";
+      ctx.font = "900 128px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN HOUSE", W / 2, 935);
       ctx.font = "900 82px 'Montserrat', 'Arial Black', sans-serif";
-      ctx.fillText("OPEN HOUSE", W / 2, 590);
-      ctx.font = "800 66px 'Montserrat', sans-serif";
-      ctx.fillText("IN PROGRESS", W / 2, 680);
-      ctx.font = "700 56px 'Montserrat', sans-serif";
-      ctx.fillText("PLEASE COME", W / 2, 835);
-      ctx.font = "900 92px 'Montserrat', 'Arial Black', sans-serif";
-      ctx.fillText("RIGHT IN!", W / 2, 955);
+      ctx.fillText("IN PROGRESS", W / 2, 1042);
+      drawDoubleLinesAmp(1115);
+      ctx.font = "900 72px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("PLEASE COME", W / 2, 1230);
+      ctx.font = "900 148px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("RIGHT IN!", W / 2, 1378);
     }
     ctx.textAlign = "left";
 
-    const logoBot = getTintedLogo(fg);
-    if (logoBot) { const lh = 105, lw = (logoBot.width / logoBot.height) * lh; ctx.drawImage(logoBot, (W - lw) / 2, 1295, lw, lh); }
-    ctx.fillStyle = fg; ctx.textAlign = "center";
-    ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText("Avision Home Realty Inc.", W / 2, 1485);
-    ctx.font = "500 28px -apple-system, sans-serif";
-    ctx.fillText("Tel: 905-531-3388", W / 2, 1550);
-    ctx.fillText("1A-7100 Warden Ave", W / 2, 1605);
-    ctx.fillText("Markham, ON L3R 8B5", W / 2, 1650);
-    ctx.textAlign = "left";
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 1565);
+    ctx.quadraticCurveTo(W / 2, 1385, W, 1565);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = bandBg; ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath(); ctx.arc(W - 80, H - 10, 340, 0, Math.PI * 2); ctx.fill();
+
+    const logoBot = getTintedLogo("#ffffff");
+    if (logoBot) { const lh = 132, lw = (logoBot.width / logoBot.height) * lh; ctx.drawImage(logoBot, 76, 1575, lw, lh); }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 32px -apple-system, sans-serif";
+    ctx.fillText("Avision Home Realty Inc.", 268, 1575);
+    ctx.fillText("Tel: 905-531-3388", 268, 1625);
+    ctx.fillText("1A-7100 Warden Ave", 268, 1675);
+    ctx.fillText("Markham, ON L3R 8B5", 268, 1725);
+    ctx.restore();
     return;
   }
 
@@ -6998,50 +7108,59 @@ function renderDrawerContent() {
     `;
   }
   if (state.mktSub === "signs") {
+    const signGroups = [
+      ["路牌 & 挂牌", [
+        ["for_sale_sign", "For Sale 竖版"],
+        ["for_sale_square", "For Sale 方版"],
+        ["oh_a_frame", "Open House A-Frame"],
+        ["oh_lawn", "Open House 草地牌"],
+        ["rider", "Rider 顶部挂牌"]
+      ]],
+      ["刀旗 & VVIP 展架", [
+        ["feather_flag", "Open House 刀旗"],
+        ["vvip_flag", "VVIP 楼花刀旗"],
+        ["vvip_banner", "VVIP 展架易拉宝"],
+        ["vvip_sandwich", "VVIP A-Frame"]
+      ]],
+      ["Open House 现场 & 文件夹", [
+        ["remove_shoes", "请脱鞋提示牌"],
+        ["no_toilet", "勿用洗手间"],
+        ["lights_on", "请保持开灯"],
+        ["oh_signin", "访客签到表"],
+        ["door_hanger", "门挂 Door Hanger"],
+        ["presentation_folder", "展示文件夹"]
+      ]]
+    ];
     return `
       <div class="drawer-heading">🪧 官方原版路牌、旗帜 & 现场物料</div>
-      <div class="fg"><label>物料版式（Google Drive 1:1 复刻）</label>
-        <select class="inp" onchange="state.signType=this.value; if(this.value==='vvip_flag'||this.value==='vvip_banner'||this.value==='vvip_sandwich'){state.signHeadline='VVIP SALES EVENT';} else if(this.value==='oh_a_frame'||this.value==='oh_lawn'||this.value==='feather_flag'){state.signHeadline='OPEN HOUSE';} renderApp();">
-          <optgroup label="路牌 & 挂牌">
-            <option value="for_sale_sign" ${state.signType === "for_sale_sign" ? "selected" : ""}>For Sale Sign 竖版 (3:4)</option>
-            <option value="for_sale_square" ${state.signType === "for_sale_square" ? "selected" : ""}>For Sale Square 方版 (1:1)</option>
-            <option value="oh_a_frame" ${state.signType === "oh_a_frame" ? "selected" : ""}>Open House A-Frame (2:3)</option>
-            <option value="oh_lawn" ${state.signType === "oh_lawn" ? "selected" : ""}>Open House Lawn 草地横牌</option>
-            <option value="rider" ${state.signType === "rider" ? "selected" : ""}>Rider 顶部挂牌 (3款官方版)</option>
-          </optgroup>
-          <optgroup label="刀旗 & VVIP 展架">
-            <option value="feather_flag" ${state.signType === "feather_flag" ? "selected" : ""}>Open House 刀旗 Feather Flag (1:3)</option>
-            <option value="vvip_flag" ${state.signType === "vvip_flag" ? "selected" : ""}>VVIP 楼花刀旗 Feather Flag (1:3)</option>
-            <option value="vvip_banner" ${state.signType === "vvip_banner" ? "selected" : ""}>VVIP 展架易拉宝 Banner</option>
-            <option value="vvip_sandwich" ${state.signType === "vvip_sandwich" ? "selected" : ""}>VVIP A-Frame 路牌</option>
-          </optgroup>
-          <optgroup label="Open House 现场物料 & 文件夹">
-            <option value="remove_shoes" ${state.signType === "remove_shoes" ? "selected" : ""}>请脱鞋提示牌 Remove Shoes (4色)</option>
-            <option value="no_toilet" ${state.signType === "no_toilet" ? "selected" : ""}>请勿使用洗手间 Do Not Use Toilet</option>
-            <option value="lights_on" ${state.signType === "lights_on" ? "selected" : ""}>请保持开灯 Leave Lights On</option>
-            <option value="oh_signin" ${state.signType === "oh_signin" ? "selected" : ""}>Open House 访客签到表 (US Letter)</option>
-            <option value="door_hanger" ${state.signType === "door_hanger" ? "selected" : ""}>Open House 门挂 Door Hanger</option>
-            <option value="presentation_folder" ${state.signType === "presentation_folder" ? "selected" : ""}>公司展示文件夹封面 Folder (4色)</option>
-          </optgroup>
-        </select>
-      </div>
+      ${signGroups.map(([grp, items]) => `
+        <div class="fg"><label>${grp}</label>
+          <div class="colorway-pills">
+            ${items.map(([k, lbl]) => `<button class="color-pill ${state.signType === k ? "active" : ""}" onclick="state.signType='${k}'; if('${k}'==='vvip_flag'||'${k}'==='vvip_banner'||'${k}'==='vvip_sandwich'){state.signHeadline='VVIP SALES EVENT';} else if('${k}'==='oh_a_frame'||'${k}'==='oh_lawn'||'${k}'==='feather_flag'){state.signHeadline='OPEN HOUSE';} renderApp();">${lbl}</button>`).join("")}
+          </div>
+        </div>
+      `).join("")}
       ${state.signType === "rider" ? `
-        <div class="fg"><label>Rider 设计款式（Google Drive 1:1 复刻）</label>
-          <select class="inp" onchange="state.riderStyle=this.value; if(this.value==='red_open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2PM-4PM';} else if(this.value==='red_sold_diamond'){state.signHeadline='SOLD';} renderApp();">
-            <option value="branded" ${state.riderStyle === "branded" ? "selected" : ""}>官方镶框 Logo 版 (5色 · Open House / Coming Soon / Sold)</option>
-            <option value="red_open_house" ${state.riderStyle === "red_open_house" ? "selected" : ""}>经典大红 Open House 横条 (4:1)</option>
-            <option value="red_sold_diamond" ${state.riderStyle === "red_sold_diamond" ? "selected" : ""}>菱格金线大红 SOLD 横幅</option>
-          </select>
+        <div class="fg"><label>Rider 设计款式</label>
+          <div class="colorway-pills">
+            ${[
+              ["branded", "官方镶框 Logo 版 (5色)"],
+              ["red_open_house", "大红 Open House 横条"],
+              ["red_sold_diamond", "菱格金线大红 SOLD"]
+            ].map(([k, lbl]) => `<button class="color-pill ${state.riderStyle === k ? "active" : ""}" onclick="state.riderStyle='${k}'; if('${k}'==='red_open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2PM-4PM';} else if('${k}'==='red_sold_diamond'){state.signHeadline='SOLD';} renderApp();">${lbl}</button>`).join("")}
+          </div>
         </div>
         ${state.riderStyle === "branded" ? `
           <div class="fg"><label>Rider 文案预设</label>
-            <select class="inp" onchange="state.riderPreset=this.value; if(this.value==='open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2-4PM';} else if(this.value==='coming_soon'){state.signHeadline='COMING SOON';} else if(this.value==='sold_firm'){state.signHeadline='SOLD FIRM';} else if(this.value==='sold_over_asking'){state.signHeadline='SOLD OVER ASKING';} renderApp();">
-              <option value="open_house" ${state.riderPreset === "open_house" ? "selected" : ""}>OPEN HOUSE + 时间</option>
-              <option value="coming_soon" ${state.riderPreset === "coming_soon" ? "selected" : ""}>COMING SOON</option>
-              <option value="sold_firm" ${state.riderPreset === "sold_firm" ? "selected" : ""}>SOLD FIRM</option>
-              <option value="sold_over_asking" ${state.riderPreset === "sold_over_asking" ? "selected" : ""}>SOLD OVER ASKING</option>
-              <option value="custom" ${state.riderPreset === "custom" ? "selected" : ""}>自定义标题</option>
-            </select>
+            <div class="colorway-pills">
+              ${[
+                ["open_house", "OPEN HOUSE", "OPEN HOUSE", "Sat & Sun 2-4PM"],
+                ["coming_soon", "COMING SOON", "COMING SOON", ""],
+                ["sold_firm", "SOLD FIRM", "SOLD FIRM", ""],
+                ["sold_over_asking", "SOLD OVER ASKING", "SOLD OVER ASKING", ""],
+                ["custom", "自定义", "", ""]
+              ].map(([k, lbl, hl, sl]) => `<button class="color-pill ${state.riderPreset === k ? "active" : ""}" onclick="state.riderPreset='${k}'; if('${hl}'){state.signHeadline='${hl}';} if('${k}'==='open_house'){state.riderSubline='${sl}';} renderApp();">${lbl}</button>`).join("")}
+            </div>
           </div>
           ${(state.riderPreset === "open_house" || state.riderPreset === "custom") ? `
             ${state.riderPreset === "custom" ? `<div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>` : ""}
