@@ -104,6 +104,13 @@ const OFFICIAL_ASSETS = [
   { category: "oh_a_frame", filename: "oh_a_frame_02.jpg", url: "../design_assets/oh_a_frame/oh_a_frame_02.jpg" },
   { category: "oh_lawn", filename: "openhouse_lawn_01.jpg", url: "../design_assets/oh_lawn/openhouse_lawn_01.jpg" },
   { category: "rider", filename: "rider_01.jpg", url: "../design_assets/rider/rider_01.jpg" },
+  { category: "rider", filename: "rider_open_house.jpg", url: "../design_assets/rider/rider_open_house.jpg" },
+  { category: "rider", filename: "rider_coming_soon.jpg", url: "../design_assets/rider/rider_coming_soon.jpg" },
+  { category: "rider", filename: "rider_sold_firm.jpg", url: "../design_assets/rider/rider_sold_firm.jpg" },
+  { category: "rider", filename: "rider_sold_over_asking.jpg", url: "../design_assets/rider/rider_sold_over_asking.jpg" },
+  { category: "rider", filename: "open_house_rider_01.jpg", url: "../design_assets/rider/open_house_rider_01.jpg" },
+  { category: "rider", filename: "open_house_rider_02.jpg", url: "../design_assets/rider/open_house_rider_02.jpg" },
+  { category: "rider", filename: "open_house_rider_03.jpg", url: "../design_assets/rider/open_house_rider_03.jpg" },
   { category: "wechat", filename: "wechat_moment_01.jpg", url: "../design_assets/wechat/wechat_moment_01.jpg" },
   { category: "wechat", filename: "wechat_moment_02.jpg", url: "../design_assets/wechat/wechat_moment_02.jpg" },
   { category: "social", filename: "comingSoon_avision_wechat.png", url: "../design_assets/social/comingSoon_avision_wechat.png" },
@@ -667,6 +674,10 @@ const state = {
   signColorway: "blue",
   signHeadline: "FOR SALE",
   ohDirection: "right",
+  riderStyle: "branded",
+  riderPreset: "open_house",
+  riderSubline: "Sat & Sun 2-4PM",
+  riderColorway: "blue",
 
   undoStack: [],
   logoImg: null,
@@ -5419,20 +5430,125 @@ async function renderSign(canvas, agent, listing) {
   const type = state.signType;
 
   if (type === "rider") {
-    const W = 1600, H = 450;
+    const rStyle = state.riderStyle || "branded";
+    const rPreset = state.riderPreset || "open_house";
+    const rSub = (state.riderSubline !== undefined ? state.riderSubline : "Sat & Sun 2-4PM").trim();
+    const rHead = (state.signHeadline || "OPEN HOUSE").toUpperCase().trim();
+
+    if (rStyle === "red_open_house") {
+      const W = 1600, H = 400;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#be1920";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "900 175px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rHead || "OPEN HOUSE", W / 2, 206);
+      ctx.font = "800 94px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rSub || "Sat & Sun 2PM-4PM", W / 2, 332);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    if (rStyle === "red_sold_diamond") {
+      const W = 1600, H = 560;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#d91b24";
+      ctx.fillRect(0, 0, W, H);
+      // Bottom diamond lattice pattern
+      ctx.save();
+      for (let gx = 40; gx < W; gx += 76) {
+        for (let row = 0; row < 4; row++) {
+          const gy = 345 + row * 56;
+          const r = 18;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - r); ctx.lineTo(gx + r, gy); ctx.lineTo(gx, gy + r); ctx.lineTo(gx - r, gy);
+          ctx.closePath();
+          if (row % 2 === 1) {
+            ctx.fillStyle = "rgba(155, 12, 20, 0.55)";
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = "rgba(155, 12, 20, 0.65)";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        }
+      }
+      // Gold/cream corner curves
+      ctx.strokeStyle = "rgba(255, 224, 178, 0.72)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 210); ctx.quadraticCurveTo(95, 420, 225, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 275); ctx.quadraticCurveTo(135, 420, 315, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W, 210); ctx.quadraticCurveTo(W - 95, 420, W - 225, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W, 275); ctx.quadraticCurveTo(W - 135, 420, W - 315, H); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "900 310px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("SOLD", W / 2, 388);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    // Official Branded Bordered Rider (white / blue / green / darkGreen / red)
+    const W = 1600, H = 720;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const bg = cw.primary === "#ffffff" ? "#ffffff" : cw.primary;
-    const fg = bg === "#ffffff" ? "#112041" : "#ffffff";
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    drawHalftoneWave(ctx, 0, 260, W, 190, cw.secondary, 0.18);
-    const logo = getTintedLogo(fg);
-    if (logo) { const lh = 210, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 120, lw, lh); }
-    ctx.fillStyle = fg; ctx.textAlign = "center";
-    ctx.font = "900 120px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText((state.signHeadline || "OPEN HOUSE").toUpperCase(), W / 2 + 60, 200);
-    ctx.font = "700 44px -apple-system, sans-serif";
-    ctx.fillText(`${agent.name}  ·  ${agent.phone}`, W / 2 + 60, 300);
+    const rColorMap = {
+      white: { bg: "#ffffff", fg: "#0f172a" },
+      blue: { bg: "#112041", fg: "#ffffff" },
+      green: { bg: "#323a38", fg: "#ffffff" },
+      darkGreen: { bg: "#0e241f", fg: "#ffffff" },
+      red: { bg: "#c80000", fg: "#ffffff" }
+    };
+    const rc = rColorMap[state.riderColorway] || rColorMap.blue;
+    ctx.fillStyle = rc.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const bx = 58, by = 195, bw = W - 116, bh = H - 245;
+    ctx.strokeStyle = rc.fg;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    const mark = getTintedLogoMark(rc.fg) || getTintedLogo(rc.fg);
+    if (mark) {
+      const lh = 235;
+      const lw = (mark.width / mark.height) * lh;
+      const lx = (W - lw) / 2;
+      const ly = 36;
+      ctx.fillStyle = rc.bg;
+      ctx.fillRect(lx - 14, by - 10, lw + 28, 20);
+      ctx.drawImage(mark, lx, ly, lw, lh);
+    }
+
+    ctx.fillStyle = rc.fg;
+    ctx.textAlign = "center";
+    if (rPreset === "sold_over_asking" || (rPreset === "custom" && rHead.includes("OVER ASKING"))) {
+      ctx.font = "italic 900 172px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("SOLD", W / 2 - 15, 515);
+      ctx.textAlign = "left";
+      ctx.font = "italic 900 72px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("OVER", W / 2 + 25, 435);
+      ctx.fillText("ASKING", W / 2 + 125, 515);
+    } else if (rPreset === "open_house" || (rPreset === "custom" && rSub)) {
+      ctx.font = "italic 900 128px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rPreset === "open_house" ? "OPEN HOUSE" : rHead, W / 2, 425);
+      ctx.font = "700 66px 'Montserrat', 'Arial', sans-serif";
+      ctx.fillText(rSub || "Sat & Sun 2-4PM", W / 2, 520);
+    } else {
+      const txt = rPreset === "coming_soon" ? "COMING SOON" : (rPreset === "sold_firm" ? "SOLD FIRM" : rHead);
+      let fs = 148;
+      ctx.font = `italic 900 ${fs}px 'Montserrat', 'Arial Black', sans-serif`;
+      while (ctx.measureText(txt).width > bw - 120 && fs > 64) {
+        fs -= 6;
+        ctx.font = `italic 900 ${fs}px 'Montserrat', 'Arial Black', sans-serif`;
+      }
+      ctx.fillText(txt, W / 2, 475);
+    }
     ctx.textAlign = "left";
     return;
   }
@@ -6304,21 +6420,68 @@ function renderDrawerContent() {
           <option value="rider" ${state.signType === "rider" ? "selected" : ""}>Rider 顶部挂牌</option>
         </select>
       </div>
-      ${(state.signType === "oh_a_frame" || state.signType === "oh_lawn") ? `
+      ${state.signType === "rider" ? `
+        <div class="fg"><label>Rider 设计款式（Google Drive 1:1 复刻）</label>
+          <select class="inp" onchange="state.riderStyle=this.value; if(this.value==='red_open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2PM-4PM';} else if(this.value==='red_sold_diamond'){state.signHeadline='SOLD';} renderApp();">
+            <option value="branded" ${state.riderStyle === "branded" ? "selected" : ""}>官方镶框 Logo 版 (5色 · Open House / Coming Soon / Sold)</option>
+            <option value="red_open_house" ${state.riderStyle === "red_open_house" ? "selected" : ""}>经典大红 Open House 横条 (4:1)</option>
+            <option value="red_sold_diamond" ${state.riderStyle === "red_sold_diamond" ? "selected" : ""}>菱格金线大红 SOLD 横幅</option>
+          </select>
+        </div>
+        ${state.riderStyle === "branded" ? `
+          <div class="fg"><label>Rider 文案预设</label>
+            <select class="inp" onchange="state.riderPreset=this.value; if(this.value==='open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2-4PM';} else if(this.value==='coming_soon'){state.signHeadline='COMING SOON';} else if(this.value==='sold_firm'){state.signHeadline='SOLD FIRM';} else if(this.value==='sold_over_asking'){state.signHeadline='SOLD OVER ASKING';} renderApp();">
+              <option value="open_house" ${state.riderPreset === "open_house" ? "selected" : ""}>OPEN HOUSE + 时间</option>
+              <option value="coming_soon" ${state.riderPreset === "coming_soon" ? "selected" : ""}>COMING SOON</option>
+              <option value="sold_firm" ${state.riderPreset === "sold_firm" ? "selected" : ""}>SOLD FIRM</option>
+              <option value="sold_over_asking" ${state.riderPreset === "sold_over_asking" ? "selected" : ""}>SOLD OVER ASKING</option>
+              <option value="custom" ${state.riderPreset === "custom" ? "selected" : ""}>自定义标题</option>
+            </select>
+          </div>
+          ${(state.riderPreset === "open_house" || state.riderPreset === "custom") ? `
+            ${state.riderPreset === "custom" ? `<div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>` : ""}
+            <div class="fg"><label>副标题 / 看房时间</label><input class="inp" value="${state.riderSubline}" onfocus="pushUndo()" oninput="state.riderSubline=this.value; renderActiveStudioCanvas();" /></div>
+          ` : ""}
+          <div class="fg"><label>官方 5 色配色</label>
+            <div class="colorway-pills">
+              ${[
+                ["white", "Pure White", "#ffffff"],
+                ["blue", "Navy Blue", "#112041"],
+                ["green", "Charcoal Green", "#323a38"],
+                ["darkGreen", "Deep Forest", "#0e241f"],
+                ["red", "Classic Red", "#c80000"]
+              ].map(([k, n, hex]) => `<button class="color-pill ${state.riderColorway === k ? "active" : ""}" onclick="state.riderColorway='${k}'; renderApp();"><span class="swatch" style="background:${hex};"></span>${n}</button>`).join("")}
+            </div>
+          </div>
+        ` : state.riderStyle === "red_open_house" ? `
+          <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
+          <div class="fg"><label>看房时间预设</label>
+            <div class="colorway-pills">
+              ${["Sat & Sun 2PM-4PM", "Sat & Sun 2PM-5PM", "Sat & Sun 1PM-5PM"].map(t => `<button class="color-pill ${state.riderSubline === t ? "active" : ""}" onclick="state.riderSubline='${t}'; renderApp();">${t.replace("Sat & Sun ", "")}</button>`).join("")}
+            </div>
+          </div>
+          <div class="fg"><label>自定义时间</label><input class="inp" value="${state.riderSubline}" onfocus="pushUndo()" oninput="state.riderSubline=this.value; renderActiveStudioCanvas();" /></div>
+        ` : ``}
+      ` : (state.signType === "oh_a_frame" || state.signType === "oh_lawn") ? `
         <div class="fg"><label>箭头方向</label>
           <div class="colorway-pills">
             <button class="color-pill ${state.ohDirection === "right" ? "active" : ""}" onclick="state.ohDirection='right'; renderApp();">向右 &gt;&gt;&gt;</button>
             <button class="color-pill ${state.ohDirection === "left" ? "active" : ""}" onclick="state.ohDirection='left'; renderApp();">向左 &lt;&lt;&lt;</button>
           </div>
         </div>
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
+        </div>
       ` : `
         <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
-      `}
-      <div class="fg"><label>官方 4 色配色</label>
-        <div class="colorway-pills">
-          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
         </div>
-      </div>
+      `}
     `;
   }
   return `<div class="drawer-heading">工具面板</div>`;
