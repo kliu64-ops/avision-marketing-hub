@@ -4662,14 +4662,36 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
   const photos = listing.photos || [];
   const getPhoto = (idx) => photos.length ? photos[idx % photos.length] : "";
 
-  if (state.brochurePage === 1) {
+  const drawBottomWaves = () => {
     ctx.save();
-    ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-    ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(360, 480); ctx.lineTo(360, 1250); ctx.lineTo(0, 1250); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "rgba(100, 116, 139, 0.08)";
-    ctx.beginPath(); ctx.moveTo(640, 0); ctx.lineTo(820, 0); ctx.lineTo(660, 320); ctx.lineTo(540, 320); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, H - 60 + i * 12);
+      ctx.bezierCurveTo(W * 0.32, H - 110 + i * 10, W * 0.68, H - 10 + i * 10, W, H - 70 + i * 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  if (state.brochurePage === 1) {
+    // Architectural background accents (top diagonal stripes + left bevel slab)
+    ctx.save();
+    ctx.fillStyle = "rgba(203, 213, 225, 0.35)";
+    for (let s = 0; s < 3; s++) {
+      const sx = 630 + s * 64;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0); ctx.lineTo(sx + 34, 0); ctx.lineTo(sx - 96, 220); ctx.lineTo(sx - 130, 220);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+    ctx.beginPath(); ctx.moveTo(0, 140); ctx.lineTo(130, 240); ctx.lineTo(130, 1252); ctx.lineTo(0, 1252); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 1252, W, 110);
     ctx.restore();
 
+    // Hero Photo
     const heroImg = await loadImage(getPhoto(0));
     ctx.save();
     ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
@@ -4680,6 +4702,7 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.restore();
     drawCoverImage(ctx, heroImg, 128, 184, 996, 1068, "Hero Property Photo");
 
+    // Top Metallic Silver Floating Banner
     ctx.save();
     ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
     ctx.shadowBlur = 22;
@@ -4699,6 +4722,7 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     drawFittedText(ctx, cityTitle, 130, 224, 740, sz => `700 ${sz}px -apple-system, 'Helvetica Neue', sans-serif`, 54, 30);
     drawBrochureChevrons(ctx, 520, 250, 7, "right", 34, "#64748b");
 
+    // Top-right HOUSE TOUR QR Badge
     const qrBoxX = 910, qrBoxY = 68, qrBoxW = 186, qrBoxH = 204;
     ctx.save();
     ctx.shadowColor = "rgba(15, 23, 42, 0.25)";
@@ -4718,6 +4742,7 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.textAlign = "left";
     drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrBoxX + 35, qrBoxY + 46, 116);
 
+    // Bottom Navy Footer
     const footY = 1362, footH = H - footY;
     drawBrochureHalftoneFooter(ctx, W, H, footY, footH);
 
@@ -4729,8 +4754,16 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
         const sc = Math.min(maxW / avImg.width, maxH / avImg.height);
         const dw = Math.round(avImg.width * sc), dh = Math.round(avImg.height * sc);
         const px = isLeft ? 28 : W - dw - 28;
-        const py = footY + 24 - dh;
+        const py = footY - dh;
         ctx.save();
+        roundRectPath(ctx, px + 8, py + 40, dw - 16, dh - 30, 80);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, footY + 2);
+        ctx.clip();
         ctx.shadowColor = "rgba(0,0,0,0.34)";
         ctx.shadowBlur = 18;
         ctx.drawImage(avImg, px, py, dw, dh);
@@ -4740,36 +4773,36 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       const maxNameW = agent2 ? 320 : 640;
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 58px Impact, 'Arial Narrow', -apple-system, sans-serif";
-      ctx.fillText(ag.name || "", bx, footY + 114, maxNameW);
+      ctx.fillText(ag.name || "", bx, footY + 76, maxNameW);
       const nmW = Math.min(maxNameW, ctx.measureText(ag.name || "").width);
       ctx.font = "700 20px -apple-system, sans-serif";
       ctx.fillStyle = "#e2e8f0";
       const titleParts = (ag.title || "Broker").split(",");
-      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + 96, 180);
-      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + 118, 180);
+      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + 58, 180);
+      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + 80, 180);
 
-      drawIcon(ctx, "phone", bx, footY + 138, 28, "#cbd5e1");
+      drawIcon(ctx, "phone", bx, footY + 104, 28, "#cbd5e1");
       ctx.fillStyle = "#ffffff";
       ctx.font = "400 32px -apple-system, sans-serif";
-      ctx.fillText(ag.phone || OFFICE.tel, bx + 36, footY + 162, 290);
+      ctx.fillText(ag.phone || OFFICE.tel, bx + 38, footY + 128, 290);
 
-      drawIcon(ctx, "email", bx, footY + 188, 24, "#cbd5e1");
+      drawIcon(ctx, "email", bx, footY + 158, 24, "#cbd5e1");
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "400 22px -apple-system, sans-serif";
-      ctx.fillText(ag.email || OFFICE.email, bx + 34, footY + 208, 300);
+      ctx.fillText(ag.email || OFFICE.email, bx + 36, footY + 178, 300);
 
       const logoMark = getTintedLogoMark("#ffffff");
       const lx = isLeft ? (agent2 ? 412 : 910) : 982;
       if (logoMark) {
         const lh = 46, lw = Math.round((logoMark.width / logoMark.height) * lh);
-        ctx.drawImage(logoMark, lx, footY + 158, lw, lh);
+        ctx.drawImage(logoMark, lx, footY + 132, lw, lh);
         ctx.fillStyle = "#ffffff";
         ctx.font = "400 16px -apple-system, sans-serif";
         let cx = lx + lw + 10;
-        for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 178); cx += ctx.measureText(ch).width + 4; }
+        for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 152); cx += ctx.measureText(ch).width + 4; }
         ctx.font = "400 12px -apple-system, sans-serif";
         cx = lx + lw + 10;
-        for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 198); cx += ctx.measureText(ch).width + 4; }
+        for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 172); cx += ctx.measureText(ch).width + 4; }
       }
     };
 
@@ -4777,10 +4810,11 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     if (agent2) {
       ctx.strokeStyle = "rgba(255,255,255,0.45)";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(596, footY + 72); ctx.lineTo(596, H - 56); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(596, footY + 34); ctx.lineTo(596, H - 56); ctx.stroke();
       await drawCoverAgent(agent2, "right");
     }
   } else if (state.brochurePage === 2) {
+    drawBottomWaves();
     ctx.fillStyle = "#5d708a";
     ctx.fillRect(916, 0, 284, 90);
     ctx.fillStyle = "#ffffff";
@@ -4822,7 +4856,7 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       `Prime Location: Situated in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}, close to top schools, parks, transit, and shopping.`
     ];
     let hy = 966;
-    const maxW = W - 180;
+    const maxW = W - 190;
     hlItems.forEach(item => {
       ctx.fillStyle = "#1e293b";
       ctx.beginPath(); ctx.arc(118, hy - 8, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -4838,18 +4872,18 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       }
       ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
       ctx.fillStyle = "#334155";
-      const words = rest.split(/(\s+)/);
-      for (const wPart of words) {
-        const testW = ctx.measureText(line + wPart).width;
+      const tokens = /[\u4e00-\u9fff]/.test(rest) ? rest.split("") : rest.split(/(\s+)/);
+      for (const tok of tokens) {
+        const testW = ctx.measureText(line + tok).width;
         if (cx + testW > 140 + maxW && line) {
           ctx.fillText(line, cx, hy);
-          line = wPart.trimStart();
+          line = tok.trimStart();
           hy += 34;
           cx = 140;
           lineNum++;
           if (lineNum >= 2) break;
         } else {
-          line += wPart;
+          line += tok;
         }
       }
       if (line.trim()) ctx.fillText(line, cx, hy);
@@ -4869,6 +4903,7 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       ctx.restore();
     });
   } else if (state.brochurePage === 3) {
+    drawBottomWaves();
     ctx.save();
     const bandGrad = ctx.createLinearGradient(0, 380, W, 1180);
     bandGrad.addColorStop(0, "#5f7088");
@@ -4879,6 +4914,10 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.moveTo(0, 360); ctx.lineTo(W, 640); ctx.lineTo(W, 1210); ctx.lineTo(0, 960);
     ctx.closePath(); ctx.fill();
     ctx.restore();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillRect(46, 820, 6, 210);
+    ctx.fillRect(46, 1044, 6, 10);
+    ctx.fillRect(46, 1064, 6, 10);
     drawBrochureChevrons(ctx, W - 56, 260, 4, "down", 48, "#94a3b8");
 
     const colW = 516, colH = 340, gapY = 28;
@@ -4898,6 +4937,9 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     }
   } else {
     ctx.save();
+    ctx.fillStyle = "rgba(203, 213, 225, 0.35)";
+    ctx.beginPath(); ctx.moveTo(960, 0); ctx.lineTo(1000, 0); ctx.lineTo(900, 180); ctx.lineTo(860, 180); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(140, 1220); ctx.lineTo(185, 1220); ctx.lineTo(90, 1384); ctx.lineTo(45, 1384); ctx.closePath(); ctx.fill();
     const bandGrad = ctx.createLinearGradient(0, 460, W, 1180);
     bandGrad.addColorStop(0, "#5f7088");
     bandGrad.addColorStop(0.5, "#7e8ea5");
@@ -4992,9 +5034,9 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       const sx = 54 + col * 316, sy = 908 + row * 98;
       drawBrochureServiceIcon(ctx, kind, sx, sy, 56);
       ctx.fillStyle = "#1e293b"; ctx.font = "500 25px -apple-system, sans-serif";
-      ctx.fillText(en, sx + 110, sy + 24);
+      ctx.fillText(en, sx + 74, sy + 24);
       ctx.fillStyle = "#475569"; ctx.font = "500 21px 'PingFang SC', sans-serif";
-      ctx.fillText(zh, sx + 110, sy + 56);
+      ctx.fillText(zh, sx + 74, sy + 56);
     });
 
     const footY = 1384, footH = H - footY;
@@ -5016,7 +5058,12 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     drawIcon(ctx, "phone", 752, footY + 92, 30, "#ffffff");
     ctx.font = "500 24px -apple-system, sans-serif";
     ctx.fillText("(905)531-3388", 810, footY + 116);
-    drawIcon(ctx, "note", 752, footY + 140, 28, "#ffffff");
+    ctx.save();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+    ctx.strokeRect(756, footY + 146, 22, 14);
+    ctx.strokeRect(760, footY + 140, 14, 6);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(760, footY + 154, 14, 10);
+    ctx.restore();
     ctx.fillText("(905)531-0608", 810, footY + 162);
     drawIcon(ctx, "pin", 752, footY + 188, 30, "#ffffff");
     ctx.font = "400 20px -apple-system, sans-serif";
