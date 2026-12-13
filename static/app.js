@@ -5795,15 +5795,15 @@ async function renderSign(canvas, agent, listing) {
 
     const bandY = H - 250;
     ctx.save();
-    roundRectPath(ctx, 0, 1020, 560, bandY - 1020, { tl: 0, tr: 190, br: 0, bl: 0 });
+    roundRectPath(ctx, 0, 1020, 505, bandY - 1020, { tl: 0, tr: 185, br: 0, bl: 0 });
     ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
     ctx.fill();
     ctx.clip();
     const avatar = await loadImage(agent.avatar_data || "");
-    if (avatar) { drawCoverImage(ctx, avatar, 0, 1005, 560, bandY - 1005); }
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 1005, 505, bandY - 1005); }
     ctx.restore();
 
-    const mx = 548;
+    const mx = 542;
     [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
       .filter(x => x.val).forEach((it, idx) => {
         const iy = 1235 + idx * 78;
@@ -5873,15 +5873,15 @@ async function renderSign(canvas, agent, listing) {
 
     const bandY = H - 300;
     ctx.save();
-    roundRectPath(ctx, 0, 860, 520, bandY - 860, { tl: 0, tr: 210, br: 0, bl: 0 });
+    roundRectPath(ctx, 0, 860, 470, bandY - 860, { tl: 0, tr: 195, br: 0, bl: 0 });
     ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
     ctx.fill();
     ctx.clip();
     const avatar = await loadImage(agent.avatar_data || "");
-    if (avatar) { drawCoverImage(ctx, avatar, 0, 845, 520, bandY - 845); }
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 845, 470, bandY - 845); }
     ctx.restore();
 
-    const rx = 505;
+    const rx = 515;
     ctx.fillStyle = fg;
     ctx.font = "900 112px Impact, 'Arial Narrow', sans-serif";
     ctx.fillText(agent.name || "Kenny Liu", rx, 780, 660);
@@ -6287,10 +6287,10 @@ async function renderSign(canvas, agent, listing) {
 
   const bandY = H - (isSquare ? 260 : 310);
   const midY = type === "oh_a_frame" ? 470 : (isSquare ? 295 : 355);
-  const avW = isSquare ? 450 : 490;
+  const avRight = isSquare ? 450 : 480;
 
   ctx.save();
-  roundRectPath(ctx, 0, midY + 45, avW + 40, bandY - (midY + 45), { tl: 0, tr: isSquare ? 240 : 280, br: 0, bl: 0 });
+  roundRectPath(ctx, 0, midY + 45, avRight, bandY - (midY + 45), { tl: 0, tr: isSquare ? 225 : 250, br: 0, bl: 0 });
   ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.14)" : "#7c8798";
   ctx.fill();
   ctx.restore();
@@ -6298,13 +6298,13 @@ async function renderSign(canvas, agent, listing) {
   const avatar = await loadImage(agent.avatar_data || "");
   if (avatar) {
     ctx.save();
-    roundRectPath(ctx, 0, midY, avW + 40, bandY - midY, { tl: 0, tr: isSquare ? 240 : 280, br: 0, bl: 0 });
+    roundRectPath(ctx, 0, midY, avRight, bandY - midY, { tl: 0, tr: isSquare ? 225 : 250, br: 0, bl: 0 });
     ctx.clip();
-    drawCoverImage(ctx, avatar, 0, midY, avW + 30, bandY - midY);
+    drawCoverImage(ctx, avatar, 0, midY, avRight, bandY - midY);
     ctx.restore();
   }
 
-  const rx = isLawn ? 640 : (isSquare ? 525 : 535);
+  const rx = isLawn ? 640 : (isSquare ? 510 : 540);
   const maxRW = W - rx - 48;
   ctx.fillStyle = bodyColor;
   ctx.font = `900 ${isSquare ? 124 : 134}px Impact, 'Arial Narrow', sans-serif`;
@@ -6313,9 +6313,9 @@ async function renderSign(canvas, agent, listing) {
   ctx.fillText(agent.title || "Sales Representative", rx, midY + 188, maxRW);
 
   const phoneY = midY + (isSquare ? 315 : 335);
-  drawIcon(ctx, "phone", rx - 32, phoneY - 68, 66, mutedColor);
-  ctx.font = `900 ${isSquare ? 96 : 108}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.phone || "", rx + 24, phoneY, maxRW - 24);
+  drawIcon(ctx, "phone", rx, phoneY - 64, 62, mutedColor);
+  ctx.font = `900 ${isSquare ? 94 : 104}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.phone || "", rx + 70, phoneY, maxRW - 70);
 
   const contactItems = isSquare
     ? [{ icon: "email", val: agent.email }].filter(x => x.val)
@@ -6323,9 +6323,9 @@ async function renderSign(canvas, agent, listing) {
   contactItems.forEach((c, idx) => {
     const cy = phoneY + 86 + idx * 72;
     if (cy + 36 > bandY - 18) return;
-    drawIcon(ctx, c.icon, rx + 75, cy - 32, 42, mutedColor);
+    drawIcon(ctx, c.icon, rx + 70, cy - 32, 42, mutedColor);
     ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText(c.val, rx + 128, cy + 4, maxRW - 128);
+    ctx.fillText(c.val, rx + 124, cy + 4, maxRW - 124);
   });
 
   const bandBg = isDarkTop ? "rgba(148,163,184,0.34)" : "#112041";
