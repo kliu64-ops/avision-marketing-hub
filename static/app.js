@@ -6257,7 +6257,7 @@ async function renderSign(canvas, agent, listing) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  const topDark = (cw.primary !== "#ffffff" && state.signColorway !== "blue") ? cw.primary : "#ffffff";
+  const topDark = (state.signColorway === "green" || state.signColorway === "darkGreen") ? cw.primary : "#ffffff";
   const isDarkTop = topDark !== "#ffffff";
   ctx.fillStyle = topDark; ctx.fillRect(0, 0, W, H);
   const headColor = isDarkTop ? "#ffffff" : "#112041";
@@ -6279,60 +6279,75 @@ async function renderSign(canvas, agent, listing) {
     }
     if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, 445); }
   } else {
-    ctx.font = `900 ${isSquare ? 185 : 230}px Impact, 'Arial Narrow', sans-serif`;
+    ctx.font = `900 ${isSquare ? 265 : 295}px Impact, 'Arial Narrow', sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText((state.signHeadline || "FOR SALE").toUpperCase(), W / 2, isSquare ? 225 : 275);
+    ctx.fillText((state.signHeadline || "FOR SALE").toUpperCase(), W / 2, isSquare ? 248 : 295, W - 120);
     ctx.textAlign = "left";
   }
 
   const bandY = H - (isSquare ? 260 : 310);
-  const midY = type === "oh_a_frame" ? 470 : (isSquare ? 270 : 340);
+  const midY = type === "oh_a_frame" ? 470 : (isSquare ? 295 : 355);
+  const avW = isSquare ? 450 : 490;
 
-  ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.12)" : "#8c96a4";
-  ctx.beginPath(); ctx.arc(160, bandY, bandY - midY + 40, -Math.PI * 0.55, 0.15);
-  ctx.lineTo(0, bandY); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, 0, midY + 45, avW + 40, bandY - (midY + 45), { tl: 0, tr: isSquare ? 240 : 280, br: 0, bl: 0 });
+  ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.14)" : "#7c8798";
+  ctx.fill();
+  ctx.restore();
 
   const avatar = await loadImage(agent.avatar_data || "");
-  const avW = isSquare ? 410 : 470, avH = bandY - midY;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, midY, avW + 40, avH); ctx.clip();
-  drawCoverImage(ctx, avatar, 20, midY + 10, avW, avH - 10); ctx.restore();
+  if (avatar) {
+    ctx.save();
+    roundRectPath(ctx, 0, midY, avW + 40, bandY - midY, { tl: 0, tr: isSquare ? 240 : 280, br: 0, bl: 0 });
+    ctx.clip();
+    drawCoverImage(ctx, avatar, 0, midY, avW + 30, bandY - midY);
+    ctx.restore();
+  }
 
-  const rx = isLawn ? 640 : 510;
-  ctx.fillStyle = bodyColor; ctx.font = `900 ${isSquare ? 88 : 104}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.name || "Kenny Liu", rx, midY + 125);
-  ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, midY + 175);
-  drawIcon(ctx, "phone", rx - 10, midY + 225, 64, mutedColor);
-  ctx.font = `900 ${isSquare ? 78 : 92}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.phone || "", rx + 58, midY + 292);
+  const rx = isLawn ? 640 : (isSquare ? 525 : 535);
+  const maxRW = W - rx - 48;
+  ctx.fillStyle = bodyColor;
+  ctx.font = `900 ${isSquare ? 124 : 134}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.name || "Kenny Liu", rx, midY + 135, maxRW);
+  ctx.font = "800 36px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(agent.title || "Sales Representative", rx, midY + 188, maxRW);
 
-  [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
-    .filter(x => x.val).forEach((c, idx) => {
-      const cy = midY + 365 + idx * 72;
-      drawIcon(ctx, c.icon, rx + 70, cy, 44, mutedColor);
-      ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
-      ctx.fillText(c.val, rx + 130, cy + 36);
-    });
+  const phoneY = midY + (isSquare ? 315 : 335);
+  drawIcon(ctx, "phone", rx - 32, phoneY - 68, 66, mutedColor);
+  ctx.font = `900 ${isSquare ? 96 : 108}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.phone || "", rx + 24, phoneY, maxRW - 24);
 
-  const bandBg = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const contactItems = isSquare
+    ? [{ icon: "email", val: agent.email }].filter(x => x.val)
+    : [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }].filter(x => x.val);
+  contactItems.forEach((c, idx) => {
+    const cy = phoneY + 86 + idx * 72;
+    if (cy + 36 > bandY - 18) return;
+    drawIcon(ctx, c.icon, rx + 75, cy - 32, 42, mutedColor);
+    ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(c.val, rx + 128, cy + 4, maxRW - 128);
+  });
+
+  const bandBg = isDarkTop ? "rgba(148,163,184,0.34)" : "#112041";
   ctx.fillStyle = bandBg; ctx.fillRect(0, bandY, W, H - bandY);
   drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, cw.secondary, 0.22);
 
   const logo = getTintedLogo("#ffffff");
-  if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, bandY + 54, lw, lh); }
+  if (logo) { const lh = isSquare ? 122 : 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, bandY + 54, lw, lh); }
 
-  const ox = isLawn ? 520 : 395;
-  drawIcon(ctx, "phone", ox, bandY + 50, 38, "#ffffff");
-  drawIcon(ctx, "email", ox, bandY + 106, 38, "#ffffff");
-  drawIcon(ctx, "pin", ox, bandY + 162, 38, "#ffffff");
+  const ox = isLawn ? 540 : (isSquare ? 445 : 445);
+  drawIcon(ctx, "phone", ox, bandY + 34, 36, "#ffffff");
+  drawIcon(ctx, "email", ox, bandY + 88, 36, "#ffffff");
+  drawIcon(ctx, "pin", ox, bandY + 144, 36, "#ffffff");
   ctx.fillStyle = "#ffffff"; ctx.font = "700 28px -apple-system, sans-serif";
-  ctx.fillText(OFFICE.officeTel, ox + 52, bandY + 78);
-  ctx.fillText(OFFICE.fax, ox + 52, bandY + 134);
+  ctx.fillText("(905) 531-3388", ox + 52, bandY + 62);
+  ctx.fillText(OFFICE.fax, ox + 52, bandY + 116);
   ctx.font = "700 24px -apple-system, sans-serif";
-  ctx.fillText("7100 WARDEN AVE #1A", ox + 52, bandY + 186);
-  ctx.fillText("MARKHAM, Ontario L3R8B5", ox + 52, bandY + 218);
+  ctx.fillText("7100 WARDEN AVE #1A", ox + 52, bandY + 168);
+  ctx.fillText("MARKHAM, Ontario L3R8B5", ox + 52, bandY + 198);
 
-  const qrSize = 180, qrX = W - qrSize - 46, qrY = bandY + 42;
+  const qrSize = isSquare ? 155 : 180, qrX = W - qrSize - 46, qrY = bandY + 36;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
   if (agent.qr_data) {
     const qImg = await loadImage(agent.qr_data);
     if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize);
@@ -6341,7 +6356,7 @@ async function renderSign(canvas, agent, listing) {
     drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
   }
   ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 18px -apple-system, sans-serif";
-  ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 22); ctx.textAlign = "left";
+  ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 16); ctx.textAlign = "left";
 }
 
 // =====================================================================
