@@ -650,6 +650,7 @@ const state = {
   brochurePage: 1,
   brochureAgent2Id: "none",
   brochureCustomQrData: "",
+  brochureBlankFrames: true,
   farmingSide: "front",
   farmingArea: "Markham Unionville & Cachet",
   farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
@@ -4685,7 +4686,26 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
         : (state.agents.find(x => x.id === Number(state.brochureAgent2Id)) || null));
 
   const photos = listing.photos || [];
-  const getPhoto = (idx) => photos.length ? photos[idx % photos.length] : "";
+  const getPhoto = (idx) => (state.brochureBlankFrames ? "" : (photos[idx] || ""));
+  const drawBlankPhotoFrame = (x, y, w, h, radius = 0) => {
+    ctx.save();
+    if (radius > 0) roundRectPath(ctx, x, y, w, h, radius);
+    else { ctx.beginPath(); ctx.rect(x, y, w, h); }
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+    const pad = Math.min(22, Math.round(Math.min(w, h) * 0.06));
+    const innerR = Math.max(0, radius - pad * 0.5);
+    if (innerR > 0) roundRectPath(ctx, x + pad, y + pad, w - pad * 2, h - pad * 2, innerR);
+    else { ctx.beginPath(); ctx.rect(x + pad, y + pad, w - pad * 2, h - pad * 2); }
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+    ctx.restore();
+  };
 
   const drawBottomWaves = () => {
     ctx.save();
@@ -4725,7 +4745,8 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(128, 184, 996, 1068);
     ctx.restore();
-    drawCoverImage(ctx, heroImg, 128, 184, 996, 1068, "Hero Property Photo");
+    if (heroImg) drawCoverImage(ctx, heroImg, 128, 184, 996, 1068, "");
+    else drawBlankPhotoFrame(128, 184, 996, 1068, 0);
 
     // Top Metallic Silver Floating Banner
     ctx.save();
@@ -4873,7 +4894,8 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
     ctx.shadowColor = "rgba(15,23,42,0.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
     ctx.fillStyle = "#e2e8f0"; ctx.fillRect(54, 94, W - 54, 780);
     ctx.restore();
-    drawCoverImage(ctx, img1, 54, 94, W - 54, 780, "Interior Photo 1");
+    if (img1) drawCoverImage(ctx, img1, 54, 94, W - 54, 780, "");
+    else drawBlankPhotoFrame(54, 94, W - 54, 780, 0);
 
     const spX = 554, spY = 822, spW = W - spX, spH = 92;
     ctx.save();
@@ -4984,7 +5006,8 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       roundRectPath(ctx, bx, by, bw, bh, 32);
       ctx.fillStyle = "#e2e8f0"; ctx.fill();
       ctx.clip();
-      drawCoverImage(ctx, im, bx, by, bw, bh, `Interior ${idx + 2}`);
+      if (im) drawCoverImage(ctx, im, bx, by, bw, bh, "");
+      else drawBlankPhotoFrame(bx, by, bw, bh, 32);
       ctx.restore();
     });
   } else if (state.brochurePage === 3) {
@@ -5017,7 +5040,8 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
       roundRectPath(ctx, px, py, colW, colH, 32);
       ctx.fillStyle = "#e2e8f0"; ctx.fill();
       ctx.clip();
-      drawCoverImage(ctx, im, px, py, colW, colH, `Photo ${i + 5}`);
+      if (im) drawCoverImage(ctx, im, px, py, colW, colH, "");
+      else drawBlankPhotoFrame(px, py, colW, colH, 32);
       ctx.restore();
     }
   } else {
@@ -6136,7 +6160,13 @@ function renderDrawerContent() {
         ${state.brochureCustomQrData ? `<button class="btn btn-sm" style="margin-top:6px;" onclick="state.brochureCustomQrData=''; renderApp();">清空恢复空白相框</button>` : ""}
       </div>
       <div class="fg"><label>房源亮点文案（每行一条，冒号前自动加粗）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
-      <div class="fg"><label>上传多张房源照片（当前 ${(l.photos || []).length} 张，建议上传 10+ 张填满第 3 页 8 宫格）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
+            <div class="fg"><label>房源照片框显示模式</label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+          <input type="checkbox" ${state.brochureBlankFrames ? "checked" : ""} onchange="state.brochureBlankFrames=this.checked; renderApp();" />
+          <span>保留为空白相框（方便后期放新照片）</span>
+        </label>
+      </div>
+<div class="fg"><label>上传多张房源照片（当前 ${(l.photos || []).length} 张，建议上传 10+ 张填满第 3 页 8 宫格）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
     `;
   }
   if (state.mktSub === "farming") {
