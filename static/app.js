@@ -252,7 +252,7 @@ const DEFAULT_LISTINGS = [
   {
     id: 2,
     mls_number: "E14209146",
-    address: "270 Palmdale Dr #PH09 (整租)",
+    address: "270 Palmdale Dr #PH09",
     city: "士嘉堡 Scarborough / Toronto",
     price: "$2,300 / mo",
     status: "FOR LEASE",
@@ -2664,7 +2664,8 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.restore();
 
   drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(10 * sc), Math.round(26 * sc), "#ffffff");
-  const addrStr = `${listing.address || ""}  |  ${formatCityForLang(listing.city, "zh")}`;
+  const cleanAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
+  const addrStr = `${cleanAddr}  |  ${formatCityForLang(listing.city, "zh")}`;
   let addrSz = Math.round(22 * sc);
   ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
   const maxPillTextW = pillW - Math.round(66 * sc);
@@ -2836,28 +2837,28 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   const ix = infoX + Math.round(22 * sc);
   ctx.fillStyle = "#3f2e1d";
-  ctx.font = `700 ${Math.round(26 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("租出价：", ix, infoY + Math.round(46 * sc));
+  ctx.font = `700 ${Math.round(30 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("租出价：", ix, infoY + Math.round(48 * sc));
 
   const rawPrice = (listing.price || "$3,000 / 月").trim();
   const mainPrice = rawPrice.split("/")[0].trim();
-  let priceSz = Math.round(58 * sc);
+  let priceSz = Math.round(68 * sc);
   ctx.font = `900 ${priceSz}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
-  const maxPriceW = infoW - Math.round(78 * sc);
+  const maxPriceW = infoW - Math.round(88 * sc);
   const pW = ctx.measureText(mainPrice).width;
   if (pW > maxPriceW) {
-    priceSz = Math.max(Math.round(30 * sc), Math.floor(priceSz * (maxPriceW / pW)));
+    priceSz = Math.max(Math.round(34 * sc), Math.floor(priceSz * (maxPriceW / pW)));
     ctx.font = `900 ${priceSz}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
   }
-  const priceY = infoY + Math.round(112 * sc);
+  const priceY = infoY + Math.round(120 * sc);
   ctx.fillStyle = "#8a5a2b";
   ctx.fillText(mainPrice, ix, priceY);
   const actualPW = ctx.measureText(mainPrice).width;
   ctx.fillStyle = "#4a3723";
-  ctx.font = `700 ${Math.round(24 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.font = `700 ${Math.round(28 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.fillText("/月", ix + actualPW + Math.round(6 * sc), priceY - Math.round(4 * sc));
 
-  const divY = infoY + Math.round(136 * sc);
+  const divY = infoY + Math.round(146 * sc);
   ctx.strokeStyle = "#e5d9c5";
   ctx.lineWidth = Math.max(1, 1.5 * sc);
   ctx.beginPath();
@@ -2874,12 +2875,16 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
     { icon: "home", text: areaLabel },
     { icon: "parking", text: `共${listing.parking || 0}个车位` }
   ];
-  const rowStart = divY + Math.round(38 * sc);
-  const rowGap = Math.min(Math.round(82 * sc), Math.floor((infoY + infoH - divY - Math.round(34 * sc)) / 3));
+  if (sqftMatch && listing.mls_number) {
+    specRows.push({ icon: "tag", text: `MLS® ${listing.mls_number}` });
+  }
+  const availSpecH = Math.max(Math.round(180 * sc), infoY + infoH - divY - Math.round(18 * sc));
+  const rowGap = Math.floor(availSpecH / specRows.length);
+  const rowStart = divY + Math.round(rowGap * 0.54);
 
   specRows.forEach((row, idx) => {
     const cy = rowStart + idx * rowGap;
-    const br = Math.round(22 * sc);
+    const br = Math.round(25 * sc);
     const bcx = ix + br;
     ctx.fillStyle = "#8a6842";
     ctx.beginPath();
@@ -2889,29 +2894,36 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
     if (row.icon === "home") {
       ctx.save();
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(1.8, 2.2 * sc);
+      ctx.lineWidth = Math.max(1.8, 2.4 * sc);
       ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(bcx - 10 * sc, cy + 1 * sc);
-      ctx.lineTo(bcx, cy - 9 * sc);
-      ctx.lineTo(bcx + 10 * sc, cy + 1 * sc);
+      ctx.moveTo(bcx - 11 * sc, cy + 1 * sc);
+      ctx.lineTo(bcx, cy - 10 * sc);
+      ctx.lineTo(bcx + 11 * sc, cy + 1 * sc);
       ctx.stroke();
-      ctx.strokeRect(bcx - 7 * sc, cy + 1 * sc, 14 * sc, 9 * sc);
+      ctx.strokeRect(bcx - 8 * sc, cy + 1 * sc, 16 * sc, 10 * sc);
+      ctx.restore();
+    } else if (row.icon === "tag") {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = `900 ${Math.round(16 * sc)}px -apple-system, sans-serif`;
+      ctx.fillText("MLS", bcx, cy + Math.round(6 * sc));
       ctx.restore();
     } else {
-      drawIcon(ctx, row.icon, bcx - Math.round(13 * sc), cy - Math.round(13 * sc), Math.round(26 * sc), "#ffffff");
+      drawIcon(ctx, row.icon, bcx - Math.round(14 * sc), cy - Math.round(14 * sc), Math.round(28 * sc), "#ffffff");
     }
 
     ctx.fillStyle = "#3f2e1d";
-    let lblSz = Math.round(22 * sc);
+    let lblSz = Math.round(30 * sc);
     ctx.font = `700 ${lblSz}px -apple-system, 'PingFang SC', sans-serif`;
     const maxLblW = infoX + infoW - (bcx + br + Math.round(24 * sc));
     const lw = ctx.measureText(row.text).width;
     if (lw > maxLblW) {
-      lblSz = Math.max(Math.round(14 * sc), Math.floor(lblSz * (maxLblW / lw)));
+      lblSz = Math.max(Math.round(17 * sc), Math.floor(lblSz * (maxLblW / lw)));
       ctx.font = `700 ${lblSz}px -apple-system, 'PingFang SC', sans-serif`;
     }
-    ctx.fillText(row.text, bcx + br + Math.round(12 * sc), cy + Math.round(lblSz * 0.34));
+    ctx.fillText(row.text, bcx + br + Math.round(14 * sc), cy + Math.round(lblSz * 0.35));
   });
 
   // 8. Bottom Highlights Card ("房源亮点")
@@ -2939,68 +2951,76 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   roundRectPath(ctx, hlX, hlY, tabW, tabH, { tl: Math.round(16 * sc), tr: 0, br: Math.round(22 * sc), bl: 0 });
   ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${Math.round(24 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.font = `800 ${Math.round(25 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
   ctx.fillText("房源亮点", hlX + Math.round(38 * sc), hlY + Math.round(31 * sc));
   ctx.restore();
 
   // Right watermark inside highlights card
   ctx.save();
-  ctx.translate(hlX + hlW - Math.round(108 * sc), hlY + Math.round(hlH * 0.48));
+  ctx.translate(hlX + hlW - Math.round(92 * sc), hlY + Math.round(hlH * 0.45));
   ctx.rotate(-0.14);
-  ctx.fillStyle = "rgba(138, 106, 68, 0.45)";
+  ctx.fillStyle = "rgba(138, 106, 68, 0.40)";
   ctx.textAlign = "center";
-  ctx.font = `italic 600 ${Math.round(24 * sc)}px Georgia, 'PingFang SC', serif`;
+  ctx.font = `italic 600 ${Math.round(22 * sc)}px Georgia, 'PingFang SC', serif`;
   ctx.fillText("家的美好", 0, 0);
-  ctx.fillText("从这里延续", 0, Math.round(30 * sc));
+  ctx.fillText("从这里延续", 0, Math.round(28 * sc));
   ctx.restore();
 
-  // Highlight bullet lines
-  const hlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 4);
-  const lineStartY = hlY + tabH + Math.round(28 * sc);
-  const lineStep = Math.min(Math.round(36 * sc), Math.floor((hlH - tabH - Math.round(58 * sc)) / Math.max(1, hlLines.length)));
-  const maxTextW = hlW - Math.round(210 * sc);
+  // Highlight bullet lines (auto-fitted to box height & width)
+  const hlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 5);
+  const availHlH = Math.max(Math.round(110 * sc), hlH - tabH - Math.round(52 * sc));
+  const lineStep = Math.floor(availHlH / Math.max(1, hlLines.length));
+  const lineStartY = hlY + tabH + Math.round(lineStep * 0.62);
+  const maxTextW = hlW - Math.round(190 * sc);
+  const baseHlSz = Math.min(Math.round(27 * sc), Math.max(Math.round(20 * sc), Math.floor(lineStep * 0.56)));
 
   hlLines.forEach((ln, idx) => {
     const ly = lineStartY + idx * lineStep;
     const cbx = hlX + Math.round(36 * sc);
     ctx.fillStyle = "#9a784d";
     ctx.beginPath();
-    ctx.arc(cbx, ly - Math.round(7 * sc), Math.round(10 * sc), 0, Math.PI * 2);
+    ctx.arc(cbx, ly - Math.round(8 * sc), Math.round(11 * sc), 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(1.5, 2 * sc);
+    ctx.lineWidth = Math.max(1.5, 2.2 * sc);
     ctx.beginPath();
-    ctx.moveTo(cbx - 4 * sc, ly - 7 * sc);
-    ctx.lineTo(cbx - 1 * sc, ly - 4 * sc);
-    ctx.lineTo(cbx + 5 * sc, ly - 10 * sc);
+    ctx.moveTo(cbx - 4.5 * sc, ly - 8 * sc);
+    ctx.lineTo(cbx - 1 * sc, ly - 4.5 * sc);
+    ctx.lineTo(cbx + 5.5 * sc, ly - 11.5 * sc);
     ctx.stroke();
 
     ctx.fillStyle = "#3f2e1d";
-    ctx.font = `500 ${Math.round(19 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+    let hlSz = baseHlSz;
+    ctx.font = `600 ${hlSz}px -apple-system, 'PingFang SC', sans-serif`;
+    const measuredW = ctx.measureText(ln).width;
+    if (measuredW > maxTextW) {
+      hlSz = Math.max(Math.round(16 * sc), Math.floor(hlSz * (maxTextW / measuredW)));
+      ctx.font = `600 ${hlSz}px -apple-system, 'PingFang SC', sans-serif`;
+    }
     let out = ln;
     while (out.length > 6 && ctx.measureText(out).width > maxTextW) {
       out = out.slice(0, -1);
     }
     if (out !== ln) out = out.slice(0, -1) + "…";
-    ctx.fillText(out, cbx + Math.round(20 * sc), ly);
+    ctx.fillText(out, cbx + Math.round(22 * sc), ly);
   });
 
   // Bottom centered tagline inside highlights card
   const footNote = `${agent.name} · ${agent.phone} · ${OFFICE.company}`;
   const fnY = hlY + hlH - Math.round(16 * sc);
-  ctx.font = `600 ${Math.round(17 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.font = `700 ${Math.round(21 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
   const fnW = ctx.measureText(footNote).width;
   ctx.fillStyle = "#5c462e";
   ctx.textAlign = "center";
   ctx.fillText(footNote, W / 2, fnY);
   ctx.textAlign = "left";
   ctx.strokeStyle = "#c9b393";
-  ctx.lineWidth = Math.max(1, 1.2 * sc);
+  ctx.lineWidth = Math.max(1, 1.4 * sc);
   ctx.beginPath();
-  ctx.moveTo(W / 2 - fnW / 2 - Math.round(80 * sc), fnY - Math.round(6 * sc));
-  ctx.lineTo(W / 2 - fnW / 2 - Math.round(16 * sc), fnY - Math.round(6 * sc));
-  ctx.moveTo(W / 2 + fnW / 2 + Math.round(16 * sc), fnY - Math.round(6 * sc));
-  ctx.lineTo(W / 2 + fnW / 2 + Math.round(80 * sc), fnY - Math.round(6 * sc));
+  ctx.moveTo(W / 2 - fnW / 2 - Math.round(72 * sc), fnY - Math.round(7 * sc));
+  ctx.lineTo(W / 2 - fnW / 2 - Math.round(16 * sc), fnY - Math.round(7 * sc));
+  ctx.moveTo(W / 2 + fnW / 2 + Math.round(16 * sc), fnY - Math.round(7 * sc));
+  ctx.lineTo(W / 2 + fnW / 2 + Math.round(72 * sc), fnY - Math.round(7 * sc));
   ctx.stroke();
 
   // 9. Bottom crimson marquee strip: repeating "已租出"
@@ -3090,7 +3110,7 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   const ribY = Math.round(30 * scale);
   const ribH = Math.round(44 * scale);
   const addrX = Math.round(52 * scale);
-  const addrText = (listing.address || "").toUpperCase();
+  const addrText = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim().toUpperCase();
   let addrFontSize = Math.round(31 * scale);
   const maxAddrW = W - Math.round(140 * scale);
   ctx.font = `700 ${addrFontSize}px -apple-system, 'PingFang SC', sans-serif`;
