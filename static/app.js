@@ -571,6 +571,10 @@ const SOCIAL_POST_TYPES = [
 const SOCIAL_TEMPLATES = [
   { id: "classic_for_sale", name: "经典 For Sale", fixedType: "for_sale", cats: ["fixed", "sale"], tag: "🔒 固定 FOR SALE" },
   { id: "classic_for_rent", name: "经典 For Rent", fixedType: "for_lease", cats: ["fixed", "rent"], tag: "🔒 固定 FOR RENT" },
+  { id: "classic_coming_soon", name: "经典 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
+  { id: "classic_coming_soon_agent", name: "经典 Coming Soon (经纪人版)", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
+  { id: "classic_sold", name: "经典 Sold 喜报", fixedType: "sold", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD" },
+  { id: "classic_sold_over", name: "经典 Sold Over Asking", fixedType: "sold_over", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD OVER" },
   { id: "classic_leased", name: "经典 Leased 已租出", fixedType: "leased", cats: ["fixed", "leased"], tag: "🔒 固定 已租出" },
   { id: "classic_leased_gold", name: "经典 Leased 拼贴金字", fixedType: "leased", cats: ["fixed", "leased"], tag: "🔒 固定 LEASED" },
   { id: "coming_soon", name: "官方 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
@@ -993,7 +997,7 @@ function getCurrentListing() {
 function getSocialLang(tplOverride) {
   if (state.socialLang === "en" || state.socialLang === "zh") return state.socialLang;
   const tpl = tplOverride || state.socialTemplate;
-  if (["classic_for_sale", "classic_for_rent", "classic_leased_gold", "coming_soon"].includes(tpl)) return "en";
+  if (["classic_for_sale", "classic_for_rent", "classic_coming_soon", "classic_coming_soon_agent", "classic_sold", "classic_sold_over", "classic_leased_gold", "coming_soon"].includes(tpl)) return "en";
   if (tpl === "classic_leased") return "zh";
   if (["ig_4_5", "story_9_16", "fb_16_9", "li_191_1"].includes(state.socialSize)) return "en";
   return "zh";
@@ -1005,7 +1009,7 @@ function formatCityForLang(city, lang) {
   if (lang === "en") {
     return raw.replace(/[\u4e00-\u9fff]+/g, "").replace(/\s*\/\s*/g, " / ").replace(/\s{2,}/g, " ").replace(/^[\s/·]+|[\s/·]+$/g, "").trim();
   }
-  return raw
+  let out = raw
     .replace(/多伦多\s+Toronto/gi, "多伦多")
     .replace(/士嘉堡\s+Scarborough\s*\/\s*Toronto/gi, "士嘉堡")
     .replace(/士嘉堡\s+Scarborough/gi, "士嘉堡")
@@ -1015,6 +1019,18 @@ function formatCityForLang(city, lang) {
     .replace(/旺市\s+Vaughan/gi, "旺市")
     .replace(/\s{2,}/g, " ")
     .trim();
+  if (!/[\u4e00-\u9fff]/.test(out)) {
+    out = out
+      .replace(/Scarborough/gi, "士嘉堡")
+      .replace(/Richmond Hill/gi, "列治文山")
+      .replace(/North York/gi, "北约克")
+      .replace(/Markham/gi, "万锦市")
+      .replace(/Vaughan/gi, "旺市")
+      .replace(/Mississauga/gi, "密西沙加")
+      .replace(/Oakville/gi, "奥克维尔")
+      .replace(/Toronto/gi, "多伦多");
+  }
+  return out;
 }
 
 function formatPriceForLang(price, lang) {
@@ -1024,6 +1040,8 @@ function formatPriceForLang(price, lang) {
     if (p.includes("咨询经纪")) return "Contact Agent";
     if (p.includes("待补充")) return "Price Upon Request";
     return p
+      .replace(/\/\s*月/g, "/ mo")
+      .replace(/\/\s*年/g, "/ yr")
       .replace(/挂牌\s*/g, "Listed ")
       .replace(/已售\s*Sold/gi, "SOLD")
       .replace(/已租\s*Leased/gi, "LEASED")
@@ -1075,7 +1093,7 @@ function getSocialMeta(listing, tplOverride) {
   const customBadge = (state.socialCustomBadge || "").trim();
   const lang = getSocialLang(tplOverride);
   const activeTpl = tplOverride || state.socialTemplate;
-  const isComingSoon = state.socialType === "coming_soon" || activeTpl === "coming_soon";
+  const isComingSoon = state.socialType === "coming_soon" || ["coming_soon", "classic_coming_soon", "classic_coming_soon_agent"].includes(activeTpl);
   const askVal = formatPriceForLang(listing.price, lang);
   const soldRaw = (listing.sold_price || "").trim() || listing.price;
   const soldVal = formatPriceForLang(soldRaw, lang);
@@ -1162,6 +1180,10 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_coming_soon") return renderClassicComingSoon(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_coming_soon_agent") return renderClassicComingSoonAgent(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_sold") return renderClassicSold(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_sold_over") return renderClassicSoldOver(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_leased_gold") return renderClassicLeasedGold(canvas, listing, agent, cw);
     return renderGradientPanel(canvas, listing, agent, cw);
@@ -2248,14 +2270,14 @@ function drawClassicAvisionBackdrop(ctx, W, H, scale, cw) {
   ctx.restore();
 }
 
-function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
+function drawClassicAvisionHeader(ctx, W, scale, listing, headline, lang = "en") {
   const t = getClassicTheme();
   const ribbonBg = t.ribbonBg;
   const ribH = Math.round(48 * scale);
   const ribY = Math.round(28 * scale);
   const notch = Math.round(26 * scale);
 
-  const headlineFont = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  const headlineFont = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', 'PingFang SC', -apple-system, sans-serif`;
   ctx.font = headlineFont;
   const headlineW = ctx.measureText(headline).width;
   const maxRight = Math.max(Math.round(W * 0.45), W - Math.round(44 * scale) - headlineW - Math.round(28 * scale));
@@ -2296,7 +2318,7 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline) {
   const subH = Math.round(42 * scale);
   const subX = Math.round(44 * scale);
   const subTextX = Math.round(60 * scale);
-  const cityText = formatCityForLang(listing.city, "en").toUpperCase();
+  const cityText = (formatCityForLang(listing.city, lang) || formatCityForLang(listing.city, "en")).toUpperCase();
   let subFontSize = Math.round(25 * scale);
   const maxCityTextW = Math.max(Math.round(120 * scale), maxRight - subTextX - Math.round(18 * scale));
   ctx.font = `600 ${subFontSize}px -apple-system, 'PingFang SC', sans-serif`;
@@ -2435,12 +2457,12 @@ function drawClassicAvisionFooter(ctx, W, H, scale, listing) {
 // 1.5F Classic Avision FOR RENT (1:1 复刻原版 For Rent 模版)
 async function renderClassicForRent(canvas, listing, agent, cw) {
   const ctx = canvas.getContext("2d");
-  const { W, H } = getSocialMeta(listing);
+  const { W, H, lang } = getSocialMeta(listing, "classic_for_rent");
   canvas.width = W; canvas.height = H;
   const scale = Math.min(W, H) / 1080;
 
   drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
-  drawClassicAvisionHeader(ctx, W, scale, listing, "FOR RENT");
+  drawClassicAvisionHeader(ctx, W, scale, listing, lang === "zh" ? "精选整租" : "FOR RENT", lang);
 
   const t = getClassicTheme();
   const cardX = Math.round(40 * scale);
@@ -2469,10 +2491,15 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   drawCoverImage(ctx, img, cardX, cardY + topStrip, cardW, cardH - topStrip - botStrip, "Property Photo");
 
   // Rotated Diamond Price Badge (top-left on photo)
-  const rawPrice = (listing.price || "$2,300 / mo").trim();
+  const rawPrice = (formatPriceForLang(listing.price, lang) || (lang === "zh" ? "$2,300 / 月" : "$2,300 / mo")).trim();
   const parts = rawPrice.split("/");
-  const mainPrice = parts[0].trim();
-  const subUnit = parts[1] ? `/ ${parts[1].trim().toUpperCase().replace("MO", "MONTH").replace("MONTHNTH", "MONTH")}` : "";
+  const mainPrice = parts[0].replace(/\s*·.*/, "").trim();
+  const rawUnit = parts[1] ? parts[1].replace(/\s*·.*/, "").trim() : "";
+  const subUnit = rawUnit
+    ? (lang === "zh"
+        ? `/ ${rawUnit.replace(/mo(nth)?/gi, "月")}`
+        : `/ ${rawUnit.toUpperCase().replace(/MO\b/g, "MONTH").replace(/月/g, "MONTH")}`)
+    : "";
   const dCx = cardX + Math.round(118 * scale);
   const dCy = cardY + topStrip + Math.round(78 * scale);
   const dSize = Math.round(142 * scale);
@@ -2496,20 +2523,26 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
   ctx.font = `900 ${Math.round(38 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
   ctx.fillText(mainPrice, dCx, subUnit ? dCy + Math.round(6 * scale) : dCy + Math.round(14 * scale));
   if (subUnit) {
-    ctx.font = `700 ${Math.round(17 * scale)}px -apple-system, sans-serif`;
+    ctx.font = `700 ${Math.round(17 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
     ctx.fillText(subUnit, dCx, dCy + Math.round(34 * scale));
   }
   ctx.restore();
 
   // Bottom bar inside rounded card
-  const rawHl = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
-  const firstHighlight = (rawHl && !/[\u4e00-\u9fff]/.test(rawHl)) ? rawHl : `${listing.beds || 1} BED · ${listing.baths || 1} BATH · ${listing.parking || 0} PARKING · ${formatCityForLang(listing.city, "en")}`;
+  const rawHlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean);
+  const pickedHl = lang === "zh"
+    ? rawHlLines.find(s => /[\u4e00-\u9fff]/.test(s))
+    : rawHlLines.find(s => !/[\u4e00-\u9fff]/.test(s));
+  const fallbackHl = lang === "zh"
+    ? `${listing.beds || 1} 卧 · ${listing.baths || 1} 卫 · ${listing.parking || 0} 车位 · ${formatCityForLang(listing.city, "zh")}`
+    : `${listing.beds || 1} BED · ${listing.baths || 1} BATH · ${listing.parking || 0} PARKING · ${formatCityForLang(listing.city, "en")}`;
+  const firstHighlight = (pickedHl || fallbackHl).replace(/\s*[（(]整租[)）]\s*/g, "");
   ctx.fillStyle = t.isLight ? "#112041" : "#ffffff";
   ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
   const mlsText = listing.mls_number ? `MLS® ${listing.mls_number}` : "";
   const mlsW = mlsText ? ctx.measureText(mlsText).width + Math.round(28 * scale) : 0;
   const maxHlW = Math.max(120, cardW - Math.round(48 * scale) - mlsW);
-  drawFittedText(ctx, firstHighlight.toUpperCase(), cardX + Math.round(24 * scale), cardY + cardH - Math.round(24 * scale), maxHlW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
+  drawFittedText(ctx, lang === "en" ? firstHighlight.toUpperCase() : firstHighlight, cardX + Math.round(24 * scale), cardY + cardH - Math.round(24 * scale), maxHlW, s => `600 ${s}px -apple-system, 'PingFang SC', sans-serif`, 20 * scale, 13 * scale);
   if (mlsText) {
     ctx.font = `600 ${Math.round(20 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
     ctx.textAlign = "right";
@@ -2527,12 +2560,12 @@ async function renderClassicForRent(canvas, listing, agent, cw) {
 // 1.5G Classic Avision FOR SALE (1:1 复刻原版 For Sale 模版)
 async function renderClassicForSale(canvas, listing, agent, cw) {
   const ctx = canvas.getContext("2d");
-  const { W, H } = getSocialMeta(listing);
+  const { W, H, lang } = getSocialMeta(listing, "classic_for_sale");
   canvas.width = W; canvas.height = H;
   const scale = Math.min(W, H) / 1080;
 
   drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
-  drawClassicAvisionHeader(ctx, W, scale, listing, "FOR SALE");
+  drawClassicAvisionHeader(ctx, W, scale, listing, lang === "zh" ? "精品在售" : "FOR SALE", lang);
 
   const cardX = Math.round(42 * scale);
   const cardY = Math.round(146 * scale);
@@ -2567,11 +2600,11 @@ async function renderClassicForSale(canvas, listing, agent, cw) {
   ctx.restore();
 
   ctx.fillStyle = "#334155";
-  ctx.font = `700 ${Math.round(19 * scale)}px -apple-system, sans-serif`;
-  ctx.fillText("LISTING", banX + Math.round(22 * scale), banY + Math.round(34 * scale));
-  ctx.fillText("PRICE", banX + Math.round(22 * scale), banY + Math.round(58 * scale));
+  ctx.font = `700 ${Math.round(19 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(lang === "zh" ? "挂牌" : "LISTING", banX + Math.round(22 * scale), banY + Math.round(34 * scale));
+  ctx.fillText(lang === "zh" ? "价格" : "PRICE", banX + Math.round(22 * scale), banY + Math.round(58 * scale));
 
-  const priceStr = (formatPriceForLang(listing.price, "en") || "$998,000").replace(/^\$/, "$ ");
+  const priceStr = (formatPriceForLang(listing.price, lang) || "$998,000").replace(/^\$/, "$ ");
   const maxPriceW = banW - Math.round(142 * scale);
   let priceSz = Math.round(52 * scale);
   ctx.font = `900 ${priceSz}px -apple-system, sans-serif`;
@@ -2597,7 +2630,7 @@ async function renderClassicForSale(canvas, listing, agent, cw) {
 // 1.5H Classic Avision LEASED / 已租出 (1:1 复刻原版 Leased 模版)
 async function renderClassicLeased(canvas, listing, agent, cw) {
   const ctx = canvas.getContext("2d");
-  const { W, H } = getSocialMeta(listing);
+  const { W, H, lang } = getSocialMeta(listing, "classic_leased");
   canvas.width = W; canvas.height = H;
   const sx = W / 1080;
   const sy = H / 1350;
@@ -2651,7 +2684,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.fillRect(0, topBarH, W, H - topBarH - botBarH);
   ctx.restore();
 
-  // 4. Top-left hero headline: "这套已租出"
+  // 4. Top-left hero headline: "这套已租出" / "JUST LEASED"
   const heroX = Math.round(44 * sx);
   const heroY = topBarH + Math.round(108 * sc);
   ctx.save();
@@ -2663,14 +2696,25 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   titleGrad.addColorStop(0.45, "#b37e3c");
   titleGrad.addColorStop(1, "#5c3916");
   ctx.fillStyle = titleGrad;
-  ctx.font = `900 ${Math.round(98 * sc)}px 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
-  ctx.fillText("这套已租出", heroX, heroY);
+  const heroTitle = lang === "en" ? "JUST LEASED" : "这套已租出";
+  const sealLeftEdge = (W - Math.round(176 * sc)) - Math.round(114 * sc) * 1.15 - Math.round(36 * sc);
+  let heroSz = Math.round(98 * sc);
+  ctx.font = `900 ${heroSz}px ${lang === "en" ? "Impact, 'Arial Narrow', " : ""}'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
+  const maxHeroW = Math.max(Math.round(300 * sc), sealLeftEdge - heroX);
+  const hw = ctx.measureText(heroTitle).width;
+  if (hw > maxHeroW) {
+    heroSz = Math.max(Math.round(54 * sc), Math.floor(heroSz * (maxHeroW / hw)));
+    ctx.font = `900 ${heroSz}px ${lang === "en" ? "Impact, 'Arial Narrow', " : ""}'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
+  }
+  ctx.fillText(heroTitle, heroX, heroY);
   ctx.restore();
 
   // Subtitle with golden laurel sprigs (auto-fitted away from gold seal)
   const subY = heroY + Math.round(48 * sc);
-  const cityShort = (formatCityForLang(listing.city, "zh") || "多伦多").split("(")[0].trim();
-  const subText = `${cityShort} | ${listing.beds || 1}房${listing.baths || 1}卫 | 已成功出租`;
+  const cityShort = (formatCityForLang(listing.city, lang) || (lang === "en" ? "Toronto" : "多伦多")).split("(")[0].trim();
+  const subText = lang === "en"
+    ? `${cityShort} | ${listing.beds || 1} Bed ${listing.baths || 1} Bath | Successfully Leased`
+    : `${cityShort} | ${listing.beds || 1}房${listing.baths || 1}卫 | 已成功出租`;
   const subCenterX = heroX + Math.round(295 * sc);
   const sealLeftSafe = (W - Math.round(176 * sc)) - Math.round(114 * sc) * 1.15 - Math.round(54 * sc);
   const maxSubHalf = Math.max(Math.round(130 * sc), Math.min(subCenterX - Math.round(52 * sc), sealLeftSafe - subCenterX));
@@ -2727,7 +2771,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(13 * sc), Math.round(26 * sc), "#ffffff");
   const cleanAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
-  const addrStr = `${cleanAddr}  |  ${formatCityForLang(listing.city, "zh")}`;
+  const addrStr = `${cleanAddr}  |  ${formatCityForLang(listing.city, lang)}`;
   let addrSz = Math.round(26 * sc);
   ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
   const maxPillTextW = pillW - Math.round(66 * sc);
@@ -2835,15 +2879,15 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
-  ctx.font = `900 ${Math.round(46 * sc)}px 'PingFang SC', -apple-system, sans-serif`;
-  ctx.fillText("已租出", 0, Math.round(15 * sc));
+  ctx.font = `900 ${Math.round((lang === "en" ? 42 : 46) * sc)}px 'PingFang SC', -apple-system, sans-serif`;
+  ctx.fillText(lang === "en" ? "LEASED" : "已租出", 0, Math.round(15 * sc));
 
   ctx.fillStyle = "#fde68a";
-  ctx.font = `italic 600 ${Math.round(24 * sc)}px Georgia, serif`;
-  ctx.fillText("Rented", 0, Math.round(62 * sc));
+  ctx.font = `italic 600 ${Math.round((lang === "en" ? 20 : 24) * sc)}px Georgia, serif`;
+  ctx.fillText(lang === "en" ? "Successfully" : "Rented", 0, Math.round(62 * sc));
   ctx.restore();
 
-  // Tagline below seal: "Toronto Living / 理想租住 从这里开始"
+  // Tagline below seal
   const tagY = sealY + sealR + Math.round(32 * sc);
   ctx.save();
   ctx.translate(sealX, tagY);
@@ -2856,8 +2900,8 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   ctx.fillStyle = "#4a3723";
   ctx.textAlign = "center";
-  ctx.font = `700 ${Math.round(22 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("理想租住 从这里开始", sealX, tagY + Math.round(28 * sc));
+  ctx.font = `700 ${Math.round((lang === "en" ? 19 : 22) * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(lang === "en" ? "Ideal Rental Starts Here" : "理想租住 从这里开始", sealX, tagY + Math.round(28 * sc));
   ctx.textAlign = "left";
 
   // 7. Middle section: Main photo (left) + Price & Specs card (right)
@@ -2899,11 +2943,11 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   const ix = infoX + Math.round(22 * sc);
   ctx.fillStyle = "#3f2e1d";
-  ctx.font = `700 ${Math.round(30 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("租出价：", ix, infoY + Math.round(48 * sc));
+  ctx.font = `700 ${Math.round((lang === "en" ? 27 : 30) * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(lang === "en" ? "Leased Price:" : "租出价：", ix, infoY + Math.round(48 * sc));
 
-  const rawPrice = (listing.price || "$3,000 / 月").trim();
-  const mainPrice = rawPrice.split("/")[0].trim();
+  const rawPrice = (formatPriceForLang(listing.price, lang) || "$3,000 / mo").trim();
+  const mainPrice = rawPrice.split("/")[0].replace(/\s*·.*/, "").trim();
   let priceSz = Math.round(68 * sc);
   ctx.font = `900 ${priceSz}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
   const maxPriceW = infoW - Math.round(88 * sc);
@@ -2918,7 +2962,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   const actualPW = ctx.measureText(mainPrice).width;
   ctx.fillStyle = "#4a3723";
   ctx.font = `700 ${Math.round(28 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("/月", ix + actualPW + Math.round(6 * sc), priceY - Math.round(4 * sc));
+  ctx.fillText(lang === "en" ? "/mo" : "/月", ix + actualPW + Math.round(6 * sc), priceY - Math.round(4 * sc));
 
   const divY = infoY + Math.round(146 * sc);
   ctx.strokeStyle = "#e5d9c5";
@@ -2930,12 +2974,14 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
 
   // Extract sqft if present in highlights
   const sqftMatch = (listing.highlights || "").match(/(\d[\d,]*\s*[-–~]\s*\d[\d,]*\s*sq\s*ft|\d[\d,]*\s*sq\s*ft)/i);
-  const areaLabel = sqftMatch ? sqftMatch[1].replace(/sq\s*ft/i, "平方英尺") : `MLS# ${listing.mls_number || "精选房源"}`;
+  const areaLabel = sqftMatch
+    ? (lang === "en" ? sqftMatch[1] : sqftMatch[1].replace(/sq\s*ft/i, "平方英尺"))
+    : `MLS# ${listing.mls_number || (lang === "en" ? "Featured" : "精选房源")}`;
 
   const specRows = [
-    { icon: "bed", text: `${listing.beds || 1}房${listing.baths || 1}卫` },
+    { icon: "bed", text: lang === "en" ? `${listing.beds || 1} Bed · ${listing.baths || 1} Bath` : `${listing.beds || 1}房${listing.baths || 1}卫` },
     { icon: "home", text: areaLabel },
-    { icon: "parking", text: `共${listing.parking || 0}个车位` }
+    { icon: "parking", text: lang === "en" ? `${listing.parking || 0} Parking` : `共${listing.parking || 0}个车位` }
   ];
   if (sqftMatch && listing.mls_number) {
     specRows.push({ icon: "tag", text: `MLS® ${listing.mls_number}` });
@@ -3002,7 +3048,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.stroke();
   ctx.restore();
 
-  // Top-left "房源亮点" bronze tab
+  // Top-left "房源亮点" / "HIGHLIGHTS" bronze tab
   const tabW = Math.round(256 * sc);
   const tabH = Math.round(48 * sc);
   ctx.save();
@@ -3014,7 +3060,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.fill();
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 ${Math.round(27 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("房源亮点", hlX + Math.round(40 * sc), hlY + Math.round(33 * sc));
+  ctx.fillText(lang === "en" ? "HIGHLIGHTS" : "房源亮点", hlX + Math.round(40 * sc), hlY + Math.round(33 * sc));
   ctx.restore();
 
   // Right watermark inside highlights card
@@ -3023,13 +3069,20 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.rotate(-0.14);
   ctx.fillStyle = "rgba(138, 106, 68, 0.36)";
   ctx.textAlign = "center";
-  ctx.font = `italic 600 ${Math.round(23 * sc)}px Georgia, 'PingFang SC', serif`;
-  ctx.fillText("家的美好", 0, 0);
-  ctx.fillText("从这里延续", 0, Math.round(28 * sc));
+  ctx.font = `italic 600 ${Math.round((lang === "en" ? 21 : 23) * sc)}px Georgia, 'PingFang SC', serif`;
+  ctx.fillText(lang === "en" ? "Better Living" : "家的美好", 0, 0);
+  ctx.fillText(lang === "en" ? "Starts Here" : "从这里延续", 0, Math.round(28 * sc));
   ctx.restore();
 
   // Highlight bullet lines (dynamically scaled to fill the box)
-  const hlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 5);
+  const allHl = (listing.highlights || "").split("\n").map(s => s.replace(/\s*[（(]整租[)）]\s*/g, "").trim()).filter(Boolean);
+  const langHl = lang === "en" ? allHl.filter(s => !/[\u4e00-\u9fff]/.test(s)) : allHl;
+  const hlLines = (langHl.length ? langHl : [
+    `Listed & Leased by ${OFFICE.company}`,
+    `${listing.beds || 1} Bed, ${listing.baths || 1} Bath, ${listing.parking || 0} Parking${sqftMatch ? ` · ${sqftMatch[1]}` : ""}`,
+    `Prime Location in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}`,
+    `Successfully Leased · Contact ${agent.name} (${agent.phone})`
+  ]).slice(0, 5);
   const availHlH = Math.max(Math.round(120 * sc), hlH - tabH - Math.round(48 * sc));
   const lineStep = Math.floor(availHlH / Math.max(1, hlLines.length));
   const lineStartY = hlY + tabH + Math.round(lineStep * 0.64);
@@ -3100,9 +3153,10 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.clip();
   ctx.fillStyle = "#ffffff";
   ctx.font = `900 ${Math.round(44 * sc)}px 'PingFang SC', -apple-system, sans-serif`;
-  const stepW = Math.round(190 * sc);
+  const marqueeText = lang === "en" ? "LEASED" : "已租出";
+  const stepW = Math.round((lang === "en" ? 210 : 190) * sc);
   for (let mx = -Math.round(30 * sc); mx < W + stepW; mx += stepW) {
-    ctx.fillText("已租出", mx, botY + Math.round(botBarH * 0.72));
+    ctx.fillText(marqueeText, mx, botY + Math.round(botBarH * 0.72));
   }
   ctx.restore();
 }
@@ -3278,11 +3332,489 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
   }
 }
 
+// 1.5J Classic Right-Aligned Ribbon Header (for SOLD & SOLD OVER ASKING)
+function drawClassicRightHeader(ctx, W, scale, listing, lang = "en") {
+  const t = getClassicTheme();
+  const ribH = Math.round(48 * scale);
+  const ribY = Math.round(28 * scale);
+  const notch = Math.round(26 * scale);
+  const rightPad = Math.round(56 * scale);
+
+  const addrText = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
+  const displayAddr = lang === "en" ? addrText : addrText;
+  let addrSz = Math.round(32 * scale);
+  const maxAddrW = Math.round(W * 0.46);
+  ctx.font = `700 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
+  let addrW = ctx.measureText(displayAddr).width;
+  if (addrW > maxAddrW) {
+    addrSz = Math.max(Math.round(18 * scale), Math.floor(addrSz * (maxAddrW / addrW)));
+    ctx.font = `700 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
+    addrW = ctx.measureText(displayAddr).width;
+  }
+  const ribW = Math.max(Math.round(W * 0.40), addrW + rightPad + notch + Math.round(36 * scale));
+  const ribX = W - ribW;
+
+  ctx.save();
+  const rGrad = ctx.createLinearGradient(ribX, ribY, W, ribY);
+  rGrad.addColorStop(0, t.ribbonEnd);
+  rGrad.addColorStop(1, t.ribbonBg);
+  ctx.fillStyle = rGrad;
+  ctx.beginPath();
+  ctx.moveTo(ribX, ribY);
+  ctx.lineTo(W, ribY);
+  ctx.lineTo(W, ribY + ribH);
+  ctx.lineTo(ribX, ribY + ribH);
+  ctx.lineTo(ribX + notch, ribY + ribH / 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "right";
+  ctx.font = `700 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText(displayAddr, W - rightPad, ribY + Math.round((ribH + addrSz * 0.72) / 2));
+
+  const cityText = (formatCityForLang(listing.city, lang) || formatCityForLang(listing.city, "en") || "TORONTO").toUpperCase();
+  ctx.fillStyle = t.isLight ? "#112041" : "#f8fafc";
+  drawFittedText(ctx, cityText, W - rightPad, ribY + ribH + Math.round(44 * scale), Math.round(W * 0.44), sz => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 34 * scale, 18 * scale);
+  ctx.textAlign = "left";
+}
+
+function drawGoldStrokeText(ctx, text, x, y, fontStr, maxW, lineW) {
+  ctx.save();
+  ctx.font = fontStr;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.46)";
+  ctx.shadowBlur = Math.max(8, lineW * 3);
+  ctx.shadowOffsetY = Math.max(3, lineW);
+  ctx.lineJoin = "round";
+  ctx.lineWidth = lineW;
+  ctx.strokeStyle = "#854d0e";
+  ctx.strokeText(text, x, y, maxW);
+
+  ctx.shadowColor = "transparent";
+  const m = ctx.measureText(text);
+  const textH = Math.max(40, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 100);
+  const g = ctx.createLinearGradient(x, y - textH, x, y + 8);
+  g.addColorStop(0, "#fef08a");
+  g.addColorStop(0.32, "#facc15");
+  g.addColorStop(0.55, "#ca8a04");
+  g.addColorStop(0.82, "#fde047");
+  g.addColorStop(1, "#f59e0b");
+  ctx.fillStyle = g;
+  ctx.fillText(text, x, y, maxW);
+
+  ctx.lineWidth = Math.max(1, lineW * 0.25);
+  ctx.strokeStyle = "rgba(254, 249, 195, 0.75)";
+  ctx.strokeText(text, x, y, maxW);
+  ctx.restore();
+}
+
+function drawSoldPricePill(ctx, W, scale, banY, priceText) {
+  const banW = Math.round(W * 0.44);
+  const banH = Math.round(78 * scale);
+  const banX = W - banW;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+  ctx.shadowBlur = Math.round(14 * scale);
+  const bg = ctx.createLinearGradient(banX, banY, W, banY);
+  bg.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+  bg.addColorStop(0.35, "rgba(255, 255, 255, 0.92)");
+  bg.addColorStop(1, "rgba(255, 255, 255, 0.98)");
+  ctx.fillStyle = bg;
+  roundRectPath(ctx, banX, banY, banW + Math.round(12 * scale), banH, { tl: Math.round(banH / 2), tr: 0, br: 0, bl: Math.round(banH / 2) });
+  ctx.fill();
+  ctx.restore();
+
+  const cleanStr = (priceText || "$1,400,000").replace(/^\$/, "$ ").trim();
+  const maxPW = banW - Math.round(74 * scale);
+  let pSz = Math.round(52 * scale);
+  ctx.font = `900 ${pSz}px -apple-system, 'PingFang SC', sans-serif`;
+  const pW = ctx.measureText(cleanStr).width;
+  if (pW > maxPW) {
+    pSz = Math.max(Math.round(24 * scale), Math.floor(pSz * (maxPW / pW)));
+    ctx.font = `900 ${pSz}px -apple-system, 'PingFang SC', sans-serif`;
+  }
+  const py = banY + Math.round((banH + pSz * 0.72) / 2);
+  ctx.save();
+  ctx.textAlign = "right";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(2, Math.round(4 * scale));
+  ctx.strokeStyle = "#334155";
+  ctx.strokeText(cleanStr, W - Math.round(52 * scale), py, maxPW);
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(cleanStr, W - Math.round(52 * scale), py, maxPW);
+  ctx.restore();
+}
+
+// 1.5K Classic Avision COMING SOON (Standard Footer)
+async function renderClassicComingSoon(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, lang } = getSocialMeta(listing, "classic_coming_soon");
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicAvisionHeader(ctx, W, scale, listing, lang === "zh" ? "即将上市" : "COMING SOON", lang);
+
+  const cardX = Math.round(42 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(142 * scale);
+  const cardH = H - cardY - footH - Math.round(22 * scale);
+
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.30)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(24 * scale));
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, cardX, cardY, cardW, cardH, "Property Photo");
+
+  // Subtle ambient bokeh circles
+  [[0.46, 0.14, 18], [0.22, 0.36, 26], [0.76, 0.64, 16]].forEach(([bx, by, br]) => {
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath();
+    ctx.arc(cardX + cardW * bx, cardY + cardH * by, br * scale, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  drawClassicAvisionFooter(ctx, W, H, scale, listing);
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(58 * scale), cardY + cardH - qrSize - Math.round(16 * scale), qrSize);
+  }
+}
+
+// 1.5L Classic Avision COMING SOON (Agent Portrait Edition)
+async function renderClassicComingSoonAgent(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, lang } = getSocialMeta(listing, "classic_coming_soon_agent");
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const t = getClassicTheme();
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicAvisionHeader(ctx, W, scale, listing, lang === "zh" ? "即将上市" : "COMING SOON", lang);
+
+  const cardX = Math.round(42 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(148 * scale);
+  const cardH = H - cardY - footH - Math.round(22 * scale);
+
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.30)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(24 * scale));
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, cardX, cardY, cardW, cardH, "Property Photo");
+  ctx.restore();
+
+  // Top-right white horizontal specs bar overlapping photo
+  const spW = Math.round(W * 0.49);
+  const spH = Math.round(58 * scale);
+  const spX = W - spW;
+  const spY = cardY - Math.round(6 * scale);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = Math.round(14 * scale);
+  ctx.fillStyle = "rgba(255,255,255,0.97)";
+  roundRectPath(ctx, spX, spY, spW + Math.round(10 * scale), spH, { tl: Math.round(14 * scale), tr: 0, br: 0, bl: Math.round(14 * scale) });
+  ctx.fill();
+  ctx.restore();
+
+  const icSz = Math.round(32 * scale);
+  const spColW = Math.round((spW - Math.round(36 * scale)) / 3);
+  const specsData = [
+    { icon: "bath", val: listing.baths || "1" },
+    { icon: "bed", val: listing.beds || "1" },
+    { icon: "parking", val: listing.parking || "0" }
+  ];
+  specsData.forEach((sp, idx) => {
+    const sx = spX + Math.round(24 * scale) + idx * spColW;
+    const sy = spY + Math.round((spH - icSz) / 2);
+    drawIcon(ctx, sp.icon, sx, sy, icSz, "#334155");
+    ctx.fillStyle = "#1e293b";
+    ctx.font = `700 ${Math.round(24 * scale)}px -apple-system, sans-serif`;
+    ctx.fillText(`|  ${sp.val}`, sx + icSz + Math.round(10 * scale), spY + Math.round(38 * scale));
+  });
+
+  // Agent Slanted Footer
+  const footY = H - footH;
+  const slant = Math.round(42 * scale);
+  const pRightStart = Math.round(W * 0.77);
+
+  ctx.fillStyle = t.footBase;
+  ctx.fillRect(0, footY, W, footH);
+
+  ctx.save();
+  ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.14)" : "rgba(0,0,0,0.42)";
+  ctx.shadowBlur = Math.round(14 * scale);
+  const rGrad = ctx.createLinearGradient(pRightStart, footY, W, H);
+  rGrad.addColorStop(0, t.footLeft[0]);
+  rGrad.addColorStop(1, t.footLeft[1]);
+  ctx.fillStyle = rGrad;
+  ctx.beginPath();
+  ctx.moveTo(pRightStart, footY - Math.round(10 * scale));
+  ctx.lineTo(W, footY - Math.round(10 * scale));
+  ctx.lineTo(W, H);
+  ctx.lineTo(pRightStart - slant, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Rightmost logo + company
+  const logoMark = getTintedLogoMark(t.footText);
+  const rxLogo = pRightStart + Math.round(10 * scale);
+  let rxText = rxLogo;
+  if (logoMark) {
+    const lh = Math.round(52 * scale);
+    const lw = Math.round((logoMark.width / logoMark.height) * lh);
+    ctx.drawImage(logoMark, rxLogo, footY + Math.round(26 * scale), lw, lh);
+    rxText = rxLogo + lw + Math.round(10 * scale);
+  }
+  ctx.fillStyle = t.footText;
+  ctx.font = `400 ${Math.round(18 * scale)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  let cx = rxText;
+  for (const ch of "AVISION") {
+    ctx.fillText(ch, cx, footY + Math.round(46 * scale));
+    cx += ctx.measureText(ch).width + Math.round(5 * scale);
+  }
+  ctx.font = `400 ${Math.round(13 * scale)}px -apple-system, 'Helvetica Neue', sans-serif`;
+  cx = rxText;
+  for (const ch of "HOME") {
+    ctx.fillText(ch, cx, footY + Math.round(68 * scale));
+    cx += ctx.measureText(ch).width + Math.round(5 * scale);
+  }
+  ctx.font = `900 ${Math.round(12 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(OFFICE.company, rxLogo - Math.round(8 * scale), footY + Math.round(112 * scale));
+
+  // Center-left Agent details
+  const ax = Math.round(332 * scale);
+  const maxAgentW = pRightStart - ax - Math.round(36 * scale);
+  ctx.fillStyle = t.footText;
+  ctx.font = `900 ${Math.round(46 * scale)}px Impact, 'Arial Narrow', -apple-system, sans-serif`;
+  ctx.fillText(agent.name || "Kenny Liu", ax, footY + Math.round(46 * scale), maxAgentW * 0.62);
+  const nameW = Math.min(maxAgentW * 0.62, ctx.measureText(agent.name || "Kenny Liu").width);
+  ctx.font = `700 ${Math.round(18 * scale)}px -apple-system, sans-serif`;
+  ctx.fillStyle = t.footSub;
+  ctx.fillText(agent.title || "Broker of Record", ax + nameW + Math.round(16 * scale), footY + Math.round(44 * scale), maxAgentW - nameW - Math.round(16 * scale));
+
+  drawIcon(ctx, "phone", ax - Math.round(4 * scale), footY + Math.round(58 * scale), Math.round(34 * scale), t.footIcon);
+  ctx.fillStyle = t.footText;
+  ctx.font = `400 ${Math.round(40 * scale)}px -apple-system, sans-serif`;
+  ctx.fillText(agent.phone || OFFICE.tel, ax + Math.round(34 * scale), footY + Math.round(92 * scale), maxAgentW - Math.round(34 * scale));
+
+  const contactItems = [
+    { icon: "email", val: agent.email },
+    { icon: "ig", val: agent.instagram },
+    { icon: "wechat", val: agent.wechat }
+  ].filter(it => it.val);
+  let cix = ax;
+  const ciy = footY + Math.round(110 * scale);
+  ctx.font = `500 ${Math.round(16 * scale)}px -apple-system, sans-serif`;
+  contactItems.forEach(it => {
+    if (cix > pRightStart - Math.round(90 * scale)) return;
+    drawIcon(ctx, it.icon, cix, ciy, Math.round(20 * scale), t.footIcon);
+    ctx.fillStyle = t.footSub;
+    ctx.fillText(it.val, cix + Math.round(24 * scale), ciy + Math.round(16 * scale));
+    cix += Math.round(24 * scale) + ctx.measureText(it.val).width + Math.round(18 * scale);
+  });
+
+  // Bottom-left Agent Portrait overlapping photo & footer
+  const avImg = await loadImage(agent.avatar_data || "");
+  const pW = Math.round(276 * scale);
+  const pH = Math.round(342 * scale);
+  const pX = Math.round(22 * scale);
+  const pY = H - pH - Math.round(6 * scale);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.34)";
+  ctx.shadowBlur = Math.round(20 * scale);
+  roundRectPath(ctx, pX, pY, pW, pH, Math.round(22 * scale));
+  if (avImg) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.clip();
+    drawCoverImage(ctx, avImg, pX, pY, pW, pH);
+  } else {
+    ctx.fillStyle = t.ribbonBg;
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 ${Math.round(84 * scale)}px -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const initials = (agent.name || "AH").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    ctx.fillText(initials, pX + pW / 2, pY + pH / 2);
+  }
+  ctx.restore();
+  if (avImg) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = Math.max(2, 3 * scale);
+    roundRectPath(ctx, pX, pY, pW, pH, Math.round(22 * scale));
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// 1.5M Classic Avision SOLD (Only Sold Price, Top-Right Ribbon, Gold SOLD + Sparkles)
+async function renderClassicSold(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, lang } = getSocialMeta(listing, "classic_sold");
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicRightHeader(ctx, W, scale, listing, lang);
+
+  const cardX = Math.round(42 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(142 * scale);
+  const cardH = H - cardY - footH - Math.round(22 * scale);
+
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.32)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(28 * scale));
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, cardX, cardY, cardW, cardH, "Property Photo");
+  ctx.restore();
+
+  // Giant Gold SOLD overlapping top-left of photo
+  const soldLabel = lang === "zh" ? "已售成交" : "SOLD";
+  const soldSz = lang === "zh" ? Math.round(112 * scale) : Math.round(168 * scale);
+  const soldFont = `900 ${soldSz}px -apple-system, 'PingFang SC', sans-serif`;
+  drawGoldStrokeText(ctx, soldLabel, Math.round(68 * scale), Math.round(244 * scale), soldFont, Math.round(W * 0.48), Math.max(3, Math.round(6 * scale)));
+
+  // 4-point sparkles around SOLD
+  [
+    [0.24, 0.08, 30], [0.39, 0.09, 26], [0.47, 0.12, 22],
+    [0.09, 0.21, 24], [0.24, 0.18, 22], [0.37, 0.19, 28],
+    [0.50, 0.21, 24], [0.18, 0.28, 28], [0.34, 0.26, 24], [0.43, 0.30, 26]
+  ].forEach(([sx, sy, sr]) => {
+    drawFourPointSparkle(ctx, W * sx, H * sy, sr * scale);
+  });
+
+  // Sold Price ONLY (no asking price)
+  const soldRaw = (listing.sold_price || "").trim() || listing.price || "$2,080,000";
+  const soldFormatted = formatPriceForLang(soldRaw, lang).replace(/\s*·.*/, "").trim();
+  drawSoldPricePill(ctx, W, scale, cardY + Math.round(68 * scale), soldFormatted);
+
+  drawClassicAvisionFooter(ctx, W, H, scale, listing);
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(58 * scale), cardY + cardH - qrSize - Math.round(16 * scale), qrSize);
+  }
+}
+
+// 1.5N Classic Avision SOLD OVER ASKING (Asking Price Crossed Out + Sold Price Pill)
+async function renderClassicSoldOver(canvas, listing, agent, cw) {
+  const ctx = canvas.getContext("2d");
+  const { W, H, lang } = getSocialMeta(listing, "classic_sold_over");
+  canvas.width = W; canvas.height = H;
+  const scale = Math.min(W, H) / 1080;
+  const t = getClassicTheme();
+
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
+  drawClassicRightHeader(ctx, W, scale, listing, lang);
+
+  const cardX = Math.round(42 * scale);
+  const cardY = Math.round(146 * scale);
+  const cardW = W - cardX * 2;
+  const footH = Math.round(142 * scale);
+  const cardH = H - cardY - footH - Math.round(22 * scale);
+
+  const photos = listing.photos || [];
+  const img = await loadImage(photos.length ? photos[state.socialPhotoIndex % photos.length] : null);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.32)";
+  ctx.shadowBlur = Math.round(22 * scale);
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, Math.round(28 * scale));
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+  drawCoverImage(ctx, img, cardX, cardY, cardW, cardH, "Property Photo");
+  ctx.restore();
+
+  // Giant Gold Stacked Headline: SOLD / OVER ASKING / WITHIN X DAYS
+  const line1 = lang === "zh" ? "喜报已售" : "SOLD";
+  const line2 = lang === "zh" ? "超叫价成交" : "OVER ASKING";
+  const rawDays = (listing.sold_days !== undefined ? listing.sold_days : "WITHIN 9 DAYS").trim();
+  const line3 = rawDays
+    ? (lang === "zh" ? rawDays.replace(/WITHIN\s+(\d+)\s+DAYS?/i, "$1天火速成交") : rawDays.toUpperCase())
+    : "";
+
+  const leftCx = Math.round(W * 0.29);
+  ctx.save();
+  ctx.textAlign = "center";
+  drawGoldStrokeText(ctx, line1, leftCx, Math.round(192 * scale), `900 ${Math.round((lang === "zh" ? 104 : 154) * scale)}px -apple-system, 'PingFang SC', sans-serif`, Math.round(W * 0.46), Math.max(3, Math.round(5 * scale)));
+  drawGoldStrokeText(ctx, line2, leftCx, Math.round(268 * scale), `900 ${Math.round((lang === "zh" ? 62 : 66) * scale)}px -apple-system, 'PingFang SC', sans-serif`, Math.round(W * 0.48), Math.max(2, Math.round(4 * scale)));
+  if (line3) {
+    drawGoldStrokeText(ctx, line3, leftCx, Math.round(326 * scale), `900 ${Math.round((lang === "zh" ? 42 : 46) * scale)}px -apple-system, 'PingFang SC', sans-serif`, Math.round(W * 0.44), Math.max(2, Math.round(3.5 * scale)));
+  }
+  ctx.restore();
+
+  // Sparkles around SOLD OVER ASKING
+  [
+    [0.24, 0.08, 28], [0.39, 0.14, 24], [0.10, 0.22, 24],
+    [0.29, 0.24, 24], [0.51, 0.21, 24], [0.17, 0.30, 26], [0.35, 0.28, 24]
+  ].forEach(([sx, sy, sr]) => {
+    drawFourPointSparkle(ctx, W * sx, H * sy, sr * scale);
+  });
+
+  // Asking Price (crossed out) + Sold Price Pill
+  const askRaw = (listing.price || "$1,288,000").trim();
+  const askFormatted = formatPriceForLang(askRaw, lang).replace(/\s*·.*/, "").trim();
+  const askX = W - Math.round(64 * scale);
+  const askY = cardY + Math.round(58 * scale);
+  ctx.save();
+  ctx.font = `italic 600 ${Math.round(34 * scale)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.textAlign = "right";
+  ctx.fillStyle = t.isLight ? "#1e293b" : "#334155";
+  ctx.shadowColor = "rgba(255,255,255,0.85)";
+  ctx.shadowBlur = 8;
+  ctx.fillText(askFormatted, askX, askY);
+  const askW = ctx.measureText(askFormatted).width;
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = Math.max(2, Math.round(3 * scale));
+  ctx.beginPath();
+  ctx.moveTo(askX - askW - Math.round(10 * scale), askY + Math.round(2 * scale));
+  ctx.lineTo(askX + Math.round(8 * scale), askY - Math.round(22 * scale));
+  ctx.stroke();
+  ctx.restore();
+
+  const soldRaw = (listing.sold_price || "").trim() || "$1,400,000";
+  const soldFormatted = formatPriceForLang(soldRaw, lang).replace(/\s*·.*/, "").trim();
+  drawSoldPricePill(ctx, W, scale, cardY + Math.round(78 * scale), soldFormatted);
+
+  drawClassicAvisionFooter(ctx, W, H, scale, listing);
+  if (state.socialShowQr) {
+    const qrSize = Math.round(88 * scale);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - qrSize - Math.round(58 * scale), cardY + cardH - qrSize - Math.round(16 * scale), qrSize);
+  }
+}
+
 // 1A. Official Coming Soon / Just Listed Poster (exact comingSoon_avision_wechat.png)
 async function renderComingSoonPoster(canvas, listing, agent, cw) {
   const W = 1275, H = 1650;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
+  const { lang } = getSocialMeta(listing, "coming_soon");
 
   const t = getClassicTheme();
   const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -3297,7 +3829,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   ctx.beginPath(); ctx.arc(1120, 1180, 260, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
-  const statusText = "COMING SOON";
+  const statusText = lang === "zh" ? "即将上市" : "COMING SOON";
   let statusSz = 112;
   const maxStatusW = 680;
   ctx.font = `900 ${statusSz}px -apple-system, 'PingFang SC', sans-serif`;
@@ -3313,7 +3845,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   const csAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
   drawFittedText(ctx, csAddr, 64, 88, leftMaxW, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 42, 24);
   ctx.fillStyle = t.isLight ? "#475569" : "rgba(255,255,255,0.92)";
-  drawFittedText(ctx, formatCityForLang(listing.city, "en"), 64, 148, leftMaxW, (sz) => `500 ${sz}px -apple-system, sans-serif`, 34, 20);
+  drawFittedText(ctx, formatCityForLang(listing.city, lang), 64, 148, leftMaxW, (sz) => `500 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 34, 20);
 
   ctx.save();
   ctx.shadowColor = t.isLight ? "rgba(17,32,65,0.18)" : "rgba(0,0,0,0.42)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
@@ -3343,13 +3875,19 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
   }
   ctx.restore();
 
-  const rawLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(s => s && !/[\u4e00-\u9fff]/.test(s)).slice(0, 5);
-  const lines = rawLines.length ? rawLines : [
+  const allCsHl = (listing.highlights || "").split("\n").map(s => s.replace(/\s*[（(]整租[)）]\s*/g, "").trim()).filter(Boolean);
+  const rawLines = (lang === "zh" ? allCsHl : allCsHl.filter(s => !/[\u4e00-\u9fff]/.test(s))).slice(0, 5);
+  const lines = rawLines.length ? rawLines : (lang === "zh" ? [
+    `${listing.beds || 1} 卧 · ${listing.baths || 1} 卫 · ${listing.parking || 0} 车位`,
+    `优越地段位于 ${formatCityForLang(listing.city, "zh") || "大多伦多地区"}`,
+    `即将独家上市 · ${OFFICE.company}`,
+    `欢迎预约私人看房：${agent.phone}`
+  ] : [
     `${listing.beds || 1} Bedrooms · ${listing.baths || 1} Bathrooms · ${listing.parking || 0} Parking`,
     `Prime Location in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}`,
     `Exclusive Coming Soon · ${OFFICE.company}`,
     `Book Your Private Showing Today: ${agent.phone}`
-  ];
+  ]);
   const stepY = lines.length <= 4 ? 58 : Math.max(44, Math.floor(225 / lines.length));
   const startY = 1094 + Math.round((294 - (lines.length - 1) * stepY) / 2) + 8;
   ctx.fillStyle = "#1e293b";
@@ -5025,6 +5563,52 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
     </div>`;
   }
+  if (tplId === "classic_coming_soon") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+        <span style="color:#fff;font-size:6px;font-weight:900;">COMING SOON</span>
+      </div>
+      <div style="height:58%;${bgStyle}border-radius:4px;"></div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
+    </div>`;
+  }
+  if (tplId === "classic_coming_soon_agent") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+        <span style="color:#fff;font-size:6px;font-weight:900;">COMING SOON</span>
+      </div>
+      <div style="height:56%;${bgStyle}border-radius:4px;position:relative;">
+        <div style="position:absolute;top:0;right:0;background:#fff;color:#1e293b;font-size:5px;font-weight:800;padding:1px 4px;border-radius:0 0 0 4px;">${l.beds || 2}B · ${l.baths || 1}BA · ${l.parking || 1}P</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">👤 经纪人个人名片底栏</div>
+    </div>`;
+  }
+  if (tplId === "classic_sold") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="display:flex;justify-content:flex-end;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+      </div>
+      <div style="height:60%;${bgStyle}border-radius:5px;position:relative;">
+        <div style="position:absolute;top:2px;left:4px;color:#facc15;font-size:11px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,0.7);">SOLD</div>
+        <div style="position:absolute;top:8px;right:0;background:rgba(255,255,255,0.92);color:#d97706;font-size:6px;font-weight:900;padding:1px 4px;border-radius:4px 0 0 4px;">${l.sold_price || l.price || "$2,080,000"}</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
+    </div>`;
+  }
+  if (tplId === "classic_sold_over") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+      <div style="display:flex;justify-content:flex-end;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+      </div>
+      <div style="height:60%;${bgStyle}border-radius:5px;position:relative;">
+        <div style="position:absolute;top:2px;left:4px;color:#facc15;font-size:9px;font-weight:900;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,0.7);">SOLD<br/><span style="font-size:5px;">OVER ASKING</span></div>
+        <div style="position:absolute;top:12px;right:0;background:rgba(255,255,255,0.92);color:#d97706;font-size:6px;font-weight:900;padding:1px 4px;border-radius:4px 0 0 4px;">${l.sold_price || "$1,400,000"}</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
+    </div>`;
+  }
   if (tplId === "classic_leased") {
     return `<div class="tpl-thumb" style="background:linear-gradient(180deg,#fdfbf6,#ede1cd);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -5122,7 +5706,7 @@ function renderSocialDrawerContent() {
         <div class="fg"><label>右下角标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.momentHeadlineBottom=this.value; renderActiveStudioCanvas();">${state.momentHeadlineBottom}</textarea></div>
       ` : `
         <div class="fg"><label>角标文案（留空则自动按类型显示）</label><input class="inp" value="${state.socialCustomBadge || ""}" placeholder="例如：JUST LISTED · 独家代理" oninput="state.socialCustomBadge=this.value; renderActiveStudioCanvas();" /></div>
-        ${(state.socialType === "coming_soon" || state.socialTemplate === "coming_soon") ? `
+        ${(state.socialType === "coming_soon" || ["coming_soon", "classic_coming_soon", "classic_coming_soon_agent"].includes(state.socialTemplate)) ? `
           <div style="font-size:0.75rem;color:#64748b;background:#f1f5f9;padding:7px 10px;border-radius:8px;margin-bottom:10px;">✨ 即将上市模板不显示价格</div>
         ` : state.socialType === "sold" ? `
           <div class="fg"><label>成交价 (Sold Price · 仅显示成交价)</label><input class="inp" value="${l.sold_price || ""}" placeholder="例如：${l.price || "$898,000"}" oninput="getCurrentListing().sold_price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
@@ -5131,6 +5715,9 @@ function renderSocialDrawerContent() {
             <div class="fg"><label>原叫价 (Asking)</label><input class="inp" value="${l.price || ""}" placeholder="$898,000" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
             <div class="fg"><label>成交价 (Sold)</label><input class="inp" value="${l.sold_price || ""}" placeholder="$950,000" oninput="getCurrentListing().sold_price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
           </div>
+          ${state.socialTemplate === "classic_sold_over" ? `
+            <div class="fg"><label>成交天数副标 (留空则不显示)</label><input class="inp" value="${l.sold_days !== undefined ? l.sold_days : "WITHIN 9 DAYS"}" placeholder="例如：WITHIN 9 DAYS" oninput="getCurrentListing().sold_days=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
+          ` : ""}
         ` : `
           <div class="fg"><label>价格显示</label><input class="inp" value="${l.price || ""}" oninput="getCurrentListing().price=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();" /></div>
         `}
