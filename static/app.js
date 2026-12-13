@@ -5284,26 +5284,87 @@ async function renderSellerReport(canvas, listing, agent, cw) {
   ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 54, 1530);
 }
 
-// 9. Official Business Card Front & Back (exact name_card_01..04)
+// 9. Official Business Card Front & Back (1:1 exact 4 colorways)
 async function renderBusinessCard(canvas, agent) {
   const W = 1050, H = 600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
-  const cw = COLORWAYS[state.cardColorway] || COLORWAYS.blue;
+  const key = state.cardColorway || "blue";
+
+  // Exact 4 official card themes matching the 4 company templates
+  const CARD_THEMES = {
+    white: {
+      bg: "#ffffff",
+      isDark: false,
+      wave: "rgba(148, 163, 184, 0.34)",
+      halftone: "#94a3b8",
+      photoBg: "#e5e7eb",
+      logoColor: "#111111",
+      nameColor: "#323232",
+      subColor: "#323232",
+      phoneColor: "#1e293b",
+      metaColor: "#475569",
+      iconColor: "#94a3b8",
+      backText: "#475569"
+    },
+    blue: {
+      bg: "#112041",
+      isDark: true,
+      wave: "rgba(147, 159, 177, 0.24)",
+      halftone: "#64748b",
+      photoBg: "#e5e7eb",
+      logoColor: "#ffffff",
+      nameColor: "#ffffff",
+      subColor: "#e2e8f0",
+      phoneColor: "#ffffff",
+      metaColor: "#e2e8f0",
+      iconColor: "#94a3b8",
+      backText: "#e2e8f0"
+    },
+    green: {
+      bg: "#ffffff",
+      isDark: false,
+      wave: "rgba(148, 163, 184, 0.34)",
+      halftone: "#94a3b8",
+      photoBg: "#8c9e9b",
+      logoColor: "#111111",
+      nameColor: "#323232",
+      subColor: "#323232",
+      phoneColor: "#1e293b",
+      metaColor: "#475569",
+      iconColor: "#94a3b8",
+      backText: "#475569"
+    },
+    darkGreen: {
+      bg: "#0e241f",
+      isDark: true,
+      wave: "rgba(148, 176, 168, 0.22)",
+      halftone: "#415A55",
+      photoBg: "#e5e7eb",
+      logoColor: "#ffffff",
+      nameColor: "#ffffff",
+      subColor: "#dce7e4",
+      phoneColor: "#ffffff",
+      metaColor: "#dce7e4",
+      iconColor: "#8fa8a1",
+      backText: "#dce7e4"
+    }
+  };
+  const ct = CARD_THEMES[key] || CARD_THEMES.blue;
 
   if (state.cardSide === "front") {
-    ctx.fillStyle = cw.primary; ctx.fillRect(0, 0, W, H);
-    drawHalftoneWave(ctx, 0, 350, W, 220, cw.secondary, 0.25);
-    const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : "#ffffff");
+    ctx.fillStyle = ct.bg; ctx.fillRect(0, 0, W, H);
+    drawHalftoneWave(ctx, 0, 350, W, 220, ct.halftone, ct.isDark ? 0.28 : 0.22);
+    const logo = getTintedLogo(ct.logoColor);
     if (logo) { const lh = 220, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 145, lw, lh); }
-    ctx.fillStyle = cw.textOnPrimary; ctx.font = "500 22px -apple-system, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = ct.backText; ctx.font = "500 22px -apple-system, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(`${OFFICE.address}  |  Tel: ${OFFICE.tel}`, W / 2, H - 36);
     ctx.textAlign = "left";
     return;
   }
 
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+  ctx.fillStyle = ct.bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = ct.wave; ctx.lineWidth = 1.6;
   for (let i = 0; i < 6; i++) {
     ctx.beginPath(); ctx.moveTo(0, 500 + i * 16);
     ctx.bezierCurveTo(350, 450 + i * 14, 700, 580 + i * 10, W, 480 + i * 14); ctx.stroke();
@@ -5311,28 +5372,44 @@ async function renderBusinessCard(canvas, agent) {
   ctx.restore();
 
   const avatar = await loadImage(agent.avatar_data || "");
-  ctx.save(); roundRectPath(ctx, 56, 72, 315, 392, { tl: 0, tr: 120, br: 0, bl: 0 });
-  ctx.fillStyle = "#e5e7eb"; ctx.fill(); ctx.clip();
-  drawCoverImage(ctx, avatar, 56, 72, 315, 392); ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, 56, 72, 315, 392, { tl: 0, tr: 120, br: 0, bl: 0 });
+  ctx.fillStyle = ct.photoBg;
+  ctx.fill();
+  ctx.clip();
+  if (avatar) {
+    const ir = avatar.width / avatar.height;
+    const rr = 315 / 392;
+    let sx = 0, sy = 0, sw = avatar.width, sh = avatar.height;
+    if (ir > rr) { sw = avatar.height * rr; sx = (avatar.width - sw) / 2; }
+    else { sh = avatar.width / rr; sy = Math.round((avatar.height - sh) * 0.08); }
+    ctx.drawImage(avatar, sx, sy, sw, sh, 56, 72, 315, 392);
+  }
+  ctx.restore();
 
-  const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : cw.primary);
+  const logo = getTintedLogo(ct.logoColor);
   if (logo) { const lh = 76, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 495, lw, lh); }
 
   const rx = 470;
-  ctx.fillStyle = "#323232"; ctx.font = "900 72px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText(agent.name || "Kenny Liu", rx, 165);
+  ctx.fillStyle = ct.nameColor;
+  ctx.font = "900 72px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(agent.name || "Kenny Liu", rx, 165, 520);
+  ctx.fillStyle = ct.subColor;
   ctx.font = "800 22px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, 204);
-  drawIcon(ctx, "phone", rx - 6, 250, 48, "#7B838F");
-  ctx.fillStyle = "#1e293b"; ctx.font = "500 50px -apple-system, sans-serif";
-  ctx.fillText(agent.phone || "", rx + 50, 294);
+  ctx.fillText(agent.title || "Sales Representative", rx, 204, 520);
+
+  drawIcon(ctx, "phone", rx - 4, 254, 42, ct.iconColor);
+  ctx.fillStyle = ct.phoneColor;
+  ctx.font = "500 50px -apple-system, sans-serif";
+  ctx.fillText(agent.phone || "", rx + 50, 294, 480);
 
   [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
     .filter(x => x.val).forEach((it, idx) => {
       const iy = 352 + idx * 52;
-      drawIcon(ctx, it.icon, rx + 46, iy, 32, "#7B838F");
-      ctx.fillStyle = "#323232"; ctx.font = "500 26px -apple-system, sans-serif";
-      ctx.fillText(it.val, rx + 90, iy + 25);
+      drawIcon(ctx, it.icon, rx + 46, iy, 32, ct.iconColor);
+      ctx.fillStyle = ct.metaColor;
+      ctx.font = "500 26px -apple-system, sans-serif";
+      ctx.fillText(it.val, rx + 90, iy + 25, 440);
     });
 }
 
