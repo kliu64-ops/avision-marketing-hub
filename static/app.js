@@ -2277,10 +2277,18 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline, lang = "en")
   const ribY = Math.round(28 * scale);
   const notch = Math.round(26 * scale);
 
-  const headlineFont = `900 ${Math.round(108 * scale)}px Impact, 'Arial Narrow', 'PingFang SC', -apple-system, sans-serif`;
+  let headlineSize = Math.round((headline.length > 9 ? 84 : 102) * scale);
+  const maxHeadlineW = Math.round(W * 0.44);
+  let headlineFont = `900 ${headlineSize}px Impact, 'Arial Narrow', 'PingFang SC', -apple-system, sans-serif`;
   ctx.font = headlineFont;
-  const headlineW = ctx.measureText(headline).width;
-  const maxRight = Math.max(Math.round(W * 0.45), W - Math.round(44 * scale) - headlineW - Math.round(28 * scale));
+  let headlineW = ctx.measureText(headline).width;
+  if (headlineW > maxHeadlineW) {
+    headlineSize = Math.max(Math.round(52 * scale), Math.floor(headlineSize * (maxHeadlineW / headlineW)));
+    headlineFont = `900 ${headlineSize}px Impact, 'Arial Narrow', 'PingFang SC', -apple-system, sans-serif`;
+    ctx.font = headlineFont;
+    headlineW = ctx.measureText(headline).width;
+  }
+  const maxRight = Math.max(Math.round(W * 0.36), W - Math.round(44 * scale) - headlineW - Math.round(28 * scale));
 
   const addrText = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim().toUpperCase();
   const addrX = Math.round(60 * scale);
@@ -2342,12 +2350,13 @@ function drawClassicAvisionHeader(ctx, W, scale, listing, headline, lang = "en")
   ctx.shadowOffsetY = Math.round(5 * scale);
   ctx.font = headlineFont;
   ctx.textAlign = "right";
-  const hGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(130 * scale));
+  const headGrad = ctx.createLinearGradient(W - Math.round(420 * scale), Math.round(26 * scale), W - Math.round(40 * scale), Math.round(126 * scale));
   hGrad.addColorStop(0, t.headGrad[0]);
   hGrad.addColorStop(0.45, t.headGrad[1]);
   hGrad.addColorStop(1, t.headGrad[2]);
   ctx.fillStyle = hGrad;
-  ctx.fillText(headline, W - Math.round(44 * scale), Math.round(124 * scale));
+  const headlineY = Math.round((80 + headlineSize * 0.35) * scale);
+  ctx.fillText(headline, W - Math.round(44 * scale), headlineY);
   ctx.restore();
   ctx.textAlign = "left";
 }
@@ -3630,40 +3639,213 @@ async function renderClassicComingSoonAgent(canvas, listing, agent, cw) {
     cix += Math.round(24 * scale) + ctx.measureText(it.val).width + Math.round(18 * scale);
   });
 
-  // Bottom-left Agent Portrait overlapping photo & footer
+  // Bottom-left Agent Portrait Cutout (auto background removal, no box)
   const avImg = await loadImage(agent.avatar_data || "");
-  const pW = Math.round(276 * scale);
-  const pH = Math.round(342 * scale);
-  const pX = Math.round(22 * scale);
-  const pY = H - pH - Math.round(6 * scale);
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.34)";
-  ctx.shadowBlur = Math.round(20 * scale);
-  roundRectPath(ctx, pX, pY, pW, pH, Math.round(22 * scale));
-  if (avImg) {
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.clip();
-    drawCoverImage(ctx, avImg, pX, pY, pW, pH);
+  const cutoutImg = avImg ? getPortraitCutout(avImg) : null;
+  if (cutoutImg) {
+    const maxPW = Math.round(318 * scale);
+    const maxPH = Math.round(392 * scale);
+    const ratio = Math.min(maxPW / cutoutImg.width, maxPH / cutoutImg.height);
+    const drawW = Math.round(cutoutImg.width * ratio);
+    const drawH = Math.round(cutoutImg.height * ratio);
+    const pX = Math.round(10 * scale);
+    const pY = H - drawH;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.42)";
+    ctx.shadowBlur = Math.round(18 * scale);
+    ctx.shadowOffsetX = Math.round(4 * scale);
+    ctx.shadowOffsetY = Math.round(-2 * scale);
+    ctx.drawImage(cutoutImg, pX, pY, drawW, drawH);
+    ctx.restore();
   } else {
+    const pW = Math.round(220 * scale);
+    const pH = Math.round(220 * scale);
+    const pX = Math.round(36 * scale);
+    const pY = H - pH - Math.round(24 * scale);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.34)";
+    ctx.shadowBlur = Math.round(18 * scale);
     ctx.fillStyle = t.ribbonBg;
+    ctx.beginPath();
+    ctx.arc(pX + pW / 2, pY + pH / 2, pW / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = `900 ${Math.round(84 * scale)}px -apple-system, sans-serif`;
+    ctx.font = `900 ${Math.round(76 * scale)}px -apple-system, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const initials = (agent.name || "AH").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
     ctx.fillText(initials, pX + pW / 2, pY + pH / 2);
-  }
-  ctx.restore();
-  if (avImg) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
-    ctx.lineWidth = Math.max(2, 3 * scale);
-    roundRectPath(ctx, pX, pY, pW, pH, Math.round(22 * scale));
-    ctx.stroke();
     ctx.restore();
   }
+}
+
+const PORTRAIT_CUTOUT_CACHE = new Map();
+function trimTransparentCanvas(srcCanvas) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext("2d");
+  const data = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) return srcCanvas;
+  const cw = maxX - minX + 1, ch = maxY - minY + 1;
+  const out = document.createElement("canvas");
+  out.width = cw; out.height = ch;
+  out.getContext("2d").drawImage(srcCanvas, minX, minY, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+function getPortraitCutout(img) {
+  if (!img || !img.width || !img.height) return null;
+  const key = img.src || "";
+  if (key && PORTRAIT_CUTOUT_CACHE.has(key)) return PORTRAIT_CUTOUT_CACHE.get(key);
+
+  const maxDim = 640;
+  const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * sc));
+  const h = Math.max(1, Math.round(img.height * sc));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  // Check if already has transparent background
+  let borderTotal = 0, borderTrans = 0;
+  for (let x = 0; x < w; x++) {
+    borderTotal += 2;
+    if (d[x * 4 + 3] < 245) borderTrans++;
+    if (d[((h - 1) * w + x) * 4 + 3] < 245) borderTrans++;
+  }
+  for (let y = 0; y < h; y++) {
+    borderTotal += 2;
+    if (d[(y * w) * 4 + 3] < 245) borderTrans++;
+    if (d[(y * w + (w - 1)) * 4 + 3] < 245) borderTrans++;
+  }
+  if (borderTrans / Math.max(1, borderTotal) >= 0.12) {
+    const trimmed = trimTransparentCanvas(c);
+    if (key) PORTRAIT_CUTOUT_CACHE.set(key, trimmed);
+    return trimmed;
+  }
+
+  const n = w * h;
+  const bgMask = new Uint8Array(n);
+  const q = new Int32Array(n);
+  let qh = 0, qt = 0;
+
+  // Pass 1: Remove pure/near-white outer letterbox margins if present
+  const isNearWhite = (i) => d[i * 4] > 240 && d[i * 4 + 1] > 240 && d[i * 4 + 2] > 240;
+  const pushIfWhite = (idx) => {
+    if (!bgMask[idx] && isNearWhite(idx)) { bgMask[idx] = 1; q[qt++] = idx; }
+  };
+  for (let x = 0; x < w; x++) { pushIfWhite(x); pushIfWhite((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { pushIfWhite(y * w); pushIfWhite(y * w + (w - 1)); }
+  while (qh < qt) {
+    const cur = q[qh++];
+    const cx = cur % w, cy = (cur / w) | 0;
+    if (cx > 0) pushIfWhite(cur - 1);
+    if (cx < w - 1) pushIfWhite(cur + 1);
+    if (cy > 0) pushIfWhite(cur - w);
+    if (cy < h - 1) pushIfWhite(cur + w);
+  }
+
+  // Sample studio background color from non-white upper-left / upper-right perimeter
+  let sr = 0, sg = 0, sb = 0, scnt = 0;
+  for (let y = 0; y < Math.floor(h * 0.45); y++) {
+    for (let x = 0; x < w; x++) {
+      if (x > Math.floor(w * 0.12) && x < Math.floor(w * 0.88)) continue;
+      const idx = y * w + x;
+      if (bgMask[idx]) continue;
+      const o = idx * 4;
+      if (d[o] > 244 && d[o + 1] > 244 && d[o + 2] > 244) continue;
+      sr += d[o]; sg += d[o + 1]; sb += d[o + 2]; scnt++;
+    }
+  }
+  const bgR = scnt ? sr / scnt : d[0];
+  const bgG = scnt ? sg / scnt : d[1];
+  const bgB = scnt ? sb / scnt : d[2];
+
+  // Pass 2: Seed BFS from outer edges and letterbox boundaries
+  qh = 0; qt = 0;
+  const colorDist = (i, r, g, b) => {
+    const o = i * 4;
+    const dr = d[o] - r, dg = d[o + 1] - g, db = d[o + 2] - b;
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+  };
+  const trySeed = (idx) => {
+    if (bgMask[idx]) return;
+    if (colorDist(idx, bgR, bgG, bgB) <= 52) {
+      bgMask[idx] = 1;
+      q[qt++] = idx;
+    }
+  };
+  for (let x = 0; x < w; x++) { trySeed(x); trySeed((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { trySeed(y * w); trySeed(y * w + (w - 1)); }
+  for (let i = 0; i < n; i++) {
+    if (bgMask[i] === 1) {
+      const cx = i % w, cy = (i / w) | 0;
+      if (cx > 0) trySeed(i - 1);
+      if (cx < w - 1) trySeed(i + 1);
+      if (cy > 0) trySeed(i - w);
+      if (cy < h - 1) trySeed(i + w);
+    }
+  }
+
+  while (qh < qt) {
+    const cur = q[qh++];
+    const cx = cur % w, cy = (cur / w) | 0;
+    const co = cur * 4;
+    const cr = d[co], cg = d[co + 1], cb = d[co + 2];
+    const checkNbr = (ni) => {
+      if (bgMask[ni]) return;
+      const dStudio = colorDist(ni, bgR, bgG, bgB);
+      const dLocal = colorDist(ni, cr, cg, cb);
+      if (dStudio <= 46 && dLocal <= 24) {
+        bgMask[ni] = 1;
+        q[qt++] = ni;
+      }
+    };
+    if (cx > 0) checkNbr(cur - 1);
+    if (cx < w - 1) checkNbr(cur + 1);
+    if (cy > 0) checkNbr(cur - w);
+    if (cy < h - 1) checkNbr(cur + w);
+  }
+
+  // Apply alpha + soft 1px feathering on foreground boundary
+  for (let i = 0; i < n; i++) {
+    if (bgMask[i]) {
+      d[i * 4 + 3] = 0;
+    } else {
+      const cx = i % w, cy = (i / w) | 0;
+      let bgNeighbors = 0;
+      if (cx > 0 && bgMask[i - 1]) bgNeighbors++;
+      if (cx < w - 1 && bgMask[i + 1]) bgNeighbors++;
+      if (cy > 0 && bgMask[i - w]) bgNeighbors++;
+      if (cy < h - 1 && bgMask[i + w]) bgNeighbors++;
+      if (bgNeighbors > 0) {
+        const dStudio = colorDist(i, bgR, bgG, bgB);
+        if (dStudio < 68) {
+          const a = Math.max(0, Math.min(255, Math.round(((dStudio - 36) / 32) * 255)));
+          d[i * 4 + 3] = Math.min(d[i * 4 + 3], a);
+        } else if (bgNeighbors >= 2) {
+          d[i * 4 + 3] = Math.min(d[i * 4 + 3], 185);
+        }
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  const trimmed = trimTransparentCanvas(c);
+  if (key) PORTRAIT_CUTOUT_CACHE.set(key, trimmed);
+  return trimmed;
 }
 
 // 1.5M Classic Avision SOLD (Only Sold Price, Top-Right Ribbon, Gold SOLD + Sparkles)
@@ -5747,6 +5929,11 @@ function renderSocialDrawerContent() {
             </button>
           `).join("")}
         </div>
+      </div>
+      <div class="fg" style="margin-top:12px;"><label>出图经纪人（可随时切换）</label>
+        <select class="inp" onchange="state.selectedAgentId=Number(this.value); renderApp();">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
       </div>
       <div class="fg" style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;font-weight:600;color:#0f172a;">
