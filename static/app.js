@@ -136,11 +136,11 @@ const DEFAULT_AGENTS = [
   {
     id: 2,
     name: "Aaron Jiang",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "226-239-0815",
+    email: "aaronj.realtor@gmail.com",
+    instagram: "aaron_b_jiang",
+    wechat: "Aaron_yyxwz",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Aaron Jiang"]) || "",
     qr_data: ""
@@ -172,11 +172,11 @@ const DEFAULT_AGENTS = [
   {
     id: 5,
     name: "Joanne Chen",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
+    title: "Sales Representative",
+    phone: "647-983-6323",
+    email: "joannechen668@gmail.com",
     instagram: "",
-    wechat: "",
+    wechat: "A6479836323",
     qr_url: "https://www.avisionhome.com",
     avatar_data: "",
     qr_data: ""
@@ -196,23 +196,23 @@ const DEFAULT_AGENTS = [
   {
     id: 7,
     name: "Eddie Lin",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "416-876-6666",
+    email: "eddiezhaolin@gmail.com",
+    instagram: "eddieinrealty",
+    wechat: "edleddie",
     qr_url: "https://www.avisionhome.com",
-    avatar_data: "",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Eddie Lin"]) || "",
     qr_data: ""
   },
   {
     id: 8,
     name: "William Huang",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "647-963-7968",
+    email: "will.toronto.realtor@gmail.com",
+    instagram: "will.toronto.realtor",
+    wechat: "will13",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["William Huang"]) || "",
     qr_data: ""
@@ -220,11 +220,11 @@ const DEFAULT_AGENTS = [
   {
     id: 9,
     name: "Sylvia Xie",
-    title: "Broker",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "647-973-9212",
+    email: "sylvia.xieyiwei@gmail.com",
+    instagram: "sylviaxie.to",
+    wechat: "xiexiaoweiwei",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Sylvia Xie"]) || "",
     qr_data: ""
@@ -6024,6 +6024,9 @@ function renderDrawerContent() {
   const a = getCurrentAgent();
   const copy = generateSocialCopy(l, a);
 
+  if (state.mktSub === "cards" && (state.railTab === "sync" || state.railTab === "copy")) {
+    state.railTab = "edit";
+  }
   if (state.railTab === "sync") {
     return `
       <div class="drawer-heading">🔄 同步公司房源与经纪</div>
@@ -6884,7 +6887,7 @@ function renderMarketingSection() {
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else state.farmingSide='front'; renderApp();">‹ 上一页</button>
               <span style="font-size:0.84rem;color:#475569;">${pageLabel}</span>
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else state.farmingSide='back'; renderApp();">下一页 ›</button>
-            ` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`}
+            ` : (state.mktSub === "cards" ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">3.5" × 2" 官方名片 · ${curAgent.name}</span>` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`)}
           </div>
           <div class="studio-actions">
             <div class="ctrl-group" style="margin-right:4px;">
@@ -6901,10 +6904,10 @@ function renderMarketingSection() {
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
-            <button class="rail-btn ${state.railTab === "edit" ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
-            <button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>
+            <button class="rail-btn ${(state.railTab === "edit" || (state.mktSub === "cards" && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            ${state.mktSub === "cards" ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
             <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
-            <button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>
+            ${state.mktSub === "cards" ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
           </div>
           <div class="studio-drawer no-print">
             ${renderDrawerContent()}
@@ -7228,6 +7231,35 @@ function renderApp() {
   });
   if (agentsUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
   if (needOrigSync) localStorage.setItem("avision_orig_avatar_v3", "1");
+  if (!localStorage.getItem("avision_drive_agents_v2")) {
+    const driveProfiles = {
+      "Aaron Jiang": { title: "Sales Representative", phone: "226-239-0815", email: "aaronj.realtor@gmail.com", instagram: "aaron_b_jiang", wechat: "Aaron_yyxwz" },
+      "Joanne Chen": { title: "Sales Representative", phone: "647-983-6323", email: "joannechen668@gmail.com", instagram: "", wechat: "A6479836323" },
+      "Eddie Lin": { title: "Sales Representative", phone: "416-876-6666", email: "eddiezhaolin@gmail.com", instagram: "eddieinrealty", wechat: "edleddie" },
+      "William Huang": { title: "Sales Representative", phone: "647-963-7968", email: "will.toronto.realtor@gmail.com", instagram: "will.toronto.realtor", wechat: "will13" },
+      "Sylvia Xie": { title: "Sales Representative", phone: "647-973-9212", email: "sylvia.xieyiwei@gmail.com", instagram: "sylviaxie.to", wechat: "xiexiaoweiwei" }
+    };
+    let dUpdated = false;
+    state.agents.forEach(ag => {
+      const p = driveProfiles[ag.name];
+      if (p) {
+        Object.assign(ag, p);
+        dUpdated = true;
+      }
+      if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name]) {
+        ag.avatar_data = window.AGENT_AVATARS_DATA[ag.name];
+        dUpdated = true;
+      }
+    });
+    if (dUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
+    localStorage.setItem("avision_drive_agents_v2", "1");
+  }
+  if (!localStorage.getItem("avision_remove_nicole_v1")) {
+    const before = state.agents.length;
+    state.agents = state.agents.filter(ag => ag.name !== "Nicole Wang");
+    if (state.agents.length !== before) saveStore(STORAGE_AGENTS_KEY, state.agents);
+    localStorage.setItem("avision_remove_nicole_v1", "1");
+  }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
