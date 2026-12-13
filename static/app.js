@@ -2601,23 +2601,23 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   titleGrad.addColorStop(0.45, "#b37e3c");
   titleGrad.addColorStop(1, "#5c3916");
   ctx.fillStyle = titleGrad;
-  ctx.font = `900 ${Math.round(92 * sc)}px 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
+  ctx.font = `900 ${Math.round(98 * sc)}px 'PingFang SC', 'Hiragino Sans GB', -apple-system, sans-serif`;
   ctx.fillText("这套已租出", heroX, heroY);
   ctx.restore();
 
   // Subtitle with golden laurel sprigs (auto-fitted away from gold seal)
-  const subY = heroY + Math.round(46 * sc);
+  const subY = heroY + Math.round(48 * sc);
   const cityShort = (formatCityForLang(listing.city, "zh") || "多伦多").split("(")[0].trim();
   const subText = `${cityShort} | ${listing.beds || 1}房${listing.baths || 1}卫 | 已成功出租`;
-  const subCenterX = heroX + Math.round(290 * sc);
+  const subCenterX = heroX + Math.round(295 * sc);
   const sealLeftSafe = (W - Math.round(176 * sc)) - Math.round(114 * sc) * 1.15 - Math.round(54 * sc);
   const maxSubHalf = Math.max(Math.round(130 * sc), Math.min(subCenterX - Math.round(52 * sc), sealLeftSafe - subCenterX));
   const maxSubW = maxSubHalf * 2;
-  let subSz = Math.round(28 * sc);
+  let subSz = Math.round(31 * sc);
   ctx.font = `700 ${subSz}px -apple-system, 'PingFang SC', sans-serif`;
   let subTextW = ctx.measureText(subText).width;
   if (subTextW > maxSubW) {
-    subSz = Math.max(Math.round(15 * sc), Math.floor(subSz * (maxSubW / subTextW)));
+    subSz = Math.max(Math.round(16 * sc), Math.floor(subSz * (maxSubW / subTextW)));
     ctx.font = `700 ${subSz}px -apple-system, 'PingFang SC', sans-serif`;
     subTextW = ctx.measureText(subText).width;
   }
@@ -2653,20 +2653,20 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   const pillX = Math.round(28 * sx);
   const pillY = subY + Math.round(22 * sc);
   const pillW = Math.min(W - Math.round(360 * sc), Math.round(688 * sx));
-  const pillH = Math.round(46 * sc);
+  const pillH = Math.round(52 * sc);
   ctx.save();
   const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
   pillGrad.addColorStop(0, "#8f6f47");
   pillGrad.addColorStop(1, "#5c4224");
   ctx.fillStyle = pillGrad;
-  roundRectPath(ctx, pillX, pillY, pillW, pillH, Math.round(23 * sc));
+  roundRectPath(ctx, pillX, pillY, pillW, pillH, Math.round(26 * sc));
   ctx.fill();
   ctx.restore();
 
-  drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(10 * sc), Math.round(26 * sc), "#ffffff");
+  drawIcon(ctx, "pin", pillX + Math.round(18 * sc), pillY + Math.round(13 * sc), Math.round(26 * sc), "#ffffff");
   const cleanAddr = (listing.address || "").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
   const addrStr = `${cleanAddr}  |  ${formatCityForLang(listing.city, "zh")}`;
-  let addrSz = Math.round(22 * sc);
+  let addrSz = Math.round(26 * sc);
   ctx.font = `600 ${addrSz}px -apple-system, 'PingFang SC', sans-serif`;
   const maxPillTextW = pillW - Math.round(66 * sc);
   const measuredAddrW = ctx.measureText(addrStr).width;
@@ -2799,9 +2799,9 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.textAlign = "left";
 
   // 7. Middle section: Main photo (left) + Price & Specs card (right)
-  const midY = Math.max(pillY + pillH + Math.round(24 * sc), tagY + Math.round(44 * sc));
-  const hlH = Math.round(256 * sy);
-  const midH = Math.max(Math.round(280 * sc), H - botBarH - midY - hlH - Math.round(30 * sc));
+  const midY = Math.max(pillY + pillH + Math.round(22 * sc), tagY + Math.round(42 * sc));
+  const hlH = Math.round(284 * sy);
+  const midH = Math.max(Math.round(280 * sc), H - botBarH - midY - hlH - Math.round(28 * sc));
 
   const photoX = Math.round(24 * sx);
   const photoW = Math.round(696 * sx);
@@ -2941,52 +2941,52 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Top-left "房源亮点" bronze tab
-  const tabW = Math.round(236 * sc);
-  const tabH = Math.round(44 * sc);
+  const tabW = Math.round(256 * sc);
+  const tabH = Math.round(48 * sc);
   ctx.save();
   const tabGrad = ctx.createLinearGradient(hlX, hlY, hlX + tabW, hlY);
   tabGrad.addColorStop(0, "#5c3f20");
   tabGrad.addColorStop(1, "#85623c");
   ctx.fillStyle = tabGrad;
-  roundRectPath(ctx, hlX, hlY, tabW, tabH, { tl: Math.round(16 * sc), tr: 0, br: Math.round(22 * sc), bl: 0 });
+  roundRectPath(ctx, hlX, hlY, tabW, tabH, { tl: Math.round(16 * sc), tr: 0, br: Math.round(24 * sc), bl: 0 });
   ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 ${Math.round(25 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
-  ctx.fillText("房源亮点", hlX + Math.round(38 * sc), hlY + Math.round(31 * sc));
+  ctx.font = `800 ${Math.round(27 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  ctx.fillText("房源亮点", hlX + Math.round(40 * sc), hlY + Math.round(33 * sc));
   ctx.restore();
 
   // Right watermark inside highlights card
   ctx.save();
-  ctx.translate(hlX + hlW - Math.round(92 * sc), hlY + Math.round(hlH * 0.45));
+  ctx.translate(hlX + hlW - Math.round(86 * sc), hlY + Math.round(hlH * 0.44));
   ctx.rotate(-0.14);
-  ctx.fillStyle = "rgba(138, 106, 68, 0.40)";
+  ctx.fillStyle = "rgba(138, 106, 68, 0.36)";
   ctx.textAlign = "center";
-  ctx.font = `italic 600 ${Math.round(22 * sc)}px Georgia, 'PingFang SC', serif`;
+  ctx.font = `italic 600 ${Math.round(23 * sc)}px Georgia, 'PingFang SC', serif`;
   ctx.fillText("家的美好", 0, 0);
   ctx.fillText("从这里延续", 0, Math.round(28 * sc));
   ctx.restore();
 
-  // Highlight bullet lines (auto-fitted to box height & width)
+  // Highlight bullet lines (dynamically scaled to fill the box)
   const hlLines = (listing.highlights || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 5);
-  const availHlH = Math.max(Math.round(110 * sc), hlH - tabH - Math.round(52 * sc));
+  const availHlH = Math.max(Math.round(120 * sc), hlH - tabH - Math.round(48 * sc));
   const lineStep = Math.floor(availHlH / Math.max(1, hlLines.length));
-  const lineStartY = hlY + tabH + Math.round(lineStep * 0.62);
-  const maxTextW = hlW - Math.round(190 * sc);
-  const baseHlSz = Math.min(Math.round(27 * sc), Math.max(Math.round(20 * sc), Math.floor(lineStep * 0.56)));
+  const lineStartY = hlY + tabH + Math.round(lineStep * 0.64);
+  const maxTextW = hlW - Math.round(180 * sc);
+  const baseHlSz = Math.min(Math.round(33 * sc), Math.max(Math.round(23 * sc), Math.floor(lineStep * 0.68)));
 
   hlLines.forEach((ln, idx) => {
     const ly = lineStartY + idx * lineStep;
-    const cbx = hlX + Math.round(36 * sc);
+    const cbx = hlX + Math.round(38 * sc);
     ctx.fillStyle = "#9a784d";
     ctx.beginPath();
-    ctx.arc(cbx, ly - Math.round(8 * sc), Math.round(11 * sc), 0, Math.PI * 2);
+    ctx.arc(cbx, ly - Math.round(9 * sc), Math.round(12 * sc), 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(1.5, 2.2 * sc);
+    ctx.lineWidth = Math.max(1.5, 2.4 * sc);
     ctx.beginPath();
-    ctx.moveTo(cbx - 4.5 * sc, ly - 8 * sc);
-    ctx.lineTo(cbx - 1 * sc, ly - 4.5 * sc);
-    ctx.lineTo(cbx + 5.5 * sc, ly - 11.5 * sc);
+    ctx.moveTo(cbx - 5 * sc, ly - 9 * sc);
+    ctx.lineTo(cbx - 1 * sc, ly - 5 * sc);
+    ctx.lineTo(cbx + 6 * sc, ly - 12.5 * sc);
     ctx.stroke();
 
     ctx.fillStyle = "#3f2e1d";
@@ -2994,7 +2994,7 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
     ctx.font = `600 ${hlSz}px -apple-system, 'PingFang SC', sans-serif`;
     const measuredW = ctx.measureText(ln).width;
     if (measuredW > maxTextW) {
-      hlSz = Math.max(Math.round(16 * sc), Math.floor(hlSz * (maxTextW / measuredW)));
+      hlSz = Math.max(Math.round(18 * sc), Math.floor(hlSz * (maxTextW / measuredW)));
       ctx.font = `600 ${hlSz}px -apple-system, 'PingFang SC', sans-serif`;
     }
     let out = ln;
@@ -3002,13 +3002,13 @@ async function renderClassicLeased(canvas, listing, agent, cw) {
       out = out.slice(0, -1);
     }
     if (out !== ln) out = out.slice(0, -1) + "…";
-    ctx.fillText(out, cbx + Math.round(22 * sc), ly);
+    ctx.fillText(out, cbx + Math.round(24 * sc), ly);
   });
 
   // Bottom centered tagline inside highlights card
   const footNote = `${agent.name} · ${agent.phone} · ${OFFICE.company}`;
-  const fnY = hlY + hlH - Math.round(16 * sc);
-  ctx.font = `700 ${Math.round(21 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
+  const fnY = hlY + hlH - Math.round(15 * sc);
+  ctx.font = `700 ${Math.round(24 * sc)}px -apple-system, 'PingFang SC', sans-serif`;
   const fnW = ctx.measureText(footNote).width;
   ctx.fillStyle = "#5c462e";
   ctx.textAlign = "center";
