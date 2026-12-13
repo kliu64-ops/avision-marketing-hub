@@ -2233,15 +2233,15 @@ function getClassicTheme() {
   }
   return {
     isLight: false,
-    cTop: "#112041", cMid: "#34466b", cBot: "#0d1936",
-    ribbonBg: "#0d1833", ribbonEnd: "rgba(17,32,65,0.86)",
-    subBg: "rgba(17,32,65,0.74)", subText: "#f1f5f9",
-    headGrad: ["#ffffff", "#939FB1", "#ffffff"],
-    footBase: "#112041", footMid: "#192d57", footLeft: ["#253d70", "#0d1833"],
+    cTop: "#516279", cMid: "#6f8098", cBot: "#3f4e63",
+    ribbonBg: "#1a2a46", ribbonEnd: "rgba(26,42,70,0.82)",
+    subBg: "rgba(56,73,98,0.72)", subText: "#f1f5f9",
+    headGrad: ["#ffffff", "#cbd5e1", "#ffffff"],
+    footBase: "#3f4d62", footMid: "#48566b", footLeft: ["#5c6b80", "#374457"],
     footText: "#ffffff", footSub: "#e2e8f0", footIcon: "#e2e8f0", footCorner: "rgba(255,255,255,0.82)",
-    rentCardBg: "rgba(17,32,65,0.92)", diamondBg: "#112041",
-    leasedTint: ["rgba(17,32,65,0.78)", "rgba(42,60,96,0.62)", "rgba(11,22,46,0.84)"],
-    leasedRib: ["rgba(11,22,46,0.94)", "rgba(24,42,80,0.86)"]
+    rentCardBg: "rgba(64,82,107,0.90)", diamondBg: "#1d2b44",
+    leasedTint: ["rgba(48,57,70,0.72)", "rgba(66,75,88,0.58)", "rgba(35,42,52,0.80)"],
+    leasedRib: ["rgba(28,38,56,0.92)", "rgba(36,48,68,0.84)"]
   };
 }
 
