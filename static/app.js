@@ -572,6 +572,7 @@ const SOCIAL_TEMPLATES = [
   { id: "classic_for_sale", name: "经典 For Sale", fixedType: "for_sale", cats: ["fixed", "sale"], tag: "🔒 固定 FOR SALE" },
   { id: "classic_for_rent", name: "经典 For Rent", fixedType: "for_lease", cats: ["fixed", "rent"], tag: "🔒 固定 FOR RENT" },
   { id: "classic_coming_soon", name: "经典 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
+  { id: "classic_coming_soon_agent", name: "经典 Coming Soon (经纪人版)", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
   { id: "coming_soon", name: "官方 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
   { id: "classic_sold", name: "经典 Sold 喜报", fixedType: "sold", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD" },
   { id: "classic_sold_over", name: "经典 Sold Over Asking", fixedType: "sold_over", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD OVER" },
@@ -1180,7 +1181,7 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_coming_soon") return renderClassicComingSoon(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_coming_soon_agent") { state.socialTemplate = "classic_coming_soon"; return renderClassicComingSoon(canvas, listing, agent, cw); }
+    if (state.socialTemplate === "classic_coming_soon_agent") return renderClassicComingSoonAgent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_sold") return renderClassicSold(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_sold_over") return renderClassicSoldOver(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
@@ -5779,6 +5780,18 @@ function renderSocialThumbPreview(tplId, l) {
       <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
     </div>`;
   }
+  if (tplId === "classic_coming_soon_agent") {
+    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
+        <span style="color:#fff;font-size:6px;font-weight:900;">COMING SOON</span>
+      </div>
+      <div style="height:56%;${bgStyle}border-radius:4px;position:relative;">
+        <div style="position:absolute;top:0;right:0;background:#fff;color:#1e293b;font-size:5px;font-weight:800;padding:1px 4px;border-radius:0 0 0 4px;">${l.beds || 2}B · ${l.baths || 1}BA · ${l.parking || 1}P</div>
+      </div>
+      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">👤 经纪人个人名片底栏</div>
+    </div>`;
+  }
   if (tplId === "classic_sold") {
     return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
       <div style="display:flex;justify-content:flex-end;">
@@ -6535,11 +6548,19 @@ function renderApp() {
 (async function init() {
   state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
   state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
-  const kenny = state.agents.find(a => a.id === 1);
-  if (kenny && !kenny.avatar_data && window.KENNY_AVATAR_DATA_URL) {
-    kenny.avatar_data = window.KENNY_AVATAR_DATA_URL;
-    saveStore(STORAGE_AGENTS_KEY, state.agents);
-  }
+  const needCutoutSync = !localStorage.getItem("avision_cutout_v2");
+  let agentsUpdated = false;
+  state.agents.forEach(ag => {
+    if (ag.id === 1 && window.KENNY_AVATAR_DATA_URL && (needCutoutSync || !ag.avatar_data)) {
+      ag.avatar_data = window.KENNY_AVATAR_DATA_URL;
+      agentsUpdated = true;
+    } else if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name] && (needCutoutSync || !ag.avatar_data)) {
+      ag.avatar_data = window.AGENT_AVATARS_DATA[ag.name];
+      agentsUpdated = true;
+    }
+  });
+  if (agentsUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
+  if (needCutoutSync) localStorage.setItem("avision_cutout_v2", "1");
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
