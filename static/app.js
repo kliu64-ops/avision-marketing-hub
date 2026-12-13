@@ -572,7 +572,6 @@ const SOCIAL_TEMPLATES = [
   { id: "classic_for_sale", name: "经典 For Sale", fixedType: "for_sale", cats: ["fixed", "sale"], tag: "🔒 固定 FOR SALE" },
   { id: "classic_for_rent", name: "经典 For Rent", fixedType: "for_lease", cats: ["fixed", "rent"], tag: "🔒 固定 FOR RENT" },
   { id: "classic_coming_soon", name: "经典 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
-  { id: "classic_coming_soon_agent", name: "经典 Coming Soon (经纪人版)", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
   { id: "coming_soon", name: "官方 Coming Soon", fixedType: "coming_soon", cats: ["fixed", "sale", "rent"], tag: "🔒 固定 COMING SOON" },
   { id: "classic_sold", name: "经典 Sold 喜报", fixedType: "sold", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD" },
   { id: "classic_sold_over", name: "经典 Sold Over Asking", fixedType: "sold_over", cats: ["fixed", "sold"], tag: "🔒 固定 SOLD OVER" },
@@ -1181,7 +1180,7 @@ async function renderActiveStudioCanvas() {
     if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_coming_soon") return renderClassicComingSoon(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_coming_soon_agent") return renderClassicComingSoonAgent(canvas, listing, agent, cw);
+    if (state.socialTemplate === "classic_coming_soon_agent") { state.socialTemplate = "classic_coming_soon"; return renderClassicComingSoon(canvas, listing, agent, cw); }
     if (state.socialTemplate === "classic_sold") return renderClassicSold(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_sold_over") return renderClassicSoldOver(canvas, listing, agent, cw);
     if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
@@ -3207,21 +3206,15 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
 
   const t = getClassicTheme();
 
-  // 1. Blurred desaturated photo backdrop with branding colour tint
-  ctx.fillStyle = t.cBot;
-  ctx.fillRect(0, 0, W, H);
+  // 1. Official backdrop + subtle blurred photo texture so hue matches the exact steel gray-blue
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
   if (img1) {
     ctx.save();
-    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0.25) brightness(${t.isLight ? "0.96" : "0.62"})`;
+    ctx.globalAlpha = t.isLight ? 0.12 : 0.16;
+    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0)`;
     drawCoverImage(ctx, img1, -24, -24, W + 48, H + 48, "");
     ctx.restore();
   }
-  const bgTint = ctx.createLinearGradient(0, 0, W, H);
-  bgTint.addColorStop(0, t.leasedTint[0]);
-  bgTint.addColorStop(0.5, t.leasedTint[1]);
-  bgTint.addColorStop(1, t.leasedTint[2]);
-  ctx.fillStyle = bgTint;
-  ctx.fillRect(0, 0, W, H);
 
   // Soft outer bokeh circles
   ctx.save();
@@ -5784,18 +5777,6 @@ function renderSocialThumbPreview(tplId, l) {
       </div>
       <div style="height:58%;${bgStyle}border-radius:4px;"></div>
       <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">AVISION HOME · 905-531-3388</div>
-    </div>`;
-  }
-  if (tplId === "classic_coming_soon_agent") {
-    return `<div class="tpl-thumb" style="background:linear-gradient(135deg,#516279,#3f4e63);padding:4px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="background:#1a2a46;color:#fff;font-size:5px;font-weight:800;padding:1px 4px;">ADDRESS</span>
-        <span style="color:#fff;font-size:6px;font-weight:900;">COMING SOON</span>
-      </div>
-      <div style="height:56%;${bgStyle}border-radius:4px;position:relative;">
-        <div style="position:absolute;top:0;right:0;background:#fff;color:#1e293b;font-size:5px;font-weight:800;padding:1px 4px;border-radius:0 0 0 4px;">${l.beds || 2}B · ${l.baths || 1}BA · ${l.parking || 1}P</div>
-      </div>
-      <div style="background:#374457;color:#fff;font-size:5px;font-weight:800;padding:2px 4px;border-radius:2px;">👤 经纪人个人名片底栏</div>
     </div>`;
   }
   if (tplId === "classic_sold") {
