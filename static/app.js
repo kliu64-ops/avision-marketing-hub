@@ -648,6 +648,7 @@ const state = {
   pptCustomBody: "",
 
   brochurePage: 1,
+  brochureAgent2Id: "auto",
   farmingSide: "front",
   farmingArea: "Markham Unionville & Cachet",
   farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
@@ -4544,66 +4545,483 @@ async function renderListingPpt(canvas, listing, agent) {
   ctx.fillText(`${OFFICE.company} · ${agent.name} (${agent.phone})`, 630, H - 46);
 }
 
-// 6. Open House 4-Page Brochure
+function drawBrochureHalftoneFooter(ctx, W, H, footY, footH) {
+  ctx.fillStyle = "#112041";
+  ctx.fillRect(0, footY, W, footH);
+  ctx.save();
+  for (let row = 0; row < 10; row++) {
+    const r = Math.max(1.2, (10 - row) * 0.42);
+    const alpha = 0.04 + (9 - row) * 0.012;
+    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+    const y = H - 10 - row * 12;
+    for (let x = 14; x < W; x += 18) {
+      ctx.beginPath();
+      ctx.arc(x + (row % 2) * 9, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBrochureChevrons(ctx, x, y, count, dir, size, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, size * 0.14);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let i = 0; i < count; i++) {
+    ctx.globalAlpha = 0.25 + (i / Math.max(1, count)) * 0.45;
+    ctx.beginPath();
+    if (dir === "right") {
+      const cx = x + i * (size * 0.85);
+      ctx.moveTo(cx, y - size * 0.45);
+      ctx.lineTo(cx + size * 0.42, y);
+      ctx.lineTo(cx, y + size * 0.45);
+    } else {
+      const cy = y + i * (size * 0.72);
+      ctx.moveTo(x - size * 0.45, cy);
+      ctx.lineTo(x, cy + size * 0.36);
+      ctx.lineTo(x + size * 0.45, cy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBrochureServiceIcon(ctx, kind, x, y, sz) {
+  ctx.save();
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#1e293b";
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (kind === "eval") {
+    ctx.strokeRect(x + 8, y + 6, sz - 18, sz - 10);
+    ctx.strokeRect(x + 16, y + 2, sz - 34, 8);
+    for (let r = 0; r < 3; r++) {
+      ctx.strokeRect(x + 14, y + 17 + r * 11, 7, 7);
+      ctx.beginPath(); ctx.moveTo(x + 26, y + 21 + r * 11); ctx.lineTo(x + sz - 16, y + 21 + r * 11); ctx.stroke();
+    }
+  } else if (kind === "reloc") {
+    ctx.beginPath(); ctx.arc(x + 16, y + 18, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz - 14, y + sz - 14, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 26, y + 16); ctx.bezierCurveTo(x + 42, y + 16, x + 16, y + sz - 14, x + sz - 24, y + sz - 14); ctx.stroke();
+  } else if (kind === "staging") {
+    ctx.strokeRect(x + 6, y + 8, sz - 12, sz - 16);
+    ctx.beginPath(); ctx.moveTo(x + sz / 2, y + 8); ctx.lineTo(x + sz / 2, y + sz - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 14, y + 8); ctx.quadraticCurveTo(x + 22, y + 28, x + 10, y + sz - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + sz - 14, y + 8); ctx.quadraticCurveTo(x + sz - 22, y + 28, x + sz - 10, y + sz - 8); ctx.stroke();
+  } else if (kind === "inspect") {
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 14); ctx.lineTo(x + sz / 2, y + 4); ctx.lineTo(x + sz - 6, y + 14); ctx.closePath(); ctx.stroke();
+    ctx.strokeRect(x + 10, y + 14, sz - 20, sz - 20);
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 24, 4.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + sz / 2 - 7, y + 42); ctx.lineTo(x + sz / 2 + 7, y + 42); ctx.lineTo(x + sz / 2 + 5, y + 31); ctx.lineTo(x + sz / 2 - 5, y + 31); ctx.closePath(); ctx.stroke();
+  } else if (kind === "ad") {
+    ctx.strokeRect(x + 6, y + 10, sz - 14, sz - 20);
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 18); ctx.lineTo(x + sz - 8, y + 18); ctx.stroke();
+    ctx.font = "800 13px -apple-system, sans-serif"; ctx.fillText("AD", x + 13, y + 34);
+    ctx.beginPath(); ctx.moveTo(x + 36, y + 32); ctx.lineTo(x + sz - 4, y + sz - 4); ctx.stroke();
+  } else if (kind === "photo") {
+    ctx.strokeRect(x + 6, y + 14, sz - 12, sz - 24);
+    ctx.beginPath(); ctx.moveTo(x + 18, y + 14); ctx.lineTo(x + 22, y + 8); ctx.lineTo(x + sz - 22, y + 8); ctx.lineTo(x + sz - 18, y + 14); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 27, 9, 0, Math.PI * 2); ctx.stroke();
+  } else if (kind === "touch") {
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 24); ctx.lineTo(x + sz / 2, y + 6); ctx.lineTo(x + sz - 6, y + 24); ctx.lineTo(x + sz - 11, y + 24); ctx.lineTo(x + sz - 11, y + sz - 8); ctx.lineTo(x + 11, y + sz - 8); ctx.lineTo(x + 11, y + 24); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 30, 7, 0.3, Math.PI * 2 - 0.3); ctx.stroke();
+  } else if (kind === "brochure") {
+    ctx.strokeRect(x + 8, y + 8, sz - 22, sz - 14);
+    ctx.strokeRect(x + 18, y + 12, sz - 22, sz - 14);
+    ctx.beginPath(); ctx.moveTo(x + 24, y + 22); ctx.lineTo(x + sz - 12, y + 22); ctx.moveTo(x + 24, y + 30); ctx.lineTo(x + sz - 12, y + 30); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(x + 28, y + 6); ctx.lineTo(x + 28, y + 24); ctx.stroke();
+    ctx.strokeRect(x + 12, y + 24, 32, 8);
+    ctx.beginPath(); ctx.moveTo(x + 12, y + 32); ctx.lineTo(x + 8, y + sz - 8); ctx.lineTo(x + 48, y + sz - 8); ctx.lineTo(x + 44, y + 32); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 6. Open House 4-Page Brochure (1:1 复刻公司官方四页 Open House Brochure)
 async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
-  const W = 1200, H = 1600;
+  const W = 1200, H = 1650;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
-  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, "#f4f6f9");
+  bgGrad.addColorStop(0.55, "#ebeef3");
+  bgGrad.addColorStop(1, "#f1f4f8");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  const agent2 = state.brochureAgent2Id === "none"
+    ? null
+    : (state.brochureAgent2Id === "auto"
+        ? (state.agents.find(x => x.id !== agent.id && (x.name || "").includes("Sylvia")) || state.agents.find(x => x.id !== agent.id) || null)
+        : (state.agents.find(x => x.id === Number(state.brochureAgent2Id)) || null));
+
+  const photos = listing.photos || [];
+  const getPhoto = (idx) => photos.length ? photos[idx % photos.length] : "";
 
   if (state.brochurePage === 1) {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 260);
-    ctx.fillStyle = "#facc15"; ctx.font = "800 28px -apple-system, sans-serif";
-    ctx.fillText("OPEN HOUSE BROCHURE · PAGE 1 (COVER)", 60, 78);
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 64px -apple-system, sans-serif";
-    ctx.fillText(listing.address || "", 60, 155);
-    ctx.font = "600 30px -apple-system, sans-serif";
-    ctx.fillText(`${listing.city}  |  ${listing.price}`, 60, 212);
+    ctx.save();
+    ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+    ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(360, 480); ctx.lineTo(360, 1250); ctx.lineTo(0, 1250); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(100, 116, 139, 0.08)";
+    ctx.beginPath(); ctx.moveTo(640, 0); ctx.lineTo(820, 0); ctx.lineTo(660, 320); ctx.lineTo(540, 320); ctx.closePath(); ctx.fill();
+    ctx.restore();
 
-    const img = await loadImage((listing.photos && listing.photos[0]) || "");
-    drawCoverImage(ctx, img, 60, 300, W - 120, 860);
-    const logo = getTintedLogo(accent);
-    if (logo) { const lh = 100, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1260, lw, lh); }
-    ctx.fillStyle = accent; ctx.font = "800 34px -apple-system, sans-serif";
-    ctx.fillText(`${agent.name} · ${agent.title}`, 440, 1300);
-    ctx.fillStyle = "#475569"; ctx.font = "600 28px -apple-system, sans-serif";
-    ctx.fillText(`${agent.phone} · ${agent.email}`, 440, 1350);
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 210, 1230, 150);
+    const heroImg = await loadImage(getPhoto(0));
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(128, 184, 996, 1068);
+    ctx.restore();
+    drawCoverImage(ctx, heroImg, 128, 184, 996, 1068, "Hero Property Photo");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
+    const banGrad = ctx.createLinearGradient(68, 86, 1100, 232);
+    banGrad.addColorStop(0, "#d8dee6");
+    banGrad.addColorStop(0.5, "#f4f6f9");
+    banGrad.addColorStop(1, "#dce2ea");
+    ctx.fillStyle = banGrad;
+    ctx.fillRect(68, 88, 1020, 166);
+    ctx.restore();
+
+    const addrTitle = (listing.address || "25 William Grant Rd").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
+    const cityTitle = formatCityForLang(listing.city, "en") || "Markham";
+    ctx.fillStyle = "#112041";
+    drawFittedText(ctx, addrTitle, 130, 160, 740, sz => `700 ${sz}px -apple-system, 'Helvetica Neue', sans-serif`, 58, 34);
+    drawFittedText(ctx, cityTitle, 130, 224, 740, sz => `700 ${sz}px -apple-system, 'Helvetica Neue', sans-serif`, 54, 30);
+    drawBrochureChevrons(ctx, 520, 250, 7, "right", 34, "#64748b");
+
+    const qrBoxX = 910, qrBoxY = 68, qrBoxW = 186, qrBoxH = 204;
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.25)";
+    ctx.shadowBlur = 16;
+    roundRectPath(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 46);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#112041";
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#112041";
+    ctx.textAlign = "center";
+    ctx.font = "800 21px -apple-system, sans-serif";
+    ctx.fillText("H O U S E", qrBoxX + qrBoxW / 2, qrBoxY + 34);
+    ctx.fillText("T O U R", qrBoxX + qrBoxW / 2, qrBoxY + qrBoxH - 16);
+    ctx.textAlign = "left";
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrBoxX + 35, qrBoxY + 46, 116);
+
+    const footY = 1362, footH = H - footY;
+    drawBrochureHalftoneFooter(ctx, W, H, footY, footH);
+
+    const drawCoverAgent = async (ag, side) => {
+      const isLeft = side === "left";
+      const avImg = await loadImage(ag.avatar_data || "");
+      if (avImg) {
+        const maxW = 350, maxH = 440;
+        const sc = Math.min(maxW / avImg.width, maxH / avImg.height);
+        const dw = Math.round(avImg.width * sc), dh = Math.round(avImg.height * sc);
+        const px = isLeft ? 28 : W - dw - 28;
+        const py = footY + 24 - dh;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.34)";
+        ctx.shadowBlur = 18;
+        ctx.drawImage(avImg, px, py, dw, dh);
+        ctx.restore();
+      }
+      const bx = isLeft ? 62 : 620;
+      const maxNameW = agent2 ? 320 : 640;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 58px Impact, 'Arial Narrow', -apple-system, sans-serif";
+      ctx.fillText(ag.name || "", bx, footY + 114, maxNameW);
+      const nmW = Math.min(maxNameW, ctx.measureText(ag.name || "").width);
+      ctx.font = "700 20px -apple-system, sans-serif";
+      ctx.fillStyle = "#e2e8f0";
+      const titleParts = (ag.title || "Broker").split(",");
+      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + 96, 180);
+      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + 118, 180);
+
+      drawIcon(ctx, "phone", bx, footY + 138, 28, "#cbd5e1");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "400 32px -apple-system, sans-serif";
+      ctx.fillText(ag.phone || OFFICE.tel, bx + 36, footY + 162, 290);
+
+      drawIcon(ctx, "email", bx, footY + 188, 24, "#cbd5e1");
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "400 22px -apple-system, sans-serif";
+      ctx.fillText(ag.email || OFFICE.email, bx + 34, footY + 208, 300);
+
+      const logoMark = getTintedLogoMark("#ffffff");
+      const lx = isLeft ? (agent2 ? 412 : 910) : 982;
+      if (logoMark) {
+        const lh = 46, lw = Math.round((logoMark.width / logoMark.height) * lh);
+        ctx.drawImage(logoMark, lx, footY + 158, lw, lh);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "400 16px -apple-system, sans-serif";
+        let cx = lx + lw + 10;
+        for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 178); cx += ctx.measureText(ch).width + 4; }
+        ctx.font = "400 12px -apple-system, sans-serif";
+        cx = lx + lw + 10;
+        for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 198); cx += ctx.measureText(ch).width + 4; }
+      }
+    };
+
+    await drawCoverAgent(agent, "left");
+    if (agent2) {
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(596, footY + 72); ctx.lineTo(596, H - 56); ctx.stroke();
+      await drawCoverAgent(agent2, "right");
+    }
   } else if (state.brochurePage === 2) {
-    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
-    ctx.fillText("PROPERTY HIGHLIGHTS · 房源核心亮点", 60, 110);
-    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(60, 150, W - 120, 110);
-    ctx.fillStyle = accent; ctx.font = "800 32px -apple-system, sans-serif";
-    ctx.fillText(`${listing.beds} Beds  |  ${listing.baths} Baths  |  ${listing.parking} Parking  |  MLS# ${listing.mls_number || "-"}`, 90, 218);
-    ctx.fillStyle = "#1e293b"; ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
-    (listing.highlights || "").split("\n").filter(Boolean).forEach((ln, i) => {
-      ctx.fillText("✓ " + ln, 60, 340 + i * 64);
+    ctx.fillStyle = "#5d708a";
+    ctx.fillRect(916, 0, 284, 90);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(692, 70, 320, 42);
+    drawBrochureChevrons(ctx, 56, 754, 4, "down", 48, "#94a3b8");
+
+    const img1 = await loadImage(getPhoto(1));
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(54, 94, W - 54, 780);
+    ctx.restore();
+    drawCoverImage(ctx, img1, 54, 94, W - 54, 780, "Interior Photo 1");
+
+    const spX = 554, spY = 822, spW = W - spX, spH = 92;
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.18)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, spX, spY, spW + 20, spH, { tl: 26, tr: 0, br: 0, bl: 26 });
+    ctx.fill();
+    ctx.restore();
+    const spItems = [
+      { icon: "bed", val: listing.beds || "4+2" },
+      { icon: "bath", val: listing.baths || "5" },
+      { icon: "parking", val: listing.parking || "4" }
+    ];
+    spItems.forEach((sp, idx) => {
+      const sx = spX + 52 + idx * 204;
+      drawIcon(ctx, sp.icon, sx, spY + 20, 50, "#112041");
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.fillText(String(sp.val), sx + 66, spY + 56);
     });
-    const img2 = await loadImage((listing.photos && (listing.photos[1] || listing.photos[0])) || "");
-    drawCoverImage(ctx, img2, 60, 820, W - 120, 680);
+
+    const rawHl = (listing.highlights || "").split("\n").map(s => s.replace(/\s*[（(]整租[)）]\s*/g, "").trim()).filter(Boolean);
+    const hlItems = rawHl.length ? rawHl.slice(0, 4) : [
+      `Spacious & Bright Home: This ${listing.beds || 4} bed, ${listing.baths || 4} bath home features bright open-concept living and quality finishes throughout.`,
+      `Upgraded Kitchen: Modern cabinetry, stone countertops, and stainless steel appliances, ideal for everyday living and entertaining.`,
+      `Functional Layout: Generous principal rooms with abundant natural light and versatile space for work or family.`,
+      `Prime Location: Situated in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}, close to top schools, parks, transit, and shopping.`
+    ];
+    let hy = 966;
+    const maxW = W - 180;
+    hlItems.forEach(item => {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(118, hy - 8, 4.5, 0, Math.PI * 2); ctx.fill();
+      const colonIdx = item.indexOf(":") !== -1 ? item.indexOf(":") : item.indexOf("：");
+      const prefix = colonIdx > 0 && colonIdx < 36 ? item.slice(0, colonIdx + 1) + " " : "";
+      const rest = prefix ? item.slice(colonIdx + 1).trim() : item;
+      let line = "", cx = 140, lineNum = 0;
+      if (prefix) {
+        ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(prefix, cx, hy);
+        cx += ctx.measureText(prefix).width;
+      }
+      ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillStyle = "#334155";
+      const words = rest.split(/(\s+)/);
+      for (const wPart of words) {
+        const testW = ctx.measureText(line + wPart).width;
+        if (cx + testW > 140 + maxW && line) {
+          ctx.fillText(line, cx, hy);
+          line = wPart.trimStart();
+          hy += 34;
+          cx = 140;
+          lineNum++;
+          if (lineNum >= 2) break;
+        } else {
+          line += wPart;
+        }
+      }
+      if (line.trim()) ctx.fillText(line, cx, hy);
+      hy += 44;
+    });
+
+    const img2 = await loadImage(getPhoto(2));
+    const img3 = await loadImage(getPhoto(3));
+    [img2, img3].forEach((im, idx) => {
+      const bx = 52 + idx * 556, by = 1228, bw = 540, bh = 352;
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.20)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, bx, by, bw, bh, 32);
+      ctx.fillStyle = "#e2e8f0"; ctx.fill();
+      ctx.clip();
+      drawCoverImage(ctx, im, bx, by, bw, bh, `Interior ${idx + 2}`);
+      ctx.restore();
+    });
   } else if (state.brochurePage === 3) {
-    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
-    ctx.fillText("INTERIOR GALLERY · 室内实景图集", 60, 110);
-    for (let i = 0; i < 4; i++) {
-      const col = i % 2, row = Math.floor(i / 2);
-      const img = await loadImage((listing.photos && (listing.photos[i] || listing.photos[0])) || "");
-      drawCoverImage(ctx, img, 60 + col * 550, 170 + row * 640, 530, 600, `照片 ${i + 1}`);
+    ctx.save();
+    const bandGrad = ctx.createLinearGradient(0, 380, W, 1180);
+    bandGrad.addColorStop(0, "#5f7088");
+    bandGrad.addColorStop(0.5, "#7e8ea5");
+    bandGrad.addColorStop(1, "#5b6c84");
+    ctx.fillStyle = bandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 360); ctx.lineTo(W, 640); ctx.lineTo(W, 1210); ctx.lineTo(0, 960);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    drawBrochureChevrons(ctx, W - 56, 260, 4, "down", 48, "#94a3b8");
+
+    const colW = 516, colH = 340, gapY = 28;
+    for (let i = 0; i < 8; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const px = col === 0 ? 64 : 620;
+      const py = (col === 0 ? 48 : 142) + row * (colH + gapY);
+      const im = await loadImage(getPhoto(4 + i));
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.24)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, px, py, colW, colH, 32);
+      ctx.fillStyle = "#e2e8f0"; ctx.fill();
+      ctx.clip();
+      drawCoverImage(ctx, im, px, py, colW, colH, `Photo ${i + 5}`);
+      ctx.restore();
     }
   } else {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H);
-    const logo = getTintedLogo("#ffffff");
-    if (logo) { const lh = 160, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 220, lw, lh); }
-    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
-    ctx.font = "900 54px -apple-system, sans-serif";
-    ctx.fillText(agent.name, W / 2, 540);
-    ctx.font = "700 30px -apple-system, sans-serif"; ctx.fillStyle = "#facc15";
-    ctx.fillText(`${agent.title} · ${agent.phone}`, W / 2, 600);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "500 28px -apple-system, sans-serif";
-    ctx.fillText(`${agent.email}  |  WeChat: ${agent.wechat || "-"}`, W / 2, 660);
-    ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, W / 2, 1380);
+    ctx.save();
+    const bandGrad = ctx.createLinearGradient(0, 460, W, 1180);
+    bandGrad.addColorStop(0, "#5f7088");
+    bandGrad.addColorStop(0.5, "#7e8ea5");
+    bandGrad.addColorStop(1, "#5b6c84");
+    ctx.fillStyle = bandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 440); ctx.lineTo(W, 710); ctx.lineTo(W, 1240); ctx.lineTo(0, 990);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.16)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "rgba(255,255,255,0.97)";
+    roundRectPath(ctx, 84, 214, W - 84, 492, { tl: 28, tr: 0, br: 0, bl: 28 });
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "italic 900 50px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText("WHY US?", 136, 294);
+    ctx.restore();
+
+    const whyEn = [
+      ["10+ Years of Experience:", "Extensive expertise in the field"],
+      ["Broad Network and Database:", "Accurate market analysis and wide property exposure"],
+      ["Multimedia Promotion:", "High-quality photos, videos, and virtual tours"],
+      ["Customized Sales Plans:", "Personalized strategies for quick, competitive sales"],
+      ["Exceptional Service:", "Insightful, effective, and client-focused"]
+    ];
+    whyEn.forEach(([b, r], idx) => {
+      const y = 342 + idx * 34;
+      ctx.font = "700 22px -apple-system, sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText(b, 166, y);
+      const bw = ctx.measureText(b).width;
+      ctx.font = "400 22px -apple-system, sans-serif"; ctx.fillStyle = "#334155";
+      ctx.fillText(" " + r, 166 + bw, y);
+    });
+
+    ctx.fillStyle = "#112041";
+    ctx.font = "800 23px 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("精通", 214, 540);
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.24)"; ctx.shadowBlur = 12;
+    roundRectPath(ctx, 174, 554, 80, 108, 16);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#112041"; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#112041"; ctx.font = "600 22px 'PingFang SC', sans-serif";
+    ["国语", "粤语", "英语"].forEach((langTxt, idx) => ctx.fillText(langTxt, 214, 588 + idx * 30));
     ctx.textAlign = "left";
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", (W - 240) / 2, 780, 240);
+
+    const whyZh = [
+      ["十多年经验：", "丰富的行业专业知识"],
+      ["广泛的网络和数据库：", "精准的市场分析和广泛的房产曝光"],
+      ["多媒体推广：", "高质量的照片、视频和虚拟现实展示"],
+      ["量身定制的销售方案：", "个性化策略，确保快速且具有竞争力的成交"],
+      ["卓越服务：", "洞察力强，推广效果佳，客户需求至上。"]
+    ];
+    whyZh.forEach(([b, r], idx) => {
+      const y = 540 + idx * 33;
+      ctx.font = "700 21px 'PingFang SC', sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText(b, 336, y);
+      const bw = ctx.measureText(b).width;
+      ctx.font = "400 21px 'PingFang SC', sans-serif"; ctx.fillStyle = "#334155";
+      ctx.fillText(r, 336 + bw, y);
+    });
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.16)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "rgba(255,255,255,0.97)";
+    roundRectPath(ctx, 0, 792, 1020, 434, { tl: 0, tr: 28, br: 28, bl: 0 });
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "italic 900 46px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText("OUR SERVICES", 140, 868);
+    ctx.restore();
+
+    const services = [
+      ["eval", "Evaluation", "房屋估价"], ["reloc", "Relocation", "家具搬运"], ["staging", "Staging", "房屋装饰"],
+      ["inspect", "Inspection", "验房服务"], ["ad", "Advertising", "网络广告"], ["photo", "Photographic", "专业拍照"],
+      ["touch", "Touch Up", "房屋维护"], ["brochure", "Brochure", "精美房册"], ["clean", "Clean Up", "清洁服务"]
+    ];
+    services.forEach(([kind, en, zh], idx) => {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const sx = 54 + col * 316, sy = 908 + row * 98;
+      drawBrochureServiceIcon(ctx, kind, sx, sy, 56);
+      ctx.fillStyle = "#1e293b"; ctx.font = "500 25px -apple-system, sans-serif";
+      ctx.fillText(en, sx + 110, sy + 24);
+      ctx.fillStyle = "#475569"; ctx.font = "500 21px 'PingFang SC', sans-serif";
+      ctx.fillText(zh, sx + 110, sy + 56);
+    });
+
+    const footY = 1384, footH = H - footY;
+    drawBrochureHalftoneFooter(ctx, W, H, footY, footH);
+    const logoMark = getTintedLogoMark("#ffffff");
+    if (logoMark) {
+      const lh = 76, lw = Math.round((logoMark.width / logoMark.height) * lh);
+      ctx.drawImage(logoMark, 108, footY + 94, lw, lh);
+      ctx.fillStyle = "#ffffff"; ctx.font = "400 26px -apple-system, sans-serif";
+      let cx = 108 + lw + 18;
+      for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 126); cx += ctx.measureText(ch).width + 8; }
+      ctx.font = "400 20px -apple-system, sans-serif";
+      cx = 108 + lw + 18;
+      for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 158); cx += ctx.measureText(ch).width + 8; }
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 32px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText(OFFICE.company, 756, footY + 70);
+    drawIcon(ctx, "phone", 752, footY + 92, 30, "#ffffff");
+    ctx.font = "500 24px -apple-system, sans-serif";
+    ctx.fillText("(905)531-3388", 810, footY + 116);
+    drawIcon(ctx, "note", 752, footY + 140, 28, "#ffffff");
+    ctx.fillText("(905)531-0608", 810, footY + 162);
+    drawIcon(ctx, "pin", 752, footY + 188, 30, "#ffffff");
+    ctx.font = "400 20px -apple-system, sans-serif";
+    ctx.fillText("7100 Warden Ave #1A", 810, footY + 204);
+    ctx.fillText("Markham, Ontario L3R 8B5", 810, footY + 230);
   }
 }
 
@@ -5565,13 +5983,26 @@ function renderDrawerContent() {
   if (state.mktSub === "brochure") {
     return `
       <div class="drawer-heading">🏡 Open House 册 (第 ${state.brochurePage}/4 页)</div>
-      <div class="fg"><label>切换页面</label>
+      <div class="fg"><label>切换页面（1:1 官方四页版式）</label>
         <div class="colorway-pills">
           ${[1, 2, 3, 4].map(n => `<button class="color-pill ${state.brochurePage === n ? "active" : ""}" onclick="state.brochurePage=${n}; renderApp();">第 ${n} 页</button>`).join("")}
         </div>
       </div>
-      <div class="fg"><label>开放屋时间</label><input class="inp" value="${l.open_house_time || ""}" oninput="getCurrentListing().open_house_time=this.value; renderActiveStudioCanvas();" /></div>
-      <div class="fg"><label>上传多张房源照片</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
+      <div class="fg"><label>主经纪人（封面左侧透明底人像）</label>
+        <select class="inp" onchange="state.selectedAgentId=Number(this.value); renderApp();">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>联合经纪人（封面右侧，可选单人或双人）</label>
+        <select class="inp" onchange="state.brochureAgent2Id=this.value; renderApp();">
+          <option value="auto" ${state.brochureAgent2Id === "auto" ? "selected" : ""}>默认双人联合 (自动匹配第二位经纪)</option>
+          <option value="none" ${state.brochureAgent2Id === "none" ? "selected" : ""}>仅单人出图</option>
+          ${state.agents.filter(x => x.id !== a.id).map(x => `<option value="${x.id}" ${String(state.brochureAgent2Id) === String(x.id) ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>House Tour 二维码链接</label><input class="inp" value="${a.qr_url || "https://www.avisionhome.com"}" oninput="getCurrentAgent().qr_url=this.value; saveStore('${STORAGE_AGENTS_KEY}', state.agents); renderActiveStudioCanvas();" /></div>
+      <div class="fg"><label>房源亮点文案（每行一条，冒号前自动加粗）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
+      <div class="fg"><label>上传多张房源照片（当前 ${(l.photos || []).length} 张，建议上传 10+ 张填满第 3 页 8 宫格）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
     `;
   }
   if (state.mktSub === "farming") {
