@@ -6266,18 +6266,21 @@ async function renderSign(canvas, agent, listing) {
 
   ctx.fillStyle = headColor;
   if (type === "oh_a_frame" || type === "oh_lawn") {
-    ctx.font = "900 175px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText("OPEN", 68, 210); ctx.fillText("HOUSE", 68, 385);
+    const ohFont = isLawn ? 155 : 175;
+    const ohY1 = isLawn ? 175 : 210;
+    const ohY2 = isLawn ? 325 : 385;
+    ctx.font = `900 ${ohFont}px Impact, 'Arial Narrow', sans-serif`;
+    ctx.fillText("OPEN", 68, ohY1); ctx.fillText("HOUSE", 68, ohY2);
     const dir = state.ohDirection === "left" ? -1 : 1;
     for (let i = 0; i < 3; i++) {
-      const cx = 620 + i * 160, cy = 225;
+      const cx = (isLawn ? 640 : 620) + i * 160, cy = isLawn ? 205 : 225;
       ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.28)" : `rgba(17, 32, 65, ${0.15 + i * 0.12})`;
       ctx.beginPath();
       if (dir === 1) { ctx.moveTo(cx, cy - 110); ctx.lineTo(cx + 85, cy - 110); ctx.lineTo(cx + 175, cy); ctx.lineTo(cx + 85, cy + 110); ctx.lineTo(cx, cy + 110); ctx.lineTo(cx + 90, cy); }
       else { ctx.moveTo(cx + 175, cy - 110); ctx.lineTo(cx + 90, cy - 110); ctx.lineTo(cx, cy); ctx.lineTo(cx + 90, cy + 110); ctx.lineTo(cx + 175, cy + 110); ctx.lineTo(cx + 85, cy); }
       ctx.closePath(); ctx.fill(); ctx.restore();
     }
-    if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, 445); }
+    if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, isLawn ? 385 : 445); }
   } else {
     ctx.font = `900 ${isSquare ? 265 : 295}px Impact, 'Arial Narrow', sans-serif`;
     ctx.textAlign = "center";
@@ -6286,11 +6289,11 @@ async function renderSign(canvas, agent, listing) {
   }
 
   const bandY = H - (isSquare ? 260 : 310);
-  const midY = type === "oh_a_frame" ? 470 : (isSquare ? 295 : 355);
-  const avRight = isSquare ? 450 : 480;
+  const midY = type === "oh_a_frame" ? 470 : (isLawn ? 430 : (isSquare ? 295 : 355));
+  const avRight = isSquare ? 450 : (isLawn ? 460 : 480);
 
   ctx.save();
-  roundRectPath(ctx, 0, midY + 45, avRight, bandY - (midY + 45), { tl: 0, tr: isSquare ? 225 : 250, br: 0, bl: 0 });
+  roundRectPath(ctx, 0, midY + (isLawn ? 25 : 45), avRight, bandY - (midY + (isLawn ? 25 : 45)), { tl: 0, tr: isSquare ? 225 : (isLawn ? 210 : 250), br: 0, bl: 0 });
   ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.14)" : "#7c8798";
   ctx.fill();
   ctx.restore();
@@ -6298,30 +6301,30 @@ async function renderSign(canvas, agent, listing) {
   const avatar = await loadImage(agent.avatar_data || "");
   if (avatar) {
     ctx.save();
-    roundRectPath(ctx, 0, midY, avRight, bandY - midY, { tl: 0, tr: isSquare ? 225 : 250, br: 0, bl: 0 });
+    roundRectPath(ctx, 0, midY, avRight, bandY - midY, { tl: 0, tr: isSquare ? 225 : (isLawn ? 210 : 250), br: 0, bl: 0 });
     ctx.clip();
     drawCoverImage(ctx, avatar, 0, midY, avRight, bandY - midY);
     ctx.restore();
   }
 
-  const rx = isLawn ? 640 : (isSquare ? 510 : 540);
+  const rx = isLawn ? 620 : (isSquare ? 510 : 540);
   const maxRW = W - rx - 48;
   ctx.fillStyle = bodyColor;
-  ctx.font = `900 ${isSquare ? 124 : 134}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.name || "Kenny Liu", rx, midY + 135, maxRW);
+  ctx.font = `900 ${isSquare ? 124 : (isLawn ? 114 : 134)}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.name || "Kenny Liu", rx, midY + (isLawn ? 115 : 135), maxRW);
   ctx.font = "800 36px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText(agent.title || "Sales Representative", rx, midY + 188, maxRW);
+  ctx.fillText(agent.title || "Sales Representative", rx, midY + (isLawn ? 165 : 188), maxRW);
 
-  const phoneY = midY + (isSquare ? 315 : 335);
+  const phoneY = midY + (isSquare ? 315 : (isLawn ? 280 : 335));
   drawIcon(ctx, "phone", rx, phoneY - 64, 62, mutedColor);
-  ctx.font = `900 ${isSquare ? 94 : 104}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.font = `900 ${isSquare ? 94 : (isLawn ? 92 : 104)}px Impact, 'Arial Narrow', sans-serif`;
   ctx.fillText(agent.phone || "", rx + 70, phoneY, maxRW - 70);
 
-  const contactItems = isSquare
+  const contactItems = (isSquare || isLawn)
     ? [{ icon: "email", val: agent.email }].filter(x => x.val)
     : [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }].filter(x => x.val);
   contactItems.forEach((c, idx) => {
-    const cy = phoneY + 86 + idx * 72;
+    const cy = phoneY + (isLawn ? 76 : 86) + idx * 72;
     if (cy + 36 > bandY - 18) return;
     drawIcon(ctx, c.icon, rx + 70, cy - 32, 42, mutedColor);
     ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
