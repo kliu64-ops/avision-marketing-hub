@@ -5428,15 +5428,29 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
         drawGoldText("OVER ASKING", 56, "900 72px 'Montserrat', Impact, sans-serif");
 
         ctx.save();
-        ctx.shadowColor = "rgba(185,28,28,0.85)";
-        ctx.shadowBlur = 14;
-        ctx.font = "900 42px 'Montserrat', Impact, sans-serif";
+        ctx.shadowColor = "rgba(185,28,28,0.92)";
+        ctx.shadowBlur = 16;
         ctx.fillStyle = "#fef08a";
         ctx.strokeStyle = "#7f1d1d";
         ctx.lineWidth = 5;
-        const wText = `WITHIN ${daysTxt} DAYS`;
-        ctx.strokeText(wText, 0, 114);
-        ctx.fillText(wText, 0, 114);
+        ctx.textAlign = "left";
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        const w1 = "WITHIN ";
+        const w3 = " DAYS";
+        const w1W = ctx.measureText(w1).width;
+        const w3W = ctx.measureText(w3).width;
+        ctx.font = "900 58px 'Montserrat', Impact, sans-serif";
+        const w2W = ctx.measureText(daysTxt).width;
+        const totW = w1W + w2W + w3W;
+        let wx = -totW / 2;
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(w1, wx, 114); ctx.fillText(w1, wx, 114);
+        wx += w1W;
+        ctx.font = "900 58px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(daysTxt, wx, 118); ctx.fillText(daysTxt, wx, 118);
+        wx += w2W;
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(w3, wx, 114); ctx.fillText(w3, wx, 114);
         ctx.restore();
 
         // Sparkle star flares
@@ -5471,24 +5485,35 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
         ctx.fillText(listing.address || "25 William Grant Rd, Markham", mx + 82, my + mh - 38);
         ctx.restore();
 
-        // 2x2 Rounded Interior Photo Grid
+        // 2x2 Asymmetric Leaf-Rounded Interior Photo Grid
+        const asymRect = (x, y, w, h, tl, tr, br, bl) => {
+          ctx.beginPath();
+          ctx.moveTo(x + tl, y);
+          ctx.lineTo(x + w - tr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+          ctx.lineTo(x + w, y + h - br); ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+          ctx.lineTo(x + bl, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+          ctx.lineTo(x, y + tl); ctx.quadraticCurveTo(x, y, x + tl, y);
+          ctx.closePath();
+        };
         const gridY = 1218, gap = 18;
         const cw2 = (W - 92 - gap) / 2, ch2 = 226;
         for (let idx = 0; idx < 4; idx++) {
           const col = idx % 2, row = Math.floor(idx / 2);
           const gx = 46 + col * (cw2 + gap);
           const gy = gridY + row * (ch2 + gap);
+          const rA = 46, rB = 14;
+          const radii = col === 0 ? [rA, rB, rA, rB] : [rB, rA, rB, rA];
           ctx.save();
           ctx.shadowColor = "rgba(15,23,42,0.22)";
           ctx.shadowBlur = 16;
           ctx.shadowOffsetY = 6;
-          roundRectPath(ctx, gx, gy, cw2, ch2, 28);
+          asymRect(gx, gy, cw2, ch2, ...radii);
           ctx.fillStyle = "#e2e8f0";
           ctx.fill();
           ctx.restore();
 
           ctx.save();
-          roundRectPath(ctx, gx, gy, cw2, ch2, 28);
+          asymRect(gx, gy, cw2, ch2, ...radii);
           ctx.clip();
           const pUrl = photos[idx + 1] || photos[0] || "";
           const pImg = pUrl ? await loadImage(pUrl) : null;
@@ -5511,41 +5536,42 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
         ctx.fill();
         ctx.restore();
 
-        // Agent Cutout Portrait on bottom-left
+        // Agent Portrait on bottom-left (clean arch-rounded frame flush to footer bottom)
         const avSrc = agent.avatar_data || agent.avatar || "";
         const avImg = avSrc ? await loadImage(avSrc) : null;
         if (avImg) {
           ctx.save();
-          roundRectPath(ctx, 18, footY - 26, 200, footH + 26, 12);
+          roundRectPath(ctx, 18, footY + 10, 190, footH - 10, 16);
           ctx.clip();
-          drawCoverImage(ctx, avImg, 18, footY - 26, 200, footH + 26, true);
+          drawCoverImage(ctx, avImg, 18, footY + 10, 190, footH - 10, true);
           ctx.restore();
         }
 
         // Agent Name, Title & Phone (Center)
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 44px Impact, 'Arial Narrow', sans-serif";
-        ctx.fillText(agent.name || "Kenny Liu", 236, footY + 68);
+        ctx.font = "900 42px Impact, 'Arial Narrow', sans-serif";
+        ctx.fillText(agent.name || "Kenny Liu", 226, footY + 66, 275);
         ctx.font = "700 18px -apple-system, sans-serif";
-        ctx.fillText(agent.title || "Broker of Record", 236, footY + 98);
-        drawIcon(ctx, "phone", 234, footY + 126, 28, "#cbd5e1");
-        ctx.font = "700 32px -apple-system, sans-serif";
-        ctx.fillText(agent.phone || "416-856-1997", 270, footY + 152);
+        ctx.fillText(agent.title || "Broker of Record", 226, footY + 96, 275);
+        drawIcon(ctx, "phone", 224, footY + 124, 28, "#cbd5e1");
+        ctx.font = "700 31px -apple-system, sans-serif";
+        ctx.fillText(agent.phone || "416-856-1997", 260, footY + 150, 240);
 
         // Right column: Email, IG, WeChat + mini white logo
-        const rx = 532;
-        ctx.font = "600 17px -apple-system, sans-serif";
+        const rx = 516;
+        const maxInfoW = W - rx - 38;
+        ctx.font = "600 16.5px -apple-system, sans-serif";
         if (agent.email) {
           drawIcon(ctx, "email", rx, footY + 34, 20, "#cbd5e1");
-          ctx.fillText(agent.email, rx + 26, footY + 50);
+          ctx.fillText(agent.email, rx + 26, footY + 50, maxInfoW);
         }
         if (agent.instagram) {
           drawIcon(ctx, "ig", rx, footY + 72, 20, "#cbd5e1");
-          ctx.fillText(agent.instagram, rx + 26, footY + 88);
+          ctx.fillText(agent.instagram, rx + 26, footY + 88, maxInfoW);
         }
         if (agent.wechat) {
           drawIcon(ctx, "wechat", rx, footY + 110, 20, "#cbd5e1");
-          ctx.fillText(agent.wechat, rx + 26, footY + 126);
+          ctx.fillText(agent.wechat, rx + 26, footY + 126, maxInfoW);
         }
         drawHorizontalLogo(rx, footY + 148, 38, "#ffffff");
         return;
@@ -5579,7 +5605,7 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
 
       ctx.fillStyle = "#1e293b";
       ctx.font = "italic 900 54px 'Montserrat', 'Arial Black', sans-serif";
-      ctx.fillText("WHY US?", 120, 578);
+      ctx.fillText("WHY US?", 92, 578);
 
       const enPoints = [
         ["10+ Years of Experience:", "Extensive expertise in the field"],
@@ -5592,10 +5618,10 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
       enPoints.forEach(([title, desc]) => {
         ctx.fillStyle = "#0f172a";
         ctx.font = "800 20px -apple-system, sans-serif";
-        ctx.fillText(title, 120, py);
+        ctx.fillText(title, 92, py, W - 160);
         ctx.fillStyle = "#475569";
         ctx.font = "500 18.5px -apple-system, sans-serif";
-        ctx.fillText(desc, 120, py + 28);
+        ctx.fillText(desc, 92, py + 28, W - 160);
         py += 62;
       });
 
@@ -5610,11 +5636,11 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
       zhPoints.forEach(([title, desc]) => {
         ctx.fillStyle = "#0f172a";
         ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(title, 120, py);
+        ctx.fillText(title, 92, py);
         const tw = ctx.measureText(title).width;
         ctx.fillStyle = "#475569";
         ctx.font = "400 18px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(desc, 120 + tw, py);
+        ctx.fillText(desc, 92 + tw, py, W - 160 - tw);
         py += 40;
       });
 
