@@ -948,53 +948,100 @@ function drawIcon(ctx, type, x, y, size, color) {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
-  ctx.lineWidth = Math.max(1.8, size * 0.09);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  if (type === "phone") {
+
+  const fill24 = (pathStr, rule) => {
     ctx.translate(x, y);
     ctx.scale(size / 24, size / 24);
-    const p = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
-    ctx.fill(p);
+    const p = new Path2D(pathStr);
+    if (rule) ctx.fill(p, rule);
+    else ctx.fill(p);
+  };
+
+  if (type === "phone") {
+    fill24("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
   } else if (type === "email") {
-    ctx.strokeRect(x + size * 0.1, y + size * 0.22, size * 0.8, size * 0.56);
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.1, y + size * 0.22);
-    ctx.lineTo(x + size * 0.5, y + size * 0.54);
-    ctx.lineTo(x + size * 0.9, y + size * 0.22);
-    ctx.stroke();
+    fill24("M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M20 7.4V5.7L12 10.9 4 5.7v1.7l8 5.2 8-5.2z", "evenodd");
   } else if (type === "ig") {
-    roundRectPath(ctx, x + size * 0.14, y + size * 0.14, size * 0.72, size * 0.72, size * 0.18);
-    ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.5, size * 0.18, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.71, y + size * 0.29, size * 0.045, 0, Math.PI * 2); ctx.fill();
+    fill24(
+      "M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2z " +
+      "M12 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 1 0 0-10.4z " +
+      "M12 8.9a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 1 1 0-6.2z " +
+      "M17.3 5.45a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 1 0 0-2.5z",
+      "evenodd"
+    );
   } else if (type === "wechat") {
-    ctx.beginPath(); ctx.ellipse(x + size * 0.42, y + size * 0.44, size * 0.28, size * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x + size * 0.66, y + size * 0.62, size * 0.22, size * 0.17, 0, 0, Math.PI * 2); ctx.stroke();
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.scale(dim / 24, dim / 24);
+    octx.fillStyle = color;
+
+    // 1. Large top-left bubble + bottom-left speech tail
+    octx.beginPath();
+    octx.ellipse(9.2, 9.6, 7.4, 6.2, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.moveTo(4.0, 13.4);
+    octx.lineTo(2.9, 16.9);
+    octx.lineTo(6.8, 15.1);
+    octx.closePath();
+    octx.fill();
+
+    // 2. Cut out eyes on large bubble + clean separation halo for small bubble
+    octx.globalCompositeOperation = "destination-out";
+    octx.beginPath();
+    octx.arc(6.7, 9.1, 1.05, 0, Math.PI * 2);
+    octx.arc(11.7, 9.1, 1.05, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.ellipse(15.6, 15.1, 7.1, 6.0, 0, 0, Math.PI * 2);
+    octx.fill();
+
+    // 3. Small bottom-right bubble + bottom-right speech tail
+    octx.globalCompositeOperation = "source-over";
+    octx.beginPath();
+    octx.ellipse(15.6, 15.1, 5.8, 4.7, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.moveTo(19.6, 18.0);
+    octx.lineTo(20.8, 20.9);
+    octx.lineTo(17.2, 19.3);
+    octx.closePath();
+    octx.fill();
+
+    // 4. Cut out eyes on small bubble
+    octx.globalCompositeOperation = "destination-out";
+    octx.beginPath();
+    octx.arc(13.8, 14.7, 0.85, 0, Math.PI * 2);
+    octx.arc(17.4, 14.7, 0.85, 0, Math.PI * 2);
+    octx.fill();
+
+    ctx.drawImage(off, x, y, size, size);
   } else if (type === "pin") {
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.24, Math.PI, 0);
-    ctx.lineTo(x + size * 0.5, y + size * 0.88); ctx.closePath(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.08, 0, Math.PI * 2); ctx.fill();
+    fill24("M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z M12 11.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z", "evenodd");
   } else if (type === "bed") {
-    ctx.strokeRect(x + size * 0.12, y + size * 0.48, size * 0.76, size * 0.26);
-    ctx.strokeRect(x + size * 0.18, y + size * 0.3, size * 0.26, size * 0.18);
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.12, y + size * 0.74); ctx.lineTo(x + size * 0.12, y + size * 0.86);
-    ctx.moveTo(x + size * 0.88, y + size * 0.74); ctx.lineTo(x + size * 0.88, y + size * 0.86);
-    ctx.stroke();
+    fill24("M2 12V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2V8.5a1 1 0 0 0-1-1h-5.5a1 1 0 0 0-1 1V12h-1V8.5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1V12H2zm0 1h20v6h-2v-2H4v2H2v-6z");
   } else if (type === "bath") {
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.14, y + size * 0.52); ctx.lineTo(x + size * 0.86, y + size * 0.52);
-    ctx.quadraticCurveTo(x + size * 0.84, y + size * 0.8, x + size * 0.5, y + size * 0.8);
-    ctx.quadraticCurveTo(x + size * 0.16, y + size * 0.8, x + size * 0.14, y + size * 0.52);
-    ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + size * 0.24, y + size * 0.52); ctx.lineTo(x + size * 0.24, y + size * 0.24);
-    ctx.quadraticCurveTo(x + size * 0.34, y + size * 0.18, x + size * 0.4, y + size * 0.28); ctx.stroke();
+    fill24("M7 7a2 2 0 0 1 2-2c.8 0 1.4.4 1.8 1l-1.5 1.5.7.7 3.2-3.2-.7-.7-1.1 1.1A3.4 3.4 0 0 0 9 3.5 3.5 3.5 0 0 0 5.5 7v5H2v2h1v1a4 4 0 0 0 3 3.87V20h2v-1h8v1h2v-1.13A4 4 0 0 0 21 15v-1h1v-2H7V7z");
   } else if (type === "parking") {
-    ctx.strokeRect(x + size * 0.16, y + size * 0.16, size * 0.68, size * 0.68);
-    ctx.font = `800 ${Math.round(size * 0.46)}px -apple-system, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("P", x + size * 0.5, y + size * 0.52);
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.fillStyle = color;
+    roundRectPath(octx, dim * 0.12, dim * 0.12, dim * 0.76, dim * 0.76, dim * 0.16);
+    octx.fill();
+    octx.globalCompositeOperation = "destination-out";
+    octx.font = `900 ${Math.round(dim * 0.54)}px -apple-system, sans-serif`;
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.fillText("P", dim * 0.5, dim * 0.53);
+    ctx.drawImage(off, x, y, size, size);
   }
   ctx.restore();
 }
