@@ -5536,14 +5536,23 @@ async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
         ctx.fill();
         ctx.restore();
 
-        // Agent Portrait on bottom-left (clean arch-rounded frame flush to footer bottom)
+        // Agent Circular Portrait on bottom-left
         const avSrc = agent.avatar_data || agent.avatar || "";
         const avImg = avSrc ? await loadImage(avSrc) : null;
         if (avImg) {
+          const acx = 114, acy = footY + footH / 2, ar = 88;
           ctx.save();
-          roundRectPath(ctx, 18, footY + 10, 190, footH - 10, 16);
+          ctx.beginPath();
+          ctx.arc(acx, acy, ar, 0, Math.PI * 2);
           ctx.clip();
-          drawCoverImage(ctx, avImg, 18, footY + 10, 190, footH - 10, true);
+          drawCoverImage(ctx, avImg, acx - ar, acy - ar, ar * 2, ar * 2, true);
+          ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(acx, acy, ar, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.75)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
           ctx.restore();
         }
 
