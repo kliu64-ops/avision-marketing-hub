@@ -73,6 +73,7 @@ const MKT_GROUPS = [
     items: [
       { id: "cards", label: "🪪 个人品牌 & 名片" },
       { id: "signs", label: "🪧 路牌 & 现场物料" },
+      { id: "package", label: "📦 经纪人物料包 PDF" },
       { id: "vault", label: "🎨 官方原版设计库" },
       { id: "saved", label: "📁 已存素材" }
     ]
@@ -235,6 +236,18 @@ const DEFAULT_AGENTS = [
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Sylvia Xie"]) || "",
     qr_data: ""
+  },
+  {
+    id: 10,
+    name: "Nicole Wang",
+    title: "Sales Representative",
+    phone: "647-886-0861",
+    email: "nicolewang.realtor@hotmail.com",
+    instagram: "",
+    wechat: "Nicolewang708",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Nicole Wang"]) || "",
+    qr_data: (window.AGENT_QR_DATA && window.AGENT_QR_DATA["Nicole Wang"]) || ""
   }
 ];
 
@@ -685,6 +698,31 @@ const state = {
   dhSoldPrice: "$1,400,000",
   dhWithinDays: "9",
   printBleed: true,
+  packageColorway: "blue",
+  packageBleed: false,
+  packagePreviewId: "pkg_cover",
+  packageSelectedIds: [
+    "pkg_cover",
+    "card_front",
+    "card_back",
+    "email_sign",
+    "for_sale_sign",
+    "for_sale_square",
+    "oh_a_frame",
+    "oh_lawn",
+    "rider",
+    "feather_flag",
+    "remove_shoes",
+    "no_toilet",
+    "lights_on",
+    "oh_signin",
+    "oh_door_hanger_front",
+    "oh_door_hanger_back",
+    "sold_door_hanger_front",
+    "sold_door_hanger_back",
+    "presentation_folder"
+  ],
+  packageProgress: "",
 
   undoStack: [],
   logoImg: null,
@@ -1320,6 +1358,7 @@ async function renderActiveStudioCanvas() {
   if (state.mktSub === "report") return renderSellerReport(canvas, listing, agent, cw);
   if (state.mktSub === "cards") return renderBusinessCard(canvas, agent);
   if (state.mktSub === "signs") return renderSign(canvas, agent, listing);
+  if (state.mktSub === "package") return renderPackagePage(state.packagePreviewId || "pkg_cover", agent, listing, canvas);
 }
 
 // Emily-Style Template 1: 渐变面板 (Gradient Panel)
@@ -7698,6 +7737,376 @@ window.downloadStudioCanvas = function () {
   toast(`已导出${spec ? " 2x 超清 " : "高清 "}${ext.toUpperCase()}：` + fname);
 };
 
+const PACKAGE_ITEMS = [
+  { id: "pkg_cover", label: "📘 物料合集封面 (Cover Sheet)", category: "封面", widthIn: 8.5, heightIn: 11, bleedIn: 0.125 },
+  { id: "card_front", label: "🪪 名片正面 (Business Card Front)", category: "名片与签名", specKey: "business_card" },
+  { id: "card_back", label: "🪪 名片背面 (Business Card Back)", category: "名片与签名", specKey: "business_card" },
+  { id: "email_sign", label: "✉️ 邮件签名 (Email Signature)", category: "名片与签名", widthIn: 8.5, heightIn: 3.33, bleedIn: 0 },
+  { id: "for_sale_sign", label: "🪧 For Sale 竖版主牌 (24×32\")", category: "路牌与挂牌", specKey: "for_sale_sign" },
+  { id: "for_sale_square", label: "🪧 For Sale 方版挂牌 (24×24\")", category: "路牌与挂牌", specKey: "for_sale_square" },
+  { id: "oh_a_frame", label: "🏡 Open House A-Frame (18×24\")", category: "路牌与挂牌", specKey: "oh_a_frame" },
+  { id: "oh_lawn", label: "🏡 Open House 草地方向牌 (24×18\")", category: "路牌与挂牌", specKey: "oh_lawn" },
+  { id: "rider", label: "🏷️ Rider 顶部挂牌 (24×6\")", category: "路牌与挂牌", specKey: "rider" },
+  { id: "feather_flag", label: "🚩 Open House 刀旗 (30×108\")", category: "刀旗与展架", specKey: "feather_flag" },
+  { id: "vvip_flag", label: "🚩 VVIP 楼花刀旗 (30×108\")", category: "刀旗与展架", specKey: "vvip_flag" },
+  { id: "vvip_banner", label: "🖼️ VVIP 易拉宝展架 (33×80\")", category: "刀旗与展架", specKey: "vvip_banner" },
+  { id: "vvip_sandwich", label: "🪧 VVIP A-Frame 展板 (24×36\")", category: "刀旗与展架", specKey: "vvip_sandwich" },
+  { id: "remove_shoes", label: "👟 请脱鞋提示牌 (8.5×11\")", category: "Open House 现场", specKey: "remove_shoes" },
+  { id: "no_toilet", label: "🚫 勿用洗手间提示牌 (8.5×11\")", category: "Open House 现场", specKey: "no_toilet" },
+  { id: "lights_on", label: "💡 请保持开灯提示牌 (8.5×11\")", category: "Open House 现场", specKey: "lights_on" },
+  { id: "oh_signin", label: "📋 访客签到表 (8.5×11\")", category: "Open House 现场", specKey: "oh_signin" },
+  { id: "oh_door_hanger_front", label: "🚪 Open House 门挂正面 (4.25×11\")", category: "门挂与文件夹", specKey: "door_hanger" },
+  { id: "oh_door_hanger_back", label: "🚪 Open House 门挂背面 (4.25×11\")", category: "门挂与文件夹", specKey: "door_hanger" },
+  { id: "sold_door_hanger_front", label: "🏆 Farming Sold 门挂正面 (4.25×11\")", category: "门挂与文件夹", specKey: "farming_door_hanger" },
+  { id: "sold_door_hanger_back", label: "🏆 Farming Sold 门挂背面 (4.25×11\")", category: "门挂与文件夹", specKey: "farming_door_hanger" },
+  { id: "presentation_folder", label: "📁 官方展示文件夹 (18×12\")", category: "门挂与文件夹", specKey: "presentation_folder" }
+];
+
+function getPackageItemSpec(itemId) {
+  const item = PACKAGE_ITEMS.find(x => x.id === itemId);
+  if (!item) return null;
+  if (item.specKey && PRINT_SPECS[item.specKey]) return PRINT_SPECS[item.specKey];
+  return { name: item.label, widthIn: item.widthIn || 8.5, heightIn: item.heightIn || 11, bleedIn: item.bleedIn || 0 };
+}
+
+function buildMultiPagePdfFromJpegs(pages) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let pos = 0;
+  const pushBytes = (u8) => { chunks.push(u8); pos += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushStr("%PDF-1.4\n");
+  pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+  // 1: Catalog
+  offsets.push(pos);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  // 2: Pages
+  const kidsRefs = pages.map((_, idx) => `${3 + idx * 3} 0 R`).join(" ");
+  offsets.push(pos);
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs}] /Count ${pages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    const pageObj = 3 + i * 3;
+    const imgObj = 4 + i * 3;
+    const contentObj = 5 + i * 3;
+    const ptW = +(p.widthIn * 72).toFixed(2);
+    const ptH = +(p.heightIn * 72).toFixed(2);
+    const contentStr = "q\n" + ptW + " 0 0 " + ptH + " 0 0 cm\n/Im0 Do\nQ\n";
+
+    offsets.push(pos);
+    pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
+
+    offsets.push(pos);
+    pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.pxW} /Height ${p.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+    pushBytes(p.bytes);
+    pushStr("\nendstream\nendobj\n");
+
+    offsets.push(pos);
+    pushStr(`${contentObj} 0 obj\n<< /Length ${contentStr.length} >>\nstream\n${contentStr}endstream\nendobj\n`);
+  }
+
+  const xrefPos = pos;
+  pushStr("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+async function renderPackageCoverPage(canvas, agent, cw) {
+  const W = 1275, H = 1650;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const isWhite = (state.packageColorway || "blue") === "white";
+  const primary = isWhite ? "#112041" : cw.primary;
+  const accent = "#b8964e";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Top hero band
+  const heroH = 540;
+  const grad = ctx.createLinearGradient(0, 0, W, heroH);
+  grad.addColorStop(0, primary);
+  grad.addColorStop(1, isWhite ? "#1e3a6e" : (cw.secondary || primary));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, heroH);
+
+  // Subtle decorative diagonal stripes
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 2;
+  for (let x = -200; x < W + 400; x += 48) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 220, heroH); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Official Logo
+  await drawLogo(ctx, 84, 68, 280, "#ffffff");
+
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.font = "700 22px 'Montserrat', sans-serif";
+  ctx.fillText("AGENT MARKETING PACKAGE BROCHURE", 84, 210);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 56px 'Montserrat', 'Arial Black', sans-serif";
+  ctx.fillText("BRAND & PRINT", 84, 285);
+  ctx.fillText("COMPLETE KIT", 84, 348);
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(84, 382, 110, 6);
+
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.font = "500 24px 'Montserrat', sans-serif";
+  ctx.fillText(`Prepared Exclusively for ${agent.name}`, 84, 434);
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = "400 20px 'Montserrat', sans-serif";
+  ctx.fillText(`${agent.title || "Sales Representative"}  ·  AVISION HOME REALTY INC., Brokerage`, 84, 472);
+
+  // Agent Avatar on top-right
+  const avX = 955, avY = 120, avR = 135;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avX + avR, avY + avR, avR + 8, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(avX + avR, avY + avR, avR, 0, Math.PI * 2);
+  ctx.clip();
+  if (agent.avatar_data) {
+    try {
+      const avImg = await loadImg(agent.avatar_data);
+      const s = Math.max((avR * 2) / avImg.width, (avR * 2) / avImg.height);
+      const dw = avImg.width * s, dh = avImg.height * s;
+      ctx.drawImage(avImg, avX + avR - dw / 2, avY + avR - dh * 0.42, dw, dh);
+    } catch (e) {
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(avX, avY, avR * 2, avR * 2);
+    }
+  } else {
+    ctx.fillStyle = "#334155"; ctx.fillRect(avX, avY, avR * 2, avR * 2);
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 72px 'Montserrat', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText((agent.name || "AH").slice(0, 2).toUpperCase(), avX + avR, avY + avR + 24);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+
+  // Contact Card Strip
+  const cardY = 585;
+  ctx.fillStyle = "#f8fafc";
+  roundRect(ctx, 84, cardY, W - 168, 195, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = primary;
+  ctx.font = "800 32px 'Montserrat', sans-serif";
+  ctx.fillText(agent.name, 120, cardY + 56);
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 20px 'Montserrat', sans-serif";
+  ctx.fillText(agent.title || "Sales Representative", 120, cardY + 90);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "600 21px 'Montserrat', sans-serif";
+  ctx.fillText(`Tel: ${agent.phone || "-"}`, 120, cardY + 132);
+  ctx.fillText(`Email: ${agent.email || "-"}`, 120, cardY + 166);
+
+  const col2X = 580;
+  ctx.fillText(`WeChat: ${agent.wechat || "-"}`, col2X, cardY + 132);
+  if (agent.instagram) ctx.fillText(`Instagram: @${agent.instagram}`, col2X, cardY + 166);
+
+  // WeChat QR on right of contact strip if available
+  if (agent.qr_data) {
+    try {
+      const qrImg = await loadImg(agent.qr_data);
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, W - 265, cardY + 18, 156, 156, 10);
+      ctx.fill();
+      ctx.drawImage(qrImg, W - 257, cardY + 26, 140, 140);
+    } catch (e) {}
+  }
+
+  // Included Materials Index
+  const idxY = 830;
+  ctx.fillStyle = primary;
+  ctx.font = "800 26px 'Montserrat', sans-serif";
+  ctx.fillText("INCLUDED MARKETING MATERIALS", 84, idxY);
+  ctx.fillStyle = accent;
+  ctx.fillRect(84, idxY + 14, 72, 4);
+
+  const selected = (state.packageSelectedIds || []).filter(id => id !== "pkg_cover");
+  const listItems = PACKAGE_ITEMS.filter(it => selected.includes(it.id));
+  const rowH = 44;
+  const colW = (W - 196) / 2;
+  listItems.slice(0, 22).forEach((it, idx) => {
+    const col = Math.floor(idx / 11);
+    const row = idx % 11;
+    const ix = 84 + col * (colW + 28);
+    const iy = idxY + 56 + row * rowH;
+    ctx.fillStyle = primary;
+    ctx.beginPath(); ctx.arc(ix + 10, iy - 7, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "600 19px 'Montserrat', sans-serif";
+    ctx.fillText(it.label.replace(/^[^\s]+\s*/, ""), ix + 26, iy);
+  });
+
+  // Footer
+  ctx.fillStyle = primary;
+  ctx.fillRect(0, H - 110, W, 110);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px 'Montserrat', sans-serif";
+  ctx.fillText("AVISION HOME REALTY INC., Brokerage", 84, H - 62);
+  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  ctx.font = "500 17px 'Montserrat', sans-serif";
+  ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5  ·  905-531-3388  ·  www.avisionhome.com", 84, H - 30);
+}
+
+async function renderPackagePage(itemId, agent, listing, canvas) {
+  const pkgCwKey = state.packageColorway || "blue";
+  const cw = COLORWAYS[pkgCwKey] || COLORWAYS.blue;
+
+  if (itemId === "pkg_cover") {
+    return await renderPackageCoverPage(canvas, agent, cw);
+  }
+
+  const prev = {
+    cardSide: state.cardSide,
+    cardColorway: state.cardColorway,
+    signType: state.signType,
+    signColorway: state.signColorway,
+    posterColorway: state.posterColorway,
+    doorHangerSide: state.doorHangerSide,
+    signHeadline: state.signHeadline,
+    riderColorway: state.riderColorway
+  };
+
+  try {
+    state.cardColorway = pkgCwKey;
+    state.signColorway = pkgCwKey;
+    state.posterColorway = pkgCwKey;
+    if (pkgCwKey !== "white") state.riderColorway = pkgCwKey;
+
+    if (itemId === "card_front") {
+      state.cardSide = "front";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "card_back") {
+      state.cardSide = "back";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "email_sign") {
+      state.cardSide = "email_sign";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "sold_door_hanger_front") {
+      return await renderSoldDoorHanger(canvas, listing, agent, cw, "front");
+    }
+    if (itemId === "sold_door_hanger_back") {
+      return await renderSoldDoorHanger(canvas, listing, agent, cw, "back");
+    }
+    if (itemId === "oh_door_hanger_front") {
+      state.signType = "door_hanger";
+      state.doorHangerSide = "front";
+      return await renderSign(canvas, agent, listing);
+    }
+    if (itemId === "oh_door_hanger_back") {
+      state.signType = "door_hanger";
+      state.doorHangerSide = "back";
+      return await renderSign(canvas, agent, listing);
+    }
+
+    state.signType = itemId;
+    if (itemId === "vvip_flag" || itemId === "vvip_banner" || itemId === "vvip_sandwich") {
+      state.signHeadline = "VVIP SALES EVENT";
+    } else if (itemId === "oh_a_frame" || itemId === "oh_lawn" || itemId === "feather_flag") {
+      state.signHeadline = "OPEN HOUSE";
+    } else if (itemId === "for_sale_sign" || itemId === "for_sale_square") {
+      state.signHeadline = "FOR SALE";
+    }
+    return await renderSign(canvas, agent, listing);
+  } finally {
+    Object.assign(state, prev);
+  }
+}
+
+window.togglePackageItem = function (id) {
+  const arr = state.packageSelectedIds || [];
+  if (arr.includes(id)) {
+    state.packageSelectedIds = arr.filter(x => x !== id);
+  } else {
+    state.packageSelectedIds = [...arr, id];
+  }
+  renderApp();
+};
+
+window.setPackagePreset = function (mode) {
+  if (mode === "all") {
+    state.packageSelectedIds = PACKAGE_ITEMS.map(x => x.id);
+  } else if (mode === "none") {
+    state.packageSelectedIds = [];
+  } else if (mode === "essential") {
+    state.packageSelectedIds = [
+      "pkg_cover", "card_front", "card_back", "email_sign",
+      "for_sale_sign", "oh_a_frame", "oh_lawn", "feather_flag",
+      "oh_door_hanger_front", "oh_door_hanger_back", "presentation_folder"
+    ];
+  }
+  renderApp();
+};
+
+window.downloadAgentMarketingPackagePDF = async function () {
+  const selectedIds = PACKAGE_ITEMS.map(x => x.id).filter(id => (state.packageSelectedIds || []).includes(id));
+  if (selectedIds.length === 0) {
+    toast("请至少勾选 1 项物料后再生成 PDF");
+    return;
+  }
+  const agent = getCurrentAgent();
+  const listing = getCurrentListing();
+  const offCanvas = document.createElement("canvas");
+  const pages = [];
+
+  for (let i = 0; i < selectedIds.length; i++) {
+    const id = selectedIds[i];
+    state.packageProgress = `正在生成第 ${i + 1} / ${selectedIds.length} 页...`;
+    const progEl = document.getElementById("pkgProgressText");
+    if (progEl) progEl.textContent = state.packageProgress;
+
+    await renderPackagePage(id, agent, listing, offCanvas);
+    const spec = getPackageItemSpec(id);
+    const ready = buildPrintReadyCanvas(offCanvas, spec, !!state.packageBleed);
+    const dataUrl = ready.canvas.toDataURL("image/jpeg", 0.92);
+    const b64 = dataUrl.split(",")[1];
+    const binStr = atob(b64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let j = 0; j < binStr.length; j++) bytes[j] = binStr.charCodeAt(j);
+    pages.push({
+      bytes,
+      pxW: ready.canvas.width,
+      pxH: ready.canvas.height,
+      widthIn: ready.widthIn,
+      heightIn: ready.heightIn
+    });
+  }
+
+  const blob = buildMultiPagePdfFromJpegs(pages);
+  const url = URL.createObjectURL(blob);
+  const fname = `Avision_${(agent.name || "Agent").replace(/\s+/g, "_")}_Marketing_Package.pdf`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  state.packageProgress = "";
+  const progEl = document.getElementById("pkgProgressText");
+  if (progEl) progEl.textContent = "";
+  toast(`已生成 ${pages.length} 页经纪人全套物料合集 PDF：${fname}`);
+};
+
 window.copyStudioCanvasToClipboard = async function () {
   const canvas = document.getElementById("studioCanvas");
   if (!canvas) return;
@@ -7792,7 +8201,7 @@ function renderDrawerContent() {
   const a = getCurrentAgent();
   const copy = generateSocialCopy(l, a);
 
-  if ((state.mktSub === "cards" || state.mktSub === "signs") && (state.railTab === "sync" || state.railTab === "copy")) {
+  if ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy")) {
     state.railTab = "edit";
   }
   if (state.railTab === "sync") {
@@ -8067,6 +8476,58 @@ function renderDrawerContent() {
         <div class="fg"><label>开放屋访客</label><input class="inp" value="${state.reportVisitors}" oninput="state.reportVisitors=this.value; renderActiveStudioCanvas();" /></div>
       </div>
       <div class="fg"><label>本周反馈总结</label><textarea class="inp" style="min-height:110px;" oninput="state.reportNotes=this.value; renderActiveStudioCanvas();">${state.reportNotes}</textarea></div>
+    `;
+  }
+  if (state.mktSub === "package") {
+    const cats = [...new Set(PACKAGE_ITEMS.map(x => x.category))];
+    const selCount = (state.packageSelectedIds || []).length;
+    return `
+      <div class="drawer-heading">📦 经纪人全套物料包 PDF</div>
+      <div class="fg"><label>出图经纪人</label>
+        <select class="inp" onchange="switchActiveAgent(this.value)">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>统一品牌配色</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.packageColorway === k ? "active" : ""}" onclick="state.packageColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        </div>
+      </div>
+      <div class="fg"><label>快捷预设</label>
+        <div class="colorway-pills">
+          <button class="color-pill" onclick="setPackagePreset('all')">全选 (${PACKAGE_ITEMS.length})</button>
+          <button class="color-pill" onclick="setPackagePreset('essential')">个人基础包 (11)</button>
+          <button class="color-pill" onclick="setPackagePreset('none')">清空</button>
+        </div>
+      </div>
+      <div class="fg" style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+        <input type="checkbox" id="pkgBleedChk" ${state.packageBleed ? "checked" : ""} onchange="state.packageBleed=this.checked; renderApp();" />
+        <label for="pkgBleedChk" style="margin:0;font-size:0.78rem;cursor:pointer;">含印厂出血位与裁切线 (Bleed & Crop Marks)</label>
+      </div>
+      ${cats.map(cat => `
+        <div class="fg">
+          <label>${cat}</label>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${PACKAGE_ITEMS.filter(it => it.category === cat).map(it => {
+              const checked = (state.packageSelectedIds || []).includes(it.id);
+              const isPrev = (state.packagePreviewId || "pkg_cover") === it.id;
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid ${isPrev ? "#112041" : "#e2e8f0"};background:${isPrev ? "#eff6ff" : "#ffffff"};">
+                  <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:0.77rem;font-weight:600;cursor:pointer;flex:1;">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePackageItem('${it.id}')" />
+                    <span>${it.label}</span>
+                  </label>
+                  <button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px;font-size:0.7rem;" onclick="state.packagePreviewId='${it.id}'; renderApp();">预览</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("")}
+      <div style="position:sticky;bottom:0;background:#ffffff;padding-top:10px;border-top:1px solid #e2e8f0;">
+        <button class="btn btn-primary" style="width:100%;" onclick="downloadAgentMarketingPackagePDF()">📄 生成并下载合集 PDF (${selCount} 页)</button>
+        <div id="pkgProgressText" style="font-size:0.75rem;color:#0f172a;text-align:center;margin-top:6px;font-weight:600;">${state.packageProgress || ""}</div>
+      </div>
     `;
   }
   if (state.mktSub === "cards") {
@@ -8808,8 +9269,8 @@ function renderMarketingSection() {
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming") ? `
-              <button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming" || state.mktSub === "package") ? `
+              ${state.mktSub === "package" ? `<button class="btn btn-sm btn-primary" onclick="downloadAgentMarketingPackagePDF()">📄 一键导出全套物料包 PDF (${(state.packageSelectedIds || []).length} 页)</button>` : `<button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>`}
               <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
             ` : `
               <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
@@ -8819,10 +9280,10 @@ function renderMarketingSection() {
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
-            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
-            ${(state.mktSub === "cards" || state.mktSub === "signs") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
+            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
             <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
-            ${(state.mktSub === "cards" || state.mktSub === "signs") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
           </div>
           <div class="studio-drawer no-print">
             ${renderDrawerContent()}
@@ -9169,11 +9630,25 @@ function renderApp() {
     if (dUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
     localStorage.setItem("avision_drive_agents_v2", "1");
   }
-  if (!localStorage.getItem("avision_remove_nicole_v1")) {
-    const before = state.agents.length;
-    state.agents = state.agents.filter(ag => ag.name !== "Nicole Wang");
-    if (state.agents.length !== before) saveStore(STORAGE_AGENTS_KEY, state.agents);
-    localStorage.setItem("avision_remove_nicole_v1", "1");
+  if (!localStorage.getItem("avision_seed_nicole_v2")) {
+    const nicoleDef = DEFAULT_AGENTS.find(ag => ag.name === "Nicole Wang");
+    if (nicoleDef) {
+      const existing = state.agents.find(ag => ag.name === "Nicole Wang");
+      if (existing) {
+        Object.assign(existing, {
+          title: nicoleDef.title,
+          phone: nicoleDef.phone,
+          email: nicoleDef.email,
+          wechat: nicoleDef.wechat,
+          avatar_data: nicoleDef.avatar_data || existing.avatar_data,
+          qr_data: nicoleDef.qr_data || existing.qr_data
+        });
+      } else {
+        state.agents.push({ ...nicoleDef });
+      }
+      saveStore(STORAGE_AGENTS_KEY, state.agents);
+    }
+    localStorage.setItem("avision_seed_nicole_v2", "1");
   }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
