@@ -867,6 +867,8 @@ function drawCoverImage(ctx, img, x, y, w, h, placeholder = "请上传房源/经
   if (ir > rr) { sw = img.height * rr; sx = (img.width - sw) / 2; }
   else { sh = img.width / rr; sy = (img.height - sh) / 2; }
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   if (state.mktSub === "posters" && state.socialPhotoFilter && state.socialPhotoFilter !== "none") {
     if (state.socialPhotoFilter === "bright") ctx.filter = "brightness(1.08) contrast(1.04) saturate(1.08)";
     else if (state.socialPhotoFilter === "warm") ctx.filter = "brightness(1.04) sepia(0.14) saturate(1.12)";
@@ -8131,7 +8133,7 @@ function renderApp() {
 (async function init() {
   state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
   state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
-  const needOrigSync = !localStorage.getItem("avision_orig_avatar_v3");
+  const needOrigSync = !localStorage.getItem("avision_orig_avatar_hd_v4");
   let agentsUpdated = false;
   state.agents.forEach(ag => {
     if (ag.id === 1 && window.KENNY_AVATAR_DATA_URL && (needOrigSync || !ag.avatar_data)) {
@@ -8143,7 +8145,7 @@ function renderApp() {
     }
   });
   if (agentsUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
-  if (needOrigSync) localStorage.setItem("avision_orig_avatar_v3", "1");
+  if (needOrigSync) localStorage.setItem("avision_orig_avatar_hd_v4", "1");
   if (!localStorage.getItem("avision_drive_agents_v2")) {
     const driveProfiles = {
       "Aaron Jiang": { title: "Sales Representative", phone: "226-239-0815", email: "aaronj.realtor@gmail.com", instagram: "aaron_b_jiang", wechat: "Aaron_yyxwz" },
