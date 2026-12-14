@@ -5656,12 +5656,14 @@ async function renderSign(canvas, agent, listing) {
       ctx.fillText("楼花销售会", W - 46, 610);
       ctx.textAlign = "left";
     } else {
-      ctx.font = "900 155px Impact, 'Arial Narrow', sans-serif";
-      ctx.fillText("OPEN", 195, 315);
-      ctx.fillText("HOUSE", 195, 475);
+      ctx.textAlign = "right";
+      ctx.font = "900 146px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN", W - 54, 345);
+      ctx.fillText("HOUSE", W - 54, 490);
+      ctx.textAlign = "left";
     }
 
-    const chevY = type === "vvip_flag" ? 690 : 540;
+    const chevY = type === "vvip_flag" ? 690 : 562;
     for (let i = 0; i < 6; i++) {
       const cx = 65 + i * 102;
       ctx.save();
