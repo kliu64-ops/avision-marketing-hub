@@ -658,6 +658,7 @@ const state = {
   brochureAgent2Id: "none",
   brochureCustomQrData: "",
   brochureBlankFrames: true,
+  farmingFormat: "flyer",
   farmingSide: "front",
   farmingArea: "Markham Unionville & Cachet",
   farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
@@ -679,6 +680,10 @@ const state = {
   riderSubline: "Sat & Sun 2-4PM",
   riderColorway: "blue",
   doorHangerSide: "front",
+  doorHangerTemplate: "sold_over_asking",
+  dhListPrice: "$1,288,000",
+  dhSoldPrice: "$1,400,000",
+  dhWithinDays: "9",
   printBleed: true,
 
   undoStack: [],
@@ -5261,8 +5266,476 @@ async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
   }
 }
 
-// 7. Farming Flyer (Front & Back)
+async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
+  const isFront = (side || "front") === "front";
+
+      const W = 765, H = 1980;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const slateDark = state.posterColorway === "darkGreen" ? "#1e3a2f" : (state.posterColorway === "green" ? "#2f403b" : "#4b586e");
+      const slateMid = state.posterColorway === "darkGreen" ? "#2d5243" : (state.posterColorway === "green" ? "#455952" : "#64748b");
+      const slateBg = state.posterColorway === "darkGreen" ? "#244739" : (state.posterColorway === "green" ? "#3b4d47" : "#5e7087");
+
+      // Soft light background + subtle diagonal architectural rays
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#eef2f6");
+      bgGrad.addColorStop(0.35, "#ffffff");
+      bgGrad.addColorStop(1, "#f1f5f9");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(148,163,184,0.11)";
+      for (let rx = 380; rx < W + 240; rx += 95) {
+        ctx.beginPath();
+        ctx.moveTo(rx, 0);
+        ctx.lineTo(rx + 46, 0);
+        ctx.lineTo(rx - 220, 560);
+        ctx.lineTo(rx - 266, 560);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const drawHorizontalLogo = (lx, ly, lh, col) => {
+        const lg = getTintedLogo(col);
+        if (!lg) return;
+        const lw = (lg.width / lg.height) * lh;
+        ctx.drawImage(lg, lx, ly, lw, lh);
+        ctx.fillStyle = col;
+        ctx.font = `500 ${Math.round(lh * 0.42)}px 'Montserrat', -apple-system, sans-serif`;
+        ctx.fillText("A V I S I O N", lx + lw + Math.round(lh * 0.25), ly + Math.round(lh * 0.48));
+        ctx.font = `500 ${Math.round(lh * 0.30)}px 'Montserrat', -apple-system, sans-serif`;
+        ctx.fillText("H O M E", lx + lw + Math.round(lh * 0.27), ly + Math.round(lh * 0.88));
+      };
+
+      const drawHole = () => {
+        ctx.save();
+        ctx.fillStyle = "#595959";
+        ctx.beginPath();
+        ctx.arc(W / 2, 316, 158, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      if (isFront) {
+        drawHorizontalLogo(54, 44, 62, "#111827");
+        drawHole();
+
+        // Mid-section slate-blue angled backdrop behind 4 interior photos
+        ctx.save();
+        ctx.fillStyle = slateBg;
+        ctx.beginPath();
+        ctx.moveTo(0, 1140);
+        ctx.lineTo(W, 1185);
+        ctx.lineTo(W, 1755);
+        ctx.lineTo(0, 1650);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Tiny downward chevrons on left edge below main photo
+        drawBrochureChevrons(ctx, 32, 1188, 6, "down", 18, "#475569");
+
+        // Main Property Photo Card
+        const mx = 46, my = 502, mw = W - 92, mh = 682;
+        ctx.save();
+        ctx.shadowColor = "rgba(15,23,42,0.28)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        roundRectPath(ctx, mx, my, mw, mh, 20);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        roundRectPath(ctx, mx, my, mw, mh, 20);
+        ctx.clip();
+        const photos = listing.photos || [];
+        const mainImg = photos[0] ? await loadImage(photos[0]) : null;
+        if (mainImg) {
+          drawCoverImage(ctx, mainImg, mx, my, mw, mh);
+        } else {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(mx, my, mw, mh);
+        }
+
+        // Bottom dark scrim for address readability
+        const botScrim = ctx.createLinearGradient(0, my + mh - 135, 0, my + mh);
+        botScrim.addColorStop(0, "rgba(15,23,42,0)");
+        botScrim.addColorStop(1, "rgba(15,23,42,0.68)");
+        ctx.fillStyle = botScrim;
+        ctx.fillRect(mx, my + mh - 135, mw, 135);
+
+        // Top-right price stack (crossed-out list price + white ribbon sold price)
+        const listP = (state.dhListPrice || listing.price || "$1,288,000").trim();
+        const soldP = (state.dhSoldPrice || "$1,400,000").trim();
+        const daysTxt = (state.dhWithinDays || "9").trim();
+
+        ctx.save();
+        ctx.textAlign = "right";
+        ctx.font = "800 32px 'Montserrat', -apple-system, sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(listP, mx + mw - 24, my + 78);
+        const listW = ctx.measureText(listP).width;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(mx + mw - 24 - listW - 6, my + 67);
+        ctx.lineTo(mx + mw - 18, my + 67);
+        ctx.stroke();
+
+        // White gradient ribbon for sold price
+        const ribGrad = ctx.createLinearGradient(mx + mw - 380, 0, mx + mw, 0);
+        ribGrad.addColorStop(0, "rgba(255,255,255,0)");
+        ribGrad.addColorStop(0.28, "rgba(255,255,255,0.92)");
+        ribGrad.addColorStop(1, "rgba(255,255,255,0.98)");
+        ctx.fillStyle = ribGrad;
+        ctx.fillRect(mx + mw - 380, my + 98, 380, 50);
+
+        ctx.font = "900 40px 'Montserrat', -apple-system, sans-serif";
+        ctx.fillStyle = "#d97706";
+        ctx.fillText(soldP, mx + mw - 22, my + 137);
+        ctx.restore();
+
+        // Gold 3D Metallic "SOLD / OVER ASKING / WITHIN X DAYS"
+        ctx.save();
+        ctx.translate(mx + mw / 2, my + 390);
+        ctx.rotate(-0.105);
+        ctx.textAlign = "center";
+
+        const drawGoldText = (txt, yOff, fontStr) => {
+          ctx.font = fontStr;
+          ctx.shadowColor = "rgba(0,0,0,0.65)";
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 5;
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = "#451a03";
+          ctx.strokeText(txt, 0, yOff);
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          const g = ctx.createLinearGradient(0, yOff - 90, 0, yOff + 10);
+          g.addColorStop(0, "#fef08a");
+          g.addColorStop(0.45, "#facc15");
+          g.addColorStop(0.8, "#ca8a04");
+          g.addColorStop(1, "#fde047");
+          ctx.fillStyle = g;
+          ctx.fillText(txt, 0, yOff);
+        };
+
+        drawGoldText("SOLD", -32, "900 132px 'Montserrat', Impact, sans-serif");
+        drawGoldText("OVER ASKING", 56, "900 72px 'Montserrat', Impact, sans-serif");
+
+        ctx.save();
+        ctx.shadowColor = "rgba(185,28,28,0.85)";
+        ctx.shadowBlur = 14;
+        ctx.font = "900 42px 'Montserrat', Impact, sans-serif";
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = "#7f1d1d";
+        ctx.lineWidth = 5;
+        const wText = `WITHIN ${daysTxt} DAYS`;
+        ctx.strokeText(wText, 0, 114);
+        ctx.fillText(wText, 0, 114);
+        ctx.restore();
+
+        // Sparkle star flares
+        const drawSparkle = (sx, sy, r) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4);
+          rg.addColorStop(0, "rgba(254,249,195,0.95)");
+          rg.addColorStop(0.4, "rgba(250,204,21,0.5)");
+          rg.addColorStop(1, "rgba(250,204,21,0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(0, -r); ctx.quadraticCurveTo(2, -2, r, 0);
+          ctx.quadraticCurveTo(2, 2, 0, r); ctx.quadraticCurveTo(-2, 2, -r, 0);
+          ctx.quadraticCurveTo(-2, -2, 0, -r);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawSparkle(-142, -92, 24);
+        drawSparkle(155, -75, 22);
+        drawSparkle(-198, 42, 20);
+        drawSparkle(190, 26, 22);
+        drawSparkle(-55, 118, 22);
+        ctx.restore();
+
+        // Bottom-left pin + address
+        drawIcon(ctx, "pin", mx + 36, my + mh - 66, 34, "#ffffff");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 28px -apple-system, sans-serif";
+        ctx.fillText(listing.address || "25 William Grant Rd, Markham", mx + 82, my + mh - 38);
+        ctx.restore();
+
+        // 2x2 Rounded Interior Photo Grid
+        const gridY = 1218, gap = 18;
+        const cw2 = (W - 92 - gap) / 2, ch2 = 226;
+        for (let idx = 0; idx < 4; idx++) {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const gx = 46 + col * (cw2 + gap);
+          const gy = gridY + row * (ch2 + gap);
+          ctx.save();
+          ctx.shadowColor = "rgba(15,23,42,0.22)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          roundRectPath(ctx, gx, gy, cw2, ch2, 28);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          roundRectPath(ctx, gx, gy, cw2, ch2, 28);
+          ctx.clip();
+          const pUrl = photos[idx + 1] || photos[0] || "";
+          const pImg = pUrl ? await loadImage(pUrl) : null;
+          if (pImg) drawCoverImage(ctx, pImg, gx, gy, cw2, ch2);
+          ctx.restore();
+        }
+
+        // Bottom Agent Footer Bar
+        const footY = 1756, footH = H - footY;
+        ctx.fillStyle = slateDark;
+        ctx.fillRect(0, footY, W, footH);
+        ctx.save();
+        ctx.fillStyle = slateMid;
+        ctx.beginPath();
+        ctx.moveTo(150, footY);
+        ctx.lineTo(545, footY);
+        ctx.lineTo(445, H);
+        ctx.lineTo(150, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Agent Cutout Portrait on bottom-left
+        const avSrc = agent.avatar_data || agent.avatar || "";
+        const avImg = avSrc ? await loadImage(avSrc) : null;
+        if (avImg) {
+          ctx.save();
+          roundRectPath(ctx, 18, footY - 26, 200, footH + 26, 12);
+          ctx.clip();
+          drawCoverImage(ctx, avImg, 18, footY - 26, 200, footH + 26, true);
+          ctx.restore();
+        }
+
+        // Agent Name, Title & Phone (Center)
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 44px Impact, 'Arial Narrow', sans-serif";
+        ctx.fillText(agent.name || "Kenny Liu", 236, footY + 68);
+        ctx.font = "700 18px -apple-system, sans-serif";
+        ctx.fillText(agent.title || "Broker of Record", 236, footY + 98);
+        drawIcon(ctx, "phone", 234, footY + 126, 28, "#cbd5e1");
+        ctx.font = "700 32px -apple-system, sans-serif";
+        ctx.fillText(agent.phone || "416-856-1997", 270, footY + 152);
+
+        // Right column: Email, IG, WeChat + mini white logo
+        const rx = 532;
+        ctx.font = "600 17px -apple-system, sans-serif";
+        if (agent.email) {
+          drawIcon(ctx, "email", rx, footY + 34, 20, "#cbd5e1");
+          ctx.fillText(agent.email, rx + 26, footY + 50);
+        }
+        if (agent.instagram) {
+          drawIcon(ctx, "ig", rx, footY + 72, 20, "#cbd5e1");
+          ctx.fillText(agent.instagram, rx + 26, footY + 88);
+        }
+        if (agent.wechat) {
+          drawIcon(ctx, "wechat", rx, footY + 110, 20, "#cbd5e1");
+          ctx.fillText(agent.wechat, rx + 26, footY + 126);
+        }
+        drawHorizontalLogo(rx, footY + 148, 38, "#ffffff");
+        return;
+      }
+
+      // === BACK SIDE: WHY US? + OUR SERVICES ===
+      drawHorizontalLogo(W - 310, 44, 62, "#111827");
+      drawHole();
+
+      // Middle slate-blue angled band behind card transition
+      ctx.save();
+      ctx.fillStyle = slateBg;
+      ctx.beginPath();
+      ctx.moveTo(0, 1080);
+      ctx.lineTo(W, 1165);
+      ctx.lineTo(W, 1520);
+      ctx.lineTo(0, 1410);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Card 1: WHY US?
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, 44, 492, W - 88, 680, 30);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "italic 900 54px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("WHY US?", 120, 578);
+
+      const enPoints = [
+        ["10+ Years of Experience:", "Extensive expertise in the field"],
+        ["Broad Network and Database:", "Accurate market analysis and wide property exposure"],
+        ["Multimedia Promotion:", "High-quality photos, videos, and virtual tours"],
+        ["Customized Sales Plans:", "Personalized strategies for quick, competitive sales"],
+        ["Exceptional Service:", "Insightful, effective, and client-focused"]
+      ];
+      let py = 626;
+      enPoints.forEach(([title, desc]) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 20px -apple-system, sans-serif";
+        ctx.fillText(title, 120, py);
+        ctx.fillStyle = "#475569";
+        ctx.font = "500 18.5px -apple-system, sans-serif";
+        ctx.fillText(desc, 120, py + 28);
+        py += 62;
+      });
+
+      const zhPoints = [
+        ["十多年经验：", "丰富的行业专业知识"],
+        ["广泛的网络和数据库：", "精准的市场分析和广泛的房产曝光"],
+        ["多媒体推广：", "高质量的照片、视频和虚拟现实展示"],
+        ["定制销售方案：", "个性化策略，实现快速、竞争力成交"],
+        ["卓越服务：", "洞察力强，推广效果佳，客户需求至上"]
+      ];
+      py += 8;
+      zhPoints.forEach(([title, desc]) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(title, 120, py);
+        const tw = ctx.measureText(title).width;
+        ctx.fillStyle = "#475569";
+        ctx.font = "400 18px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(desc, 120 + tw, py);
+        py += 40;
+      });
+
+      // Card 2: OUR SERVICES
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, 44, 1196, W - 88, 608, 30);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+      ctx.font = "italic 900 50px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("OUR SERVICES", W / 2, 1266);
+      ctx.textAlign = "left";
+
+      const leftSvcs = [
+        ["eval", "Evaluation", "房屋估价"],
+        ["inspect", "Inspection", "验房服务"],
+        ["touch", "Touch Up", "房屋维护"],
+        ["staging", "Staging", "房屋装饰"],
+        ["clean", "Clean Up", "清洁服务"]
+      ];
+      const rightSvcs = [
+        ["reloc", "Relocation", "家具搬运"],
+        ["ad", "Advertising", "网络广告"],
+        ["brochure", "Brochure", "精美房册"],
+        ["photo", "Photographic", "专业拍照"]
+      ];
+
+      const drawSvcList = (items, sx) => {
+        items.forEach(([kind, en, zh], i) => {
+          const sy = 1300 + i * 94;
+          drawBrochureServiceIcon(ctx, kind, sx, sy, 56);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 22px -apple-system, sans-serif";
+          ctx.fillText(en, sx + 80, sy + 24);
+          ctx.fillStyle = "#475569";
+          ctx.font = "500 20px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(zh, sx + 80, sy + 54);
+        });
+      };
+      drawSvcList(leftSvcs, 120);
+      drawSvcList(rightSvcs, 408);
+
+      // Language pill at bottom-right of OUR SERVICES card
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText("精  通", 520, 1705);
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.22)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      roundRectPath(ctx, 418, 1718, 204, 44, 10);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRectPath(ctx, 418, 1718, 204, 44, 10);
+      ctx.strokeStyle = "#112041";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 20px -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText("国语 粤语 英语", 520, 1747);
+      ctx.textAlign = "left";
+
+      // Back Bottom Brokerage Footer
+      const bFootY = 1824;
+      ctx.fillStyle = slateDark;
+      ctx.fillRect(0, bFootY, W, H - bFootY);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 24px -apple-system, sans-serif";
+      ctx.fillText("AVISION HOME REALTY INC.", 34, bFootY + 34);
+      const compW = ctx.measureText("AVISION HOME REALTY INC.").width;
+      ctx.font = "italic 500 18px -apple-system, sans-serif";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("BROKERAGE", 34 + compW + 10, bFootY + 34);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(222, bFootY + 52); ctx.lineTo(222, H - 18);
+      ctx.moveTo(490, bFootY + 52); ctx.lineTo(490, H - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 17px -apple-system, sans-serif";
+      drawIcon(ctx, "phone", 52, bFootY + 54, 18, "#ffffff");
+      ctx.fillText("905-531-3388", 78, bFootY + 69);
+      drawIcon(ctx, "ig", 52, bFootY + 86, 18, "#ffffff");
+      ctx.fillText("Avision Home", 78, bFootY + 101);
+      drawIcon(ctx, "wechat", 52, bFootY + 118, 18, "#ffffff");
+      ctx.fillText("Avision Home", 78, bFootY + 133);
+
+      drawIcon(ctx, "globe", 236, bFootY + 54, 18, "#ffffff");
+      ctx.fillText("www.avisionhome.com", 262, bFootY + 69);
+      drawIcon(ctx, "pin", 236, bFootY + 90, 18, "#ffffff");
+      ctx.font = "500 15px -apple-system, sans-serif";
+      ctx.fillText("1A-7100 Warden Ave", 262, bFootY + 102);
+      ctx.fillText("Markham, ON L3R 8B5", 262, bFootY + 123);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "500 14.5px -apple-system, sans-serif";
+      ctx.fillText("Not Intend to Solicit Properties", 506, bFootY + 72);
+      ctx.fillText("Currently for Sale or Buyers", 506, bFootY + 94);
+      ctx.fillText("Under Contract.", 506, bFootY + 116);
+      return;
+    
+}
+
+// 7. Farming Flyer & Door Hanger (Front & Back)
 async function renderFarmingFlyer(canvas, listing, agent, cw) {
+  if (state.farmingFormat === "door_hanger") {
+    return renderSoldDoorHanger(canvas, listing, agent, cw, state.farmingSide);
+  }
   const W = 1200, H = 1600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -6187,10 +6660,10 @@ async function renderSign(canvas, agent, listing) {
   }
 
   if (type === "door_hanger") {
+    const isFront = (state.doorHangerSide || "front") === "front";
     const W = 750, H = 1800;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const isFront = (state.doorHangerSide || "front") === "front";
     const bandBg = state.signColorway === "white" ? "#112041" : cw.primary;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
 
@@ -7012,9 +7485,13 @@ const PRINT_SPECS = {
   presentation_folder: { name: "展示文件夹 (展开双面)", widthIn: 18, heightIn: 12, bleedIn: 0.125, material: "14pt / 350gsm 哑膜铜版纸 (18\"×12\" 展开 + 内袋模切)" }
 };
 
+PRINT_SPECS.farming_flyer = { name: "Farming 社区传单", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "100lb / 150gsm 铜版纸 (双面)" };
+PRINT_SPECS.farming_door_hanger = { name: "Farming 门挂 (Door Hanger)", widthIn: 4.25, heightIn: 11, bleedIn: 0.125, material: "14pt / 300gsm 铜版纸 + 模切门孔" };
+
 function getActivePrintSpec() {
   if (state.mktSub === "cards") return PRINT_SPECS.business_card;
   if (state.mktSub === "signs") return PRINT_SPECS[state.signType] || null;
+  if (state.mktSub === "farming") return state.farmingFormat === "door_hanger" ? PRINT_SPECS.farming_door_hanger : PRINT_SPECS.farming_flyer;
   return null;
 }
 
@@ -7501,16 +7978,46 @@ function renderDrawerContent() {
     `;
   }
   if (state.mktSub === "farming") {
+    const fSpec = getActivePrintSpec();
     return `
-      <div class="drawer-heading">📬 Farming 社区传单</div>
-      <div class="fg"><label>正反面切换</label>
+      <div class="drawer-heading">📬 Farming 社区营销物料</div>
+      <div class="fg"><label>物料形式（非单一传单）</label>
         <div class="colorway-pills">
-          <button class="color-pill ${state.farmingSide === "front" ? "active" : ""}" onclick="state.farmingSide='front'; renderApp();">正面（房源主打）</button>
-          <button class="color-pill ${state.farmingSide === "back" ? "active" : ""}" onclick="state.farmingSide='back'; renderApp();">背面（免费估价 CTA）</button>
+          <button class="color-pill ${state.farmingFormat === "flyer" ? "active" : ""}" onclick="state.farmingFormat='flyer'; renderApp();">📬 社区传单 (Flyer)</button>
+          <button class="color-pill ${state.farmingFormat === "door_hanger" ? "active" : ""}" onclick="state.farmingFormat='door_hanger'; renderApp();">🚪 门挂 (Door Hanger)</button>
         </div>
       </div>
-      <div class="fg"><label>目标派发社区</label><input class="inp" value="${state.farmingArea}" oninput="state.farmingArea=this.value; renderActiveStudioCanvas();" /></div>
-      <div class="fg"><label>区域成交战绩</label><textarea class="inp" oninput="state.farmingStats=this.value; renderActiveStudioCanvas();">${state.farmingStats}</textarea></div>
+      <div class="fg"><label>正反面切换</label>
+        <div class="colorway-pills">
+          <button class="color-pill ${state.farmingSide === "front" ? "active" : ""}" onclick="state.farmingSide='front'; renderApp();">${state.farmingFormat === "door_hanger" ? "正面 (SOLD 战报)" : "正面（房源主打）"}</button>
+          <button class="color-pill ${state.farmingSide === "back" ? "active" : ""}" onclick="state.farmingSide='back'; renderApp();">${state.farmingFormat === "door_hanger" ? "背面 (WHY US & 服务)" : "背面（免费估价 CTA）"}</button>
+        </div>
+      </div>
+      ${state.farmingFormat === "door_hanger" ? `
+        <div class="fg"><label>原挂牌价（划线价）</label><input class="inp" value="${state.dhListPrice}" onfocus="pushUndo()" oninput="state.dhListPrice=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>高价成交价</label><input class="inp" value="${state.dhSoldPrice}" onfocus="pushUndo()" oninput="state.dhSoldPrice=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>成交天数 (WITHIN X DAYS)</label><input class="inp" value="${state.dhWithinDays}" onfocus="pushUndo()" oninput="state.dhWithinDays=this.value; renderActiveStudioCanvas();" /></div>
+      ` : `
+        <div class="fg"><label>目标派发社区</label><input class="inp" value="${state.farmingArea}" oninput="state.farmingArea=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>区域成交战绩</label><textarea class="inp" oninput="state.farmingStats=this.value; renderActiveStudioCanvas();">${state.farmingStats}</textarea></div>
+      `}
+      ${fSpec ? `
+        <div class="fg" style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <div style="font-weight:800;font-size:0.82rem;color:#0f172a;margin-bottom:8px;">🖨️ 印刷落地规格（可直接送印）</div>
+          <div style="font-size:0.78rem;color:#334155;line-height:1.55;margin-bottom:8px;">
+            <div><strong>成品尺寸：</strong>${fSpec.widthIn}" × ${fSpec.heightIn}"</div>
+            <div><strong>推荐材质：</strong>${fSpec.material}</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#1e293b;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" ${state.printBleed ? "checked" : ""} onchange="state.printBleed=this.checked; renderApp();" />
+            <span>导出含 ${fSpec.bleedIn}" 出血位与裁切线 (Crop Marks)</span>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" style="flex:1;" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+            <button class="btn btn-sm btn-outline" style="flex:1;" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+          </div>
+        </div>
+      ` : ``}
     `;
   }
   if (state.mktSub === "report") {
@@ -8266,7 +8773,7 @@ function renderMarketingSection() {
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            ${(state.mktSub === "signs" || state.mktSub === "cards") ? `
+            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming") ? `
               <button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
               <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
             ` : `
