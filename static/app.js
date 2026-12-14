@@ -679,6 +679,7 @@ const state = {
   riderSubline: "Sat & Sun 2-4PM",
   riderColorway: "blue",
   doorHangerSide: "front",
+  printBleed: true,
 
   undoStack: [],
   logoImg: null,
@@ -6742,18 +6743,197 @@ window.saveAgentProfile = function (asNew) {
   renderApp();
 };
 
+const PRINT_SPECS = {
+  business_card: { name: "官方名片 (Business Card)", widthIn: 3.5, heightIn: 2.0, bleedIn: 0.125, material: "16pt / 350gsm 哑膜或触感膜铜版纸 (双面)" },
+  for_sale_sign: { name: "For Sale 竖版主牌", widthIn: 24, heightIn: 32, bleedIn: 0.125, material: "4mm Coroplast 户外防晒中空板 / 铝塑板" },
+  for_sale_square: { name: "For Sale 方版挂牌", widthIn: 24, heightIn: 24, bleedIn: 0.125, material: "4mm / 6mm Coroplast 户外中空板" },
+  oh_a_frame: { name: "Open House A-Frame 展板", widthIn: 18, heightIn: 24, bleedIn: 0.125, material: "4mm Coroplast 插入式展板" },
+  oh_lawn: { name: "Open House 草地方向牌", widthIn: 24, heightIn: 18, bleedIn: 0.125, material: "4mm Coroplast 配 H 型铁支架" },
+  rider: { name: "Rider 顶部挂牌", widthIn: 24, heightIn: 6, bleedIn: 0.125, material: "4mm Coroplast 顶部插牌 (双面)" },
+  feather_flag: { name: "Open House 刀旗", widthIn: 30, heightIn: 108, bleedIn: 0.5, material: "110g 户外防风经编旗帜布 (热升华)" },
+  vvip_flag: { name: "VVIP 楼花刀旗", widthIn: 30, heightIn: 108, bleedIn: 0.5, material: "110g 户外防风经编旗帜布 (热升华)" },
+  vvip_banner: { name: "VVIP 易拉宝展架", widthIn: 33, heightIn: 80, bleedIn: 0.25, material: "240g 防卷曲哑光 PP 合成纸 / PET 灰背" },
+  vvip_sandwich: { name: "VVIP A-Frame 展板", widthIn: 24, heightIn: 36, bleedIn: 0.125, material: "4mm Coroplast 户外防晒展板" },
+  remove_shoes: { name: "请脱鞋提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  no_toilet: { name: "勿用洗手间提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  lights_on: { name: "请保持开灯提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  oh_signin: { name: "访客签到表", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "120gsm 易书写双胶纸 (US Letter)" },
+  door_hanger: { name: "门挂 Door Hanger", widthIn: 4.25, heightIn: 11, bleedIn: 0.125, material: "14pt / 300gsm 铜版纸 + 模切门孔" },
+  presentation_folder: { name: "展示文件夹", widthIn: 9, heightIn: 12, bleedIn: 0.125, material: "14pt / 350gsm 哑膜铜版纸 (带内袋模切)" }
+};
+
+function getActivePrintSpec() {
+  if (state.mktSub === "cards") return PRINT_SPECS.business_card;
+  if (state.mktSub === "signs") return PRINT_SPECS[state.signType] || null;
+  return null;
+}
+
+function buildPrintReadyCanvas(srcCanvas, spec, includeBleedAndMarks) {
+  const maxDim = Math.max(srcCanvas.width, srcCanvas.height);
+  const scale = maxDim <= 2000 ? 2 : Math.max(1, Math.min(2, Math.floor(4000 / maxDim)));
+  const trimW = Math.round(srcCanvas.width * scale);
+  const trimH = Math.round(srcCanvas.height * scale);
+
+  if (!includeBleedAndMarks || !spec) {
+    const out = document.createElement("canvas");
+    out.width = trimW;
+    out.height = trimH;
+    const ctx = out.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(srcCanvas, 0, 0, trimW, trimH);
+    return {
+      canvas: out,
+      widthIn: spec ? spec.widthIn : +(srcCanvas.width / 150).toFixed(2),
+      heightIn: spec ? spec.heightIn : +(srcCanvas.height / 150).toFixed(2)
+    };
+  }
+
+  const pxPerInX = trimW / spec.widthIn;
+  const pxPerInY = trimH / spec.heightIn;
+  const bleedPxX = Math.max(4, Math.round(spec.bleedIn * pxPerInX));
+  const bleedPxY = Math.max(4, Math.round(spec.bleedIn * pxPerInY));
+  const marginPx = Math.max(18, Math.round(0.25 * Math.min(pxPerInX, pxPerInY)));
+
+  const outW = trimW + 2 * (bleedPxX + marginPx);
+  const outH = trimH + 2 * (bleedPxY + marginPx);
+  const out = document.createElement("canvas");
+  out.width = outW;
+  out.height = outH;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, outW, outH);
+
+  const tx = marginPx + bleedPxX;
+  const ty = marginPx + bleedPxY;
+
+  // Extend artwork edges into bleed zone so trimming never leaves white hairlines
+  ctx.drawImage(srcCanvas, 0, 0, 1, 1, marginPx, marginPx, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, 0, 1, 1, tx + trimW, marginPx, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, srcCanvas.height - 1, 1, 1, marginPx, ty + trimH, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, srcCanvas.height - 1, 1, 1, tx + trimW, ty + trimH, bleedPxX, bleedPxY);
+
+  ctx.drawImage(srcCanvas, 0, 0, srcCanvas.width, 1, tx, marginPx, trimW, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, srcCanvas.height - 1, srcCanvas.width, 1, tx, ty + trimH, trimW, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, 0, 1, srcCanvas.height, marginPx, ty, bleedPxX, trimH);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, 0, 1, srcCanvas.height, tx + trimW, ty, bleedPxX, trimH);
+
+  // Main artwork
+  ctx.drawImage(srcCanvas, tx, ty, trimW, trimH);
+
+  // Corner crop / trim marks outside bleed
+  const markLen = Math.max(12, Math.round(marginPx * 0.72));
+  const markGap = Math.max(3, Math.round(marginPx * 0.15));
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = Math.max(1.5, Math.round(scale));
+  const x0 = tx, y0 = ty, x1 = tx + trimW, y1 = ty + trimH;
+  const bx0 = marginPx, by0 = marginPx, bx1 = outW - marginPx, by1 = outH - marginPx;
+
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(x0, by0 - markGap); ctx.lineTo(x0, by0 - markGap - markLen);
+  ctx.moveTo(bx0 - markGap, y0); ctx.lineTo(bx0 - markGap - markLen, y0);
+  // Top-right
+  ctx.moveTo(x1, by0 - markGap); ctx.lineTo(x1, by0 - markGap - markLen);
+  ctx.moveTo(bx1 + markGap, y0); ctx.lineTo(bx1 + markGap + markLen, y0);
+  // Bottom-left
+  ctx.moveTo(x0, by1 + markGap); ctx.lineTo(x0, by1 + markGap + markLen);
+  ctx.moveTo(bx0 - markGap, y1); ctx.lineTo(bx0 - markGap - markLen, y1);
+  // Bottom-right
+  ctx.moveTo(x1, by1 + markGap); ctx.lineTo(x1, by1 + markGap + markLen);
+  ctx.moveTo(bx1 + markGap, y1); ctx.lineTo(bx1 + markGap + markLen, y1);
+  ctx.stroke();
+
+  return {
+    canvas: out,
+    widthIn: outW / pxPerInX,
+    heightIn: outH / pxPerInY
+  };
+}
+
+function buildPdfFromJpeg(jpegBytes, pxW, pxH, widthIn, heightIn) {
+  const enc = new TextEncoder();
+  const ptW = +(widthIn * 72).toFixed(2);
+  const ptH = +(heightIn * 72).toFixed(2);
+  const contentStr = "q\n" + ptW + " 0 0 " + ptH + " 0 0 cm\n/Im0 Do\nQ\n";
+
+  const chunks = [];
+  const offsets = [0];
+  let pos = 0;
+  const pushBytes = (u8) => { chunks.push(u8); pos += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushStr("%PDF-1.4\n");
+  pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  offsets.push(pos);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + ptW + " " + ptH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + pxW + " /Height " + pxH + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegBytes.length + " >>\nstream\n");
+  pushBytes(jpegBytes);
+  pushStr("\nendstream\nendobj\n");
+  offsets.push(pos);
+  pushStr("5 0 obj\n<< /Length " + contentStr.length + " >>\nstream\n" + contentStr + "endstream\nendobj\n");
+
+  const xrefPos = pos;
+  pushStr("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+window.downloadPrintPDF = function () {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  const spec = getActivePrintSpec();
+  const l = getCurrentListing();
+  const agent = getCurrentAgent();
+  const useBleed = !!spec && !!state.printBleed;
+  const ready = buildPrintReadyCanvas(canvas, spec, useBleed);
+  const dataUrl = ready.canvas.toDataURL("image/jpeg", 0.96);
+  const b64 = dataUrl.split(",")[1];
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+
+  const blob = buildPdfFromJpeg(bytes, ready.canvas.width, ready.canvas.height, ready.widthIn, ready.heightIn);
+  const url = URL.createObjectURL(blob);
+  const tag = state.mktSub === "cards" ? `Card_${(agent.name || "Agent").replace(/\s+/g, "_")}` : `${state.signType}_${(l.address || "design").replace(/\s+/g, "_")}`;
+  const fname = `Avision_Print_${tag}${useBleed ? "_Bleed" : ""}.pdf`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  if (spec) {
+    toast(`已导出印厂 PDF（${spec.widthIn}" × ${spec.heightIn}"${useBleed ? `，含 ${spec.bleedIn}" 出血与裁切线` : ""}）：${fname}`);
+  } else {
+    toast(`已导出高清 PDF：${fname}`);
+  }
+};
+
 window.downloadStudioCanvas = function () {
   const canvas = document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
+  const spec = getActivePrintSpec();
   const ext = (state.mktSub === "posters" && state.socialExportFormat === "jpg") ? "jpg" : "png";
   const mime = ext === "jpg" ? "image/jpeg" : "image/png";
+  const outCanvas = spec ? buildPrintReadyCanvas(canvas, spec, false).canvas : canvas;
   const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.${ext}`;
   const a = document.createElement("a");
   a.download = fname;
-  a.href = canvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
+  a.href = outCanvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
   a.click();
-  toast(`已导出高清 ${ext.toUpperCase()}：` + fname);
+  toast(`已导出${spec ? " 2x 超清 " : "高清 "}${ext.toUpperCase()}：` + fname);
 };
 
 window.copyStudioCanvasToClipboard = async function () {
@@ -6850,7 +7030,7 @@ function renderDrawerContent() {
   const a = getCurrentAgent();
   const copy = generateSocialCopy(l, a);
 
-  if (state.mktSub === "cards" && (state.railTab === "sync" || state.railTab === "copy")) {
+  if ((state.mktSub === "cards" || state.mktSub === "signs") && (state.railTab === "sync" || state.railTab === "copy")) {
     state.railTab = "edit";
   }
   if (state.railTab === "sync") {
@@ -7236,6 +7416,27 @@ function renderDrawerContent() {
           </div>
         </div>
       `}
+      <div class="fg" style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <div style="font-weight:800;font-size:0.82rem;color:#0f172a;margin-bottom:8px;">🖨️ 印刷落地规格（可直接送印）</div>
+        ${(() => {
+          const ps = PRINT_SPECS[state.signType];
+          if (!ps) return "";
+          return `
+            <div style="font-size:0.78rem;color:#334155;line-height:1.55;margin-bottom:8px;">
+              <div><strong>成品尺寸：</strong>${ps.widthIn}" × ${ps.heightIn}"</div>
+              <div><strong>推荐材质：</strong>${ps.material}</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#1e293b;cursor:pointer;margin-bottom:10px;">
+              <input type="checkbox" ${state.printBleed ? "checked" : ""} onchange="state.printBleed=this.checked; renderApp();" />
+              <span>导出含 ${ps.bleedIn}" 出血位与裁切线 (Crop Marks)</span>
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" style="flex:1;" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+              <button class="btn btn-sm btn-outline" style="flex:1;" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+            </div>
+          `;
+        })()}
+      </div>
     `;
   }
   return `<div class="drawer-heading">工具面板</div>`;
@@ -7804,7 +8005,7 @@ function renderMarketingSection() {
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else state.farmingSide='front'; renderApp();">‹ 上一页</button>
               <span style="font-size:0.84rem;color:#475569;">${pageLabel}</span>
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else state.farmingSide='back'; renderApp();">下一页 ›</button>
-            ` : (state.mktSub === "cards" ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">3.5" × 2" 官方名片 · ${curAgent.name}</span>` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`)}
+            ` : (state.mktSub === "cards" ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">3.5" × 2" 官方名片 · ${curAgent.name}</span>` : (state.mktSub === "signs" && PRINT_SPECS[state.signType] ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">${PRINT_SPECS[state.signType].widthIn}" × ${PRINT_SPECS[state.signType].heightIn}" 印厂规格 · ${curListing.address}</span>` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`))}
           </div>
           <div class="studio-actions">
             <div class="ctrl-group" style="margin-right:4px;">
@@ -7815,16 +8016,21 @@ function renderMarketingSection() {
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
-            <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+            ${(state.mktSub === "signs" || state.mktSub === "cards") ? `
+              <button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+            ` : `
+              <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+            `}
           </div>
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
-            <button class="rail-btn ${(state.railTab === "edit" || (state.mktSub === "cards" && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
-            ${state.mktSub === "cards" ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
+            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            ${(state.mktSub === "cards" || state.mktSub === "signs") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
             <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
-            ${state.mktSub === "cards" ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
+            ${(state.mktSub === "cards" || state.mktSub === "signs") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
           </div>
           <div class="studio-drawer no-print">
             ${renderDrawerContent()}
