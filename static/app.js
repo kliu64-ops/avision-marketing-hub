@@ -6428,106 +6428,16 @@ async function renderSign(canvas, agent, listing) {
     ctx.stroke();
     ctx.clip();
 
-    // Un-rotate to draw upright architectural CN Tower & skyscrapers
+    // Un-rotate and draw the real official CN Tower & glass skyscrapers photograph
     ctx.rotate(-Math.PI / 4);
-    const span = dSize * 0.74;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(-span, -span, span * 2, span * 2);
-
-    // Left dark glass skyscraper
-    ctx.fillStyle = "#090b10";
-    ctx.fillRect(-span, -span * 0.72, span * 0.74, span * 1.72);
-    ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.lineWidth = 2;
-    for (let wx = -span + 32; wx < -span * 0.28; wx += 48) {
-      ctx.beginPath(); ctx.moveTo(wx, -span * 0.72); ctx.lineTo(wx, span); ctx.stroke();
+    const span = dSize * 0.72;
+    const cnImg = await loadImage("cn_tower_official.jpg");
+    if (cnImg) {
+      drawCoverImage(ctx, cnImg, -span, -span, span * 2, span * 2);
+    } else {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-span, -span, span * 2, span * 2);
     }
-    for (let wy = -span * 0.65; wy < span; wy += 38) {
-      ctx.beginPath(); ctx.moveTo(-span, wy); ctx.lineTo(-span * 0.26, wy); ctx.stroke();
-    }
-
-    // Right dark glass skyscraper
-    ctx.fillStyle = "#0d1017";
-    ctx.fillRect(span * 0.26, -span * 0.72, span * 0.74, span * 1.72);
-    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-    ctx.lineWidth = 2;
-    for (let wx = span * 0.28; wx < span; wx += 44) {
-      ctx.beginPath(); ctx.moveTo(wx, -span * 0.72); ctx.lineTo(wx, span); ctx.stroke();
-    }
-    for (let wy = -span * 0.65; wy < span; wy += 32) {
-      ctx.beginPath(); ctx.moveTo(span * 0.26, wy); ctx.lineTo(span, wy); ctx.stroke();
-    }
-    // Subtle sunlit window reflections on right tower
-    ctx.fillStyle = "rgba(255,255,255,0.07)";
-    ctx.fillRect(span * 0.34, -span * 0.4, 38, 28);
-    ctx.fillRect(span * 0.48, -span * 0.1, 38, 28);
-    ctx.fillRect(span * 0.39, span * 0.18, 38, 28);
-
-    // Iconic CN Tower centered in white sky gap
-    const towerGrad = ctx.createLinearGradient(-46, 0, 46, 0);
-    towerGrad.addColorStop(0, "#7c8089");
-    towerGrad.addColorStop(0.35, "#d8dbe0");
-    towerGrad.addColorStop(0.65, "#9ea3ad");
-    towerGrad.addColorStop(1, "#575b63");
-
-    // Lower concrete shaft (tapered)
-    ctx.fillStyle = towerGrad;
-    ctx.beginPath();
-    ctx.moveTo(-48, span);
-    ctx.lineTo(-21, 90);
-    ctx.lineTo(21, 90);
-    ctx.lineTo(48, span);
-    ctx.closePath();
-    ctx.fill();
-
-    // Main observation pod
-    ctx.fillStyle = "#c8ccd4";
-    ctx.beginPath();
-    ctx.ellipse(0, 72, 74, 24, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#2b303a";
-    ctx.fillRect(-66, 52, 132, 16);
-    ctx.fillStyle = "#e2e5ea";
-    ctx.beginPath();
-    ctx.ellipse(0, 44, 68, 19, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#3f4552";
-    ctx.beginPath();
-    ctx.ellipse(0, 26, 46, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Upper shaft to SkyPod
-    ctx.fillStyle = towerGrad;
-    ctx.beginPath();
-    ctx.moveTo(-16, 20);
-    ctx.lineTo(-10, -140);
-    ctx.lineTo(10, -140);
-    ctx.lineTo(16, 20);
-    ctx.closePath();
-    ctx.fill();
-
-    // SkyPod
-    ctx.fillStyle = "#b8bcc4";
-    ctx.beginPath();
-    ctx.ellipse(0, -148, 25, 11, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#323742";
-    ctx.fillRect(-19, -158, 38, 7);
-
-    // Spire antenna
-    ctx.fillStyle = "#d1d5db";
-    ctx.beginPath();
-    ctx.moveTo(-7, -160);
-    ctx.lineTo(-2.5, -450);
-    ctx.lineTo(2.5, -450);
-    ctx.lineTo(7, -160);
-    ctx.closePath();
-    ctx.fill();
-
-    // Red-and-white aviation warning bands at tip
-    ctx.fillStyle = "#dc2626";
-    ctx.fillRect(-3.5, -415, 7, 16);
-    ctx.fillRect(-3, -380, 6, 14);
     ctx.restore();
 
     // === BOTTOM-RIGHT BRANDING PILL & CONTACT GRID ===
