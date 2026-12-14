@@ -1023,6 +1023,29 @@ function drawIcon(ctx, type, x, y, size, color) {
     ctx.drawImage(off, x, y, size, size);
   } else if (type === "pin") {
     fill24("M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z M12 11.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z", "evenodd");
+  } else if (type === "globe") {
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.scale(dim / 24, dim / 24);
+    octx.fillStyle = color;
+    octx.beginPath();
+    octx.arc(12, 12, 9.5, 0, Math.PI * 2);
+    octx.fill();
+    octx.globalCompositeOperation = "destination-out";
+    octx.strokeStyle = "#000";
+    octx.lineWidth = 1.45;
+    octx.beginPath();
+    octx.ellipse(12, 12, 4.4, 9.5, 0, 0, Math.PI * 2);
+    octx.stroke();
+    octx.beginPath();
+    octx.moveTo(2.5, 12); octx.lineTo(21.5, 12);
+    octx.moveTo(4.0, 7.6); octx.lineTo(20.0, 7.6);
+    octx.moveTo(4.0, 16.4); octx.lineTo(20.0, 16.4);
+    octx.stroke();
+    ctx.drawImage(off, x, y, size, size);
   } else if (type === "bed") {
     fill24("M2 12V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2V8.5a1 1 0 0 0-1-1h-5.5a1 1 0 0 0-1 1V12h-1V8.5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1V12H2zm0 1h20v6h-2v-2H4v2H2v-6z");
   } else if (type === "bath") {
@@ -6251,45 +6274,315 @@ async function renderSign(canvas, agent, listing) {
   }
 
   if (type === "presentation_folder") {
-    const W = 1320, H = 1700;
+    const W = 2400, H = 1600;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const accent = state.signColorway === "white" ? "#112041" : cw.primary;
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    const halfW = W / 2;
 
-    ctx.save(); ctx.fillStyle = cw.secondary; ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 690); ctx.lineTo(520, 210); ctx.closePath(); ctx.fill(); ctx.restore();
+    // Respect official colorways (default Navy Blue)
+    const darkBase = state.signColorway === "darkGreen" ? "#0b241c" : (state.signColorway === "green" ? "#1e2e2a" : "#0a152e");
+    const darkMid = state.signColorway === "darkGreen" ? "#12382b" : (state.signColorway === "green" ? "#2c403b" : "#162a4f");
+    const darkLight = state.signColorway === "darkGreen" ? "#265947" : (state.signColorway === "green" ? "#47615a" : "#344c75");
 
-    const logoTop = getTintedLogo("#ffffff");
-    if (logoTop) { const lh = 115, lw = (logoTop.width / logoTop.height) * lh; ctx.drawImage(logoTop, 80, 62, lw, lh); }
+    // === LEFT PANEL: BACK COVER (0 .. 1200) ===
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, halfW, H);
+    ctx.clip();
 
-    const drawDiamond = (cx, cy, size, fill, img) => {
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
-      roundRectPath(ctx, -size / 2, -size / 2, size, size, 32);
-      if (img) {
-        ctx.fillStyle = "#ffffff"; ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 28; ctx.stroke();
-        ctx.clip(); ctx.rotate(-Math.PI / 4);
-        drawCoverImage(ctx, img, -size * 0.72, -size * 0.72, size * 1.44, size * 1.44);
-      } else {
-        ctx.fillStyle = fill; ctx.fill();
-      }
-      ctx.restore();
-    };
-    drawDiamond(195, 760, 240, accent, null);
-    drawDiamond(1085, 1135, 195, accent, null);
-    const pImg = (listing.photos && listing.photos[0]) ? await loadImage(listing.photos[0]) : null;
-    drawDiamond(690, 815, 560, "#cbd5e1", pImg);
+    const backGrad = ctx.createLinearGradient(0, 0, halfW, H);
+    backGrad.addColorStop(0, darkMid);
+    backGrad.addColorStop(0.55, darkBase);
+    backGrad.addColorStop(1, darkMid);
+    ctx.fillStyle = backGrad;
+    ctx.fillRect(0, 0, halfW, H);
 
-    const grad = ctx.createLinearGradient(0, 0, W, 0);
-    grad.addColorStop(0, accent); grad.addColorStop(1, cw.secondary);
-    ctx.fillStyle = grad; ctx.fillRect(0, 1465, W, 235);
-    const logoBot = getTintedLogo("#ffffff");
-    if (logoBot) { const lh = 98, lw = (logoBot.width / logoBot.height) * lh; ctx.drawImage(logoBot, 72, 1535, lw, lh); }
-    drawIcon(ctx, "ig", 760, 1560, 48, "#ffffff");
-    drawIcon(ctx, "wechat", 835, 1560, 48, "#ffffff");
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 38px -apple-system, sans-serif";
-    ctx.fillText("@avisionhome", 915, 1598);
+    // Soft metallic radial highlights on back cover
+    const glowTopRight = ctx.createRadialGradient(halfW * 0.92, H * 0.06, 20, halfW * 0.92, H * 0.06, 520);
+    glowTopRight.addColorStop(0, "rgba(255,255,255,0.22)");
+    glowTopRight.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glowTopRight;
+    ctx.fillRect(0, 0, halfW, H);
+
+    const glowCenter = ctx.createRadialGradient(halfW * 0.44, H * 0.44, 10, halfW * 0.44, H * 0.44, 340);
+    glowCenter.addColorStop(0, "rgba(255,255,255,0.16)");
+    glowCenter.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glowCenter;
+    ctx.fillRect(0, 0, halfW, H);
+
+    // Flowing contour wave mesh in lower half of back cover
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.11)";
+    ctx.lineWidth = 1.35;
+    for (let i = 0; i < 20; i++) {
+      const t = i / 19;
+      ctx.beginPath();
+      const y0 = 1020 + t * 230;
+      const y1 = 1360 - t * 180;
+      const y2 = 1060 + t * 340;
+      const y3 = 1480 - t * 220;
+      ctx.moveTo(-20, y0);
+      ctx.bezierCurveTo(340 + t * 60, y1, 760 - t * 80, y2, halfW + 20, y3);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Centered white Avision Home horizontal logo on back cover
+    const logoBack = getTintedLogo("#ffffff");
+    if (logoBack) {
+      const lh = 138;
+      const lw = (logoBack.width / logoBack.height) * lh;
+      const textStartX = halfW * 0.46;
+      const iconX = textStartX - lw - 28;
+      ctx.drawImage(logoBack, iconX, 650, lw, lh);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "400 48px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("A V I S I O N", textStartX, 706);
+      ctx.font = "400 34px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("H O M E", textStartX + 2, 766);
+    }
+
+    // Bottom-left brokerage address on back cover
+    ctx.fillStyle = "rgba(255,255,255,0.84)";
+    ctx.font = "500 18px -apple-system, sans-serif";
+    ctx.fillText("AVISION HOME REALTY INC. Brokerage", 136, 1465);
+    ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5", 136, 1495);
+    ctx.restore();
+
+    // === RIGHT PANEL: FRONT COVER (1200 .. 2400) ===
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(halfW, 0, halfW, H);
+    ctx.clip();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(halfW, 0, halfW, H);
+
+    // Top-left slate-navy angled wash behind photo diamond
+    const topLeftWash = ctx.createLinearGradient(halfW, 0, halfW + 460, 460);
+    topLeftWash.addColorStop(0, darkLight);
+    topLeftWash.addColorStop(1, darkMid);
+    ctx.fillStyle = topLeftWash;
+    ctx.beginPath();
+    ctx.moveTo(halfW, 0);
+    ctx.lineTo(halfW + 460, 0);
+    ctx.lineTo(halfW, 460);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top-right dark navy rounded diamond with stacked white Avision Home logo
+    ctx.save();
+    ctx.translate(W - 135, 110);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -340, -340, 680, 680, 44);
+    const trGrad = ctx.createLinearGradient(-300, -300, 300, 300);
+    trGrad.addColorStop(0, darkMid);
+    trGrad.addColorStop(0.5, darkBase);
+    trGrad.addColorStop(1, "#070e20");
+    ctx.fillStyle = trGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Stacked white logo in top-right corner
+    const logoTR = getTintedLogo("#ffffff");
+    if (logoTR) {
+      const lh = 96;
+      const lw = (logoTR.width / logoTR.height) * lh;
+      const lx = W - 210 - lw / 2;
+      ctx.drawImage(logoTR, lx, 86, lw, lh);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "500 20px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("A V I S I O N", W - 210, 212);
+      ctx.font = "500 13px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("H O M E", W - 210, 234);
+      ctx.textAlign = "left";
+    }
+
+    // Secondary tilted metallic-bordered dark diamond peeking behind right side
+    ctx.save();
+    ctx.translate(halfW + 520, 680);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -320, -320, 640, 640, 42);
+    const secGrad = ctx.createLinearGradient(-320, -320, 320, 320);
+    secGrad.addColorStop(0, "#64748b");
+    secGrad.addColorStop(0.35, darkMid);
+    secGrad.addColorStop(1, darkBase);
+    ctx.fillStyle = secGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Main Photo Diamond (Toronto CN Tower flanked by dark glass skyscrapers)
+    const dCx = halfW + 305, dCy = 685, dSize = 720;
+    ctx.save();
+    ctx.translate(dCx, dCy);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -dSize / 2, -dSize / 2, dSize, dSize, 42);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 28;
+    ctx.stroke();
+    ctx.clip();
+
+    // Un-rotate to draw upright architectural CN Tower & skyscrapers
+    ctx.rotate(-Math.PI / 4);
+    const span = dSize * 0.74;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-span, -span, span * 2, span * 2);
+
+    // Left dark glass skyscraper
+    ctx.fillStyle = "#090b10";
+    ctx.fillRect(-span, -span * 0.72, span * 0.74, span * 1.72);
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
+    ctx.lineWidth = 2;
+    for (let wx = -span + 32; wx < -span * 0.28; wx += 48) {
+      ctx.beginPath(); ctx.moveTo(wx, -span * 0.72); ctx.lineTo(wx, span); ctx.stroke();
+    }
+    for (let wy = -span * 0.65; wy < span; wy += 38) {
+      ctx.beginPath(); ctx.moveTo(-span, wy); ctx.lineTo(-span * 0.26, wy); ctx.stroke();
+    }
+
+    // Right dark glass skyscraper
+    ctx.fillStyle = "#0d1017";
+    ctx.fillRect(span * 0.26, -span * 0.72, span * 0.74, span * 1.72);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 2;
+    for (let wx = span * 0.28; wx < span; wx += 44) {
+      ctx.beginPath(); ctx.moveTo(wx, -span * 0.72); ctx.lineTo(wx, span); ctx.stroke();
+    }
+    for (let wy = -span * 0.65; wy < span; wy += 32) {
+      ctx.beginPath(); ctx.moveTo(span * 0.26, wy); ctx.lineTo(span, wy); ctx.stroke();
+    }
+    // Subtle sunlit window reflections on right tower
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.fillRect(span * 0.34, -span * 0.4, 38, 28);
+    ctx.fillRect(span * 0.48, -span * 0.1, 38, 28);
+    ctx.fillRect(span * 0.39, span * 0.18, 38, 28);
+
+    // Iconic CN Tower centered in white sky gap
+    const towerGrad = ctx.createLinearGradient(-46, 0, 46, 0);
+    towerGrad.addColorStop(0, "#7c8089");
+    towerGrad.addColorStop(0.35, "#d8dbe0");
+    towerGrad.addColorStop(0.65, "#9ea3ad");
+    towerGrad.addColorStop(1, "#575b63");
+
+    // Lower concrete shaft (tapered)
+    ctx.fillStyle = towerGrad;
+    ctx.beginPath();
+    ctx.moveTo(-48, span);
+    ctx.lineTo(-21, 90);
+    ctx.lineTo(21, 90);
+    ctx.lineTo(48, span);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main observation pod
+    ctx.fillStyle = "#c8ccd4";
+    ctx.beginPath();
+    ctx.ellipse(0, 72, 74, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#2b303a";
+    ctx.fillRect(-66, 52, 132, 16);
+    ctx.fillStyle = "#e2e5ea";
+    ctx.beginPath();
+    ctx.ellipse(0, 44, 68, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3f4552";
+    ctx.beginPath();
+    ctx.ellipse(0, 26, 46, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Upper shaft to SkyPod
+    ctx.fillStyle = towerGrad;
+    ctx.beginPath();
+    ctx.moveTo(-16, 20);
+    ctx.lineTo(-10, -140);
+    ctx.lineTo(10, -140);
+    ctx.lineTo(16, 20);
+    ctx.closePath();
+    ctx.fill();
+
+    // SkyPod
+    ctx.fillStyle = "#b8bcc4";
+    ctx.beginPath();
+    ctx.ellipse(0, -148, 25, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#323742";
+    ctx.fillRect(-19, -158, 38, 7);
+
+    // Spire antenna
+    ctx.fillStyle = "#d1d5db";
+    ctx.beginPath();
+    ctx.moveTo(-7, -160);
+    ctx.lineTo(-2.5, -450);
+    ctx.lineTo(2.5, -450);
+    ctx.lineTo(7, -160);
+    ctx.closePath();
+    ctx.fill();
+
+    // Red-and-white aviation warning bands at tip
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(-3.5, -415, 7, 16);
+    ctx.fillRect(-3, -380, 6, 14);
+    ctx.restore();
+
+    // === BOTTOM-RIGHT BRANDING PILL & CONTACT GRID ===
+    const pillX = halfW + 422, pillY = 1270, pillW = W - pillX, pillH = 74;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pillX + 18, pillY);
+    ctx.lineTo(W, pillY);
+    ctx.lineTo(W, pillY + pillH);
+    ctx.lineTo(pillX + 18, pillY + pillH);
+    ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - 18);
+    ctx.lineTo(pillX, pillY + 18);
+    ctx.quadraticCurveTo(pillX, pillY, pillX + 18, pillY);
+    ctx.closePath();
+    const pillGrad = ctx.createLinearGradient(pillX, 0, W, 0);
+    pillGrad.addColorStop(0, darkBase);
+    pillGrad.addColorStop(0.75, darkMid);
+    pillGrad.addColorStop(0.93, "#64748b");
+    pillGrad.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = pillGrad;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "400 46px Georgia, 'Times New Roman', serif";
+    ctx.fillText("A V I S I O N   H O M E", pillX + 42, pillY + 53);
+
+    // Thin divider rule below pill
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pillX, pillY + pillH + 16);
+    ctx.lineTo(W, pillY + pillH + 16);
+    ctx.stroke();
+
+    // 2x2 Contact Grid
+    const cY1 = 1412, cY2 = 1478;
+    const cCol1 = pillX + 38, cCol2 = pillX + 365;
+    const iconCol = "#1e293b";
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 22px -apple-system, sans-serif";
+
+    drawIcon(ctx, "phone", cCol1, cY1 - 22, 28, iconCol);
+    ctx.fillText("905-531-3388", cCol1 + 44, cY1);
+
+    drawIcon(ctx, "globe", cCol2, cY1 - 22, 28, iconCol);
+    ctx.fillText("www.avisionhome.com", cCol2 + 44, cY1);
+
+    drawIcon(ctx, "ig", cCol1, cY2 - 22, 28, iconCol);
+    ctx.fillText("Avision Home", cCol1 + 44, cY2);
+
+    drawIcon(ctx, "wechat", cCol2, cY2 - 22, 28, iconCol);
+    ctx.fillText("Avision Home", cCol2 + 44, cY2);
+
+    ctx.restore();
     return;
   }
 
@@ -6806,7 +7099,7 @@ const PRINT_SPECS = {
   lights_on: { name: "请保持开灯提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
   oh_signin: { name: "访客签到表", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "120gsm 易书写双胶纸 (US Letter)" },
   door_hanger: { name: "门挂 Door Hanger", widthIn: 4.25, heightIn: 11, bleedIn: 0.125, material: "14pt / 300gsm 铜版纸 + 模切门孔" },
-  presentation_folder: { name: "展示文件夹", widthIn: 9, heightIn: 12, bleedIn: 0.125, material: "14pt / 350gsm 哑膜铜版纸 (带内袋模切)" }
+  presentation_folder: { name: "展示文件夹 (展开双面)", widthIn: 18, heightIn: 12, bleedIn: 0.125, material: "14pt / 350gsm 哑膜铜版纸 (18\"×12\" 展开 + 内袋模切)" }
 };
 
 function getActivePrintSpec() {
