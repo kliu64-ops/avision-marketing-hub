@@ -8702,8 +8702,7 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     }
 
     ctx.fillStyle = "#facc15";
-    ctx.font = "800 22px 'Montserrat', sans-serif";
-    ctx.fillText(`${ch.part}  ·  ${ch.enTitle}`, 48, 176);
+    drawFittedText(ctx, `${ch.part}  ·  ${ch.enTitle}`, 48, 176, sideW - 96, sz => `800 ${sz}px 'Montserrat', sans-serif`, 22, 14);
 
     ctx.fillStyle = "#ffffff";
     const mainTitle = (state.recruitCustomHeadline || "").trim() || ch.title;
@@ -8734,8 +8733,7 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     const rx = sideW + 52;
     const rw = W - rx - 52;
     ctx.fillStyle = primary;
-    ctx.font = "800 24px -apple-system, 'PingFang SC', sans-serif";
-    ctx.fillText(`迈向卓越的房地产服务  ·  ${ch.part} ${ch.title}`, rx, 76);
+    drawFittedText(ctx, `迈向卓越的房地产服务  ·  ${ch.part} ${ch.title}`, rx, 76, rw, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 24, 16);
 
     const cards = ch.cards;
     const cols = cards.length === 4 ? 2 : 1;
@@ -8780,11 +8778,9 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     ctx.beginPath(); ctx.moveTo(sideW, footY); ctx.lineTo(W, footY); ctx.stroke();
 
     ctx.fillStyle = primary;
-    ctx.font = "800 20px -apple-system, sans-serif";
-    ctx.fillText(`${agent.name} (${agent.title || "Broker"})  ·  ${agent.phone || OFFICE.tel}`, rx, footY + 38);
+    drawFittedText(ctx, `${agent.name} (${agent.title || "Broker"})  ·  ${agent.phone || OFFICE.tel}`, rx, footY + 38, rw, sz => `800 ${sz}px -apple-system, sans-serif`, 20, 14);
     ctx.fillStyle = "#64748b";
-    ctx.font = "500 16px -apple-system, sans-serif";
-    ctx.fillText(`${OFFICE.company}  ·  ${OFFICE.address}  ·  www.avisionhome.com`, rx, footY + 68);
+    drawFittedText(ctx, `${OFFICE.company}  ·  ${OFFICE.address}  ·  www.avisionhome.com`, rx, footY + 68, rw, sz => `500 ${sz}px -apple-system, sans-serif`, 16, 12);
     return;
   }
 
@@ -8875,9 +8871,9 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     ctx.fillStyle = gold;
     ctx.fillRect(72, 468, 96, 5);
 
-    const rowH = 142;
+    const rowH = 132;
     RECRUIT_ACHIEVEMENTS.forEach((item, idx) => {
-      const cy = 502 + idx * (rowH + 18);
+      const cy = 496 + idx * (rowH + 16);
       ctx.save();
       roundRectPath(ctx, 72, cy, W - 144, rowH, 16);
       ctx.fillStyle = "#f8fafc";
@@ -8898,9 +8894,9 @@ async function renderRecruitingStudio(canvas, agent, cw) {
       ctx.textAlign = "left";
 
       ctx.fillStyle = primary;
-      drawFittedText(ctx, item.title, 174, cy + 54, W - 270, sz => `900 ${sz}px 'Montserrat', sans-serif`, 24, 15);
+      drawFittedText(ctx, item.title, 174, cy + 50, W - 270, sz => `900 ${sz}px 'Montserrat', sans-serif`, 24, 15);
       ctx.fillStyle = "#334155";
-      drawWrappedLines(ctx, item.desc, 174, cy + 90, W - 270, 28, "500 19px -apple-system, 'PingFang SC', sans-serif");
+      drawWrappedLines(ctx, item.desc, 174, cy + 84, W - 270, 26, "500 18px -apple-system, 'PingFang SC', sans-serif");
     });
   }
 
@@ -8917,9 +8913,9 @@ async function renderRecruitingStudio(canvas, agent, cw) {
   }
 
   const tx = avImg ? 264 : 108;
-  const maxCtaW = agent.qr_data ? (W - 280 - tx) : (W - 108 - tx);
+  const maxCtaW = W - 280 - tx;
   ctx.fillStyle = primary;
-  drawFittedText(ctx, "READY TO START?  " + (state.recruitCtaText || "Book A Coffee Chat"), tx, ctaY + 56, maxCtaW, sz => `900 ${sz}px 'Montserrat', 'PingFang SC', sans-serif`, 25, 15);
+  drawFittedText(ctx, "READY TO START?  " + (state.recruitCtaText || "Book A Coffee Chat"), tx, ctaY + 56, maxCtaW, sz => `900 ${sz}px 'Montserrat', 'PingFang SC', sans-serif`, 24, 12);
   ctx.fillStyle = "#1e293b";
   drawFittedText(ctx, `${agent.name}  ·  ${agent.title || "Broker of Record"}`, tx, ctaY + 102, maxCtaW, sz => `800 ${sz}px 'Montserrat', sans-serif`, 24, 15);
   ctx.fillStyle = "#475569";
