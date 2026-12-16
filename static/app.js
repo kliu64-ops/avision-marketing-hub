@@ -1478,13 +1478,16 @@ async function renderActiveStudioCanvas() {
   const cw = COLORWAYS[state.posterColorway] || COLORWAYS.blue;
 
   if (state.mktSub === "posters") {
-<<<<<<< HEAD
     if (state.socialTemplate === "coming_soon") await renderComingSoonPoster(canvas, listing, agent, cw);
     else if (state.socialTemplate === "photo_overlay") await renderPhotoOverlay(canvas, listing, agent, cw);
     else if (state.socialTemplate === "magazine_bold") await renderMagazineBold(canvas, listing, agent, cw);
     else if (state.socialTemplate === "brand_triptych") await renderBrandTriptych(canvas, listing, agent, cw);
     else if (state.socialTemplate === "classic_for_rent") await renderClassicForRent(canvas, listing, agent, cw);
     else if (state.socialTemplate === "classic_for_sale") await renderClassicForSale(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_coming_soon") await renderClassicComingSoon(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_coming_soon_agent") await renderClassicComingSoonAgent(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_sold") await renderClassicSold(canvas, listing, agent, cw);
+    else if (state.socialTemplate === "classic_sold_over") await renderClassicSoldOver(canvas, listing, agent, cw);
     else if (state.socialTemplate === "classic_leased") await renderClassicLeased(canvas, listing, agent, cw);
     else if (state.socialTemplate === "classic_leased_gold") await renderClassicLeasedGold(canvas, listing, agent, cw);
     else await renderGradientPanel(canvas, listing, agent, cw);
@@ -1497,21 +1500,6 @@ async function renderActiveStudioCanvas() {
       updateSocialAnimHud(5.0);
     }
     return;
-=======
-    if (state.socialTemplate === "coming_soon") return renderComingSoonPoster(canvas, listing, agent, cw);
-    if (state.socialTemplate === "photo_overlay") return renderPhotoOverlay(canvas, listing, agent, cw);
-    if (state.socialTemplate === "magazine_bold") return renderMagazineBold(canvas, listing, agent, cw);
-    if (state.socialTemplate === "brand_triptych") return renderBrandTriptych(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_for_rent") return renderClassicForRent(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_for_sale") return renderClassicForSale(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_coming_soon") return renderClassicComingSoon(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_coming_soon_agent") return renderClassicComingSoonAgent(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_sold") return renderClassicSold(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_sold_over") return renderClassicSoldOver(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_leased") return renderClassicLeased(canvas, listing, agent, cw);
-    if (state.socialTemplate === "classic_leased_gold") return renderClassicLeasedGold(canvas, listing, agent, cw);
-    return renderGradientPanel(canvas, listing, agent, cw);
->>>>>>> c5b13f30134c58643fe0c55eeeb2f40da9ca24d9
   }
   if (state.mktSub === "weekly") return renderWeeklyPicks(canvas, agent, cw);
   if (state.mktSub === "holiday") return renderHolidayPoster(canvas, agent, cw);
