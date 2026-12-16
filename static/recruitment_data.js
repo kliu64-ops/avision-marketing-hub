@@ -1,21 +1,22 @@
-// AVISION HOME REALTY INC. — 公司招聘海报库 & 6 大招募路线分类数据（41 张：6 张新杂志封面 + 35 张去重精选，全套配爆款广告文案）
+// AVISION HOME REALTY INC. — 公司招聘海报库 & 10 大招募路线分类数据（41 张海报全配爆款文案 + 0-10年完整职业规划路线）
 window.RECRUITMENT_ROUTES = [
   {
     "id": "route_1",
     "code": "路线 01",
-    "name": "新人破冰 · 考牌与入行迷思",
-    "shortName": "新人破冰与迷思",
-    "badge": "破除顾虑",
+    "name": "0-1年新人破冰 · 考牌法规与租赁买家起步",
+    "shortName": "0-1年新人起步",
+    "badge": "0-1年破冰",
     "color": "#2563eb",
     "bg": "#eff6ff",
-    "targetAudience": "正在考牌、刚拿到牌照、或观望 2026 市场犹豫是否转行的新人",
-    "coreGoal": "打破「英文不好不能做」「必须去学校上课」「现在市场没生意」「成功靠秘诀」四大心理门槛，建立信任感与行动意愿。",
+    "targetAudience": "正在读 Humber College 考牌、刚注册 TREB/RECO 或入行 0–1 年的新人（关注英文、表格法律与租赁/买家首单）",
+    "coreGoal": "打破英文/考牌/行情焦虑，系统覆盖 Humber 牌照培训、TREB/RECO 入门、合同表格与法律知识（Forms/Laws）及租赁/买家（Rental/Buyer）快速开单",
     "ctaDirection": "私信领《安省新人入行起步清单》 / 预约 Kenny 1对1 职业咨询",
     "futureTopics": [
-      "Myth 01：没有本地人脉/朋友买房，新人怎么开第一单？",
-      "Myth 02：兼职做地产到底行不行？什么时候转全职？",
-      "Myth 05：刚拿牌一定要花大钱投广告吗？低成本起步方案",
-      "2026 GTA 新人前 90 天行动路线图（中英双语）"
+      "Humber College 考牌避坑与快速通关时间表（边上班边拿牌）",
+      "TREB / RECO 注册第一周必做 5 件事清单",
+      "安省地产表格与法律知识（Forms / Laws）新人最易踩的 5 个雷区",
+      "0-1年别死磕大豪宅！靠租赁（Rental）+ 刚需买家（Buyer）90天稳拿首单",
+      "兼职做地产可行吗？转行第一年的真实时间与现金流规划"
     ]
   },
   {
@@ -75,19 +76,20 @@ window.RECRUITMENT_ROUTES = [
   {
     "id": "route_5",
     "code": "路线 05",
-    "name": "社媒获客 · 个人品牌与 RECO 合规",
-    "shortName": "社媒获客与合规",
-    "badge": "现代打法",
+    "name": "3-5年社媒获客 · 个人品牌塑造与 RECO 合规",
+    "shortName": "3-5年社媒与IP",
+    "badge": "3-5年品牌",
     "color": "#e11d48",
     "bg": "#fff1f2",
-    "targetAudience": "想通过小红书、Instagram 获客但没房源、不会做内容、怕违规的新老经纪",
-    "coreGoal": "展示公司对新媒体运营和安省 RECO 广告合规的专业把控——1 套房拆 15 条内容、基础个人营销包、社媒合规避坑，吸引懂趋势的年轻/中生代经纪。",
+    "targetAudience": "有 1–5 年基础或想通过小红书 / Instagram / YouTube 打造个人 IP、突破获客天花板的现代型经纪",
+    "coreGoal": "合并职业规划 3–5 年阶段（Social Media & Personal Branding），用内容公式 + RECO 合规护航，把普通经纪升级为自带流量的个人品牌",
     "ctaDirection": "领《安省经纪小红书/IG 合规自查清单》 & 15 条内容模板",
     "futureTopics": [
-      "没有 Listing 也能发小红书？新人最容易出爆款的 5 类选题",
-      "RECO 广告合规自查 6 条红线（附正确标注示范）",
-      "电子名片 + 个人主页 + 社媒 Bio 怎么写最容易接到私信？",
-      "小红书 vs Instagram：多伦多双语经纪的内容分发策略"
+      "3-5年破局关键：为什么只靠人脉转介绍，收入永远卡在天花板？",
+      "个人品牌塑造（Personal Branding）：3 步让客户在全网刷到你就想找你",
+      "小红书 / IG 爆款人设定位：高端顾问 vs 接地气探房，哪种更适合你？",
+      "一套房源拆出 15 条短视频与图文内容的实操脚本",
+      "RECO 社媒广告合规红线大全（头衔、公司名、转拍房源必看）"
     ]
   },
   {
@@ -106,6 +108,79 @@ window.RECRUITMENT_ROUTES = [
       "Avision 卖房全流程 SOP：如何让卖家安心、经纪省心",
       "把专业拆成看得见的步骤：买房/看房专业度展示系列",
       "高转化房源海报案例合集（租盘 / 售盘 / 双语对比）"
+    ]
+  },
+  {
+    "id": "route_7",
+    "code": "路线 07",
+    "name": "1-3年业务进阶 · 卖房 Listing / 楼花预售 / 物业管理",
+    "shortName": "1-3年业务进阶",
+    "badge": "1-3年进阶",
+    "color": "#4d7c0f",
+    "bg": "#f7fee7",
+    "targetAudience": "入行 1–3 年、做过租赁和买家但想升级客单价、拓展多元收入线的成长期经纪",
+    "coreGoal": "打通「卖房业务提升（Listing）+ 房屋预售（Pre-Con）+ 物业管理（Management）」三大高利润引擎，告别只靠辛苦带看赚单次佣金",
+    "ctaDirection": "私信「业务进阶」领取《1-3年经纪 Listing 拿盘 + 楼花 VVIP + 物业管理增长手册》",
+    "futureTopics": [
+      "【Listing 卖房提升】如何从买家经纪成功转型，拿下人生第一套高价 Listing？",
+      "【Listing 谈判】卖家嫌佣金高、要自己卖？资深 Listing Agent 的 3 句破局话术",
+      "【Pre-Con 房屋预售】2026 多伦多楼花怎么卖？Avision 独家开发商资源与 VVIP 拿盘通道",
+      "【Property Management 物业管理】淡季照样有稳定现金流！用托管服务锁定长期高净值房东",
+      "【1-3年收入结构升级】买卖 + 楼花 + 托管三条腿走路，把年收入拉升一个量级"
+    ]
+  },
+  {
+    "id": "route_8",
+    "code": "路线 08",
+    "name": "5-7年团队扩张 · 组建团队与行业认可",
+    "shortName": "5-7年组建团队",
+    "badge": "5-7年带队",
+    "color": "#c2410c",
+    "bg": "#fff7ed",
+    "targetAudience": "入行 5–7 年、个人业绩稳定但分身乏术、准备组建团队（Team Up）并追求行业权威认可（Recognition）的资深经纪",
+    "coreGoal": "直击“个人时间见顶”痛点，展示 Avision 如何帮资深经纪搭团队、配 AI 与行政系统、冲刺行业大奖与市场口碑认可",
+    "ctaDirection": "私信「组建团队」预约 Kenny 1 对 1 聊团队搭建架构、分润设计与后台赋能",
+    "futureTopics": [
+      "【Team Up 组建团队】一个人年做 20 单累到崩溃？5-7年经纪如何优雅升级为 Team Leader",
+      "【团队分工模型】招第一个助理/队员怎么分钱、怎么管，才不会教会徒弟饿死师傅？",
+      "【Recognition 获得认可】冲刺公司 Top Producer / 行业权威奖项，用背书让高端客户主动找你",
+      "【平台赋能团队】在 Avision 建团队：不用自己养设计美工和开发系统，直接拎包扩张！"
+    ]
+  },
+  {
+    "id": "route_9",
+    "code": "路线 09",
+    "name": "7-10年终极跃迁 · 创建地产公司与合伙人计划",
+    "shortName": "7-10年创建公司",
+    "badge": "7-10年创业",
+    "color": "#991b1b",
+    "bg": "#fef2f2",
+    "targetAudience": "入行 7–10 年、业绩成熟、正在考 Broker 牌或计划创建自己地产公司（Brokerage）的团队长与行业精英",
+    "coreGoal": "以 Broker of Record (FRI) 视角分享开公司、合规风控、品牌孵化与合伙人共建路径，吸引顶级人才深度合作",
+    "ctaDirection": "私信「创业合伙」预约 Kenny 闭门 Coffee Chat，探讨 Broker 进阶与共建地产公司路线",
+    "futureTopics": [
+      "【创建地产公司 Brokerage】从 Top Producer 到 Broker of Record：开一家地产公司要跨过哪 5 道坎？",
+      "【风险与合规】自己开 Brokerage 的真实成本账：信任账户、RECO 审计、系统搭建全揭秘",
+      "【轻资产创业】想拥有自己的品牌与团队，一定要重资产单干吗？揭秘 Avision 合伙人孵化模式",
+      "【7-10年终极跃迁】不只是卖房子，而是打造一份能产生复利与行业影响力的长期事业"
+    ]
+  },
+  {
+    "id": "route_10",
+    "code": "路线 10",
+    "name": "0-10年职业规划 · Coffee Chat 一对一咨询",
+    "shortName": "0-10年职业规划",
+    "badge": "Coffee Chat",
+    "color": "#0f766e",
+    "bg": "#f0fdfa",
+    "targetAudience": "处在 0–10 年任意阶段、想看清完整晋升阶梯（考牌→业务进阶→个人IP→建团队→开公司）并找 Kenny 聊职业规划的经纪",
+    "coreGoal": "用“Why Not Have a Coffee Chat?”低压力邀约，把 0–10 年地产经纪完整成长路径可视化，作为全渠道通用引流与私信转化入口",
+    "ctaDirection": "私信「Coffee Chat」预约与 Kenny 喝杯咖啡，免费定制你的 3–5 年地产经纪职业升级路线图",
+    "futureTopics": [
+      "【总览主海报】Why Not Have a Coffee Chat? 0-10年地产经纪完整晋升阶梯图（新版升级）",
+      "【自我诊断图】你在 0-1 / 1-3 / 3-5 / 5-7 / 7-10 年哪一阶？一张图测出你的下一个爆发点",
+      "【低压力邀约】不画饼、不强推！来 Markham 喝杯咖啡，聊聊你未来 3 年的地产规划",
+      "【真实案例】从 0-1 年新人到组建团队，在 Avision 走通职业阶梯的真实成长故事"
     ]
   }
 ];

@@ -9971,6 +9971,20 @@ window.copyRecruitAdCopy = async function (id) {
   }
 };
 
+window.copyRouteDesignPrompt = async function (routeId) {
+  const routes = window.RECRUITMENT_ROUTES || [];
+  const r = routes.find(x => x.id === routeId);
+  if (!r) return;
+  const topics = (r.futureTopics || []).map((t, i) => `${i + 1}. ${t}`).join("\n");
+  const text = `请帮我为 Avision Home 招聘路线【${r.code}：${r.name}】设计 2–3 张全新招聘海报并配爆款可直接 COPY 的广告文案：\n- 目标人群：${r.targetAudience}\n- 核心打法：${r.coreGoal}\n- 推荐 CTA：${r.ctaDirection}\n- 优先选题方向：\n${topics}\n请用 AVISION 杂志封面级高级视觉风格，结合 Kenny 头像与动作，输出海报并加入系统！`;
+  try {
+    await copyTextWithFallback(text);
+    toast(`✨ 已复制「${r.shortName}」专属海报创作指令！直接粘贴发给 AI 即可开工`);
+  } catch (e) {
+    toast("复制失败，请手动查看路线选题");
+  }
+};
+
 window.copyRecruitPrompt = async function (id) {
   const posters = window.RECRUITMENT_POSTERS || [];
   const routes = window.RECRUITMENT_ROUTES || [];
@@ -10014,13 +10028,13 @@ function renderRecruitmentTab() {
       <div class="recruit-hero">
         <div class="recruit-hero-main">
           <div class="recruit-eyebrow">AVISION HOME · AGENT RECRUITMENT HUB</div>
-          <h2>公司招聘海报库 & 6 大经纪招募路线</h2>
-          <p>收录 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（含 <strong>6 张全新 AVISION 杂志封面</strong> + 35 张去重精选；中文 ${cnCount} 张 / 英文 ${enCount} 张），按 <strong>6 条招募路线</strong> 分类，<strong>每张均已配好博眼球爆款广告文案，一键复制即可直发广告</strong>。</p>
+          <h2>公司招聘海报库 & ${routes.length} 大经纪招募路线</h2>
+          <p>收录 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（含 <strong>6 张全新 AVISION 杂志封面</strong> + 35 张去重精选；中文 ${cnCount} 张 / 英文 ${enCount} 张），按 <strong>${routes.length} 条招募路线</strong>（覆盖 0–10 年全周期职业规划）分类，<strong>每张均已配好博眼球爆款广告文案，一键复制即可直发广告</strong>。</p>
         </div>
         <div class="recruit-hero-actions">
           <div class="recruit-view-switch">
             <button class="recruit-view-btn ${state.recruitView === "gallery" ? "active" : ""}" onclick="setRecruitView('gallery')">🖼️ 海报分类图库 (${posters.length})</button>
-            <button class="recruit-view-btn ${state.recruitView === "playbook" ? "active" : ""}" onclick="setRecruitView('playbook')">🗺️ 6 大招募路线战略图</button>
+            <button class="recruit-view-btn ${state.recruitView === "playbook" ? "active" : ""}" onclick="setRecruitView('playbook')">🗺️ ${routes.length} 大招募路线战略图</button>
           </div>
         </div>
       </div>
@@ -10059,7 +10073,7 @@ function renderRecruitmentTab() {
               <article class="playbook-card" style="border-top: 4px solid ${r.color};">
                 <div class="playbook-head">
                   <span class="playbook-badge" style="color:${r.color};background:${r.bg};">${r.code} · ${r.badge}</span>
-                  <span class="playbook-stat">精选 ${rPosters.length} 张独立海报</span>
+                  <span class="playbook-stat">${rPosters.length > 0 ? `精选 ${rPosters.length} 张独立海报` : `🆕 新增路线 · 待设计首批海报`}</span>
                 </div>
                 <h3>${r.name}</h3>
                 <div class="playbook-meta">
@@ -10067,18 +10081,24 @@ function renderRecruitmentTab() {
                   <div><strong>💡 核心打法：</strong>${r.coreGoal}</div>
                   <div><strong>📩 转化 CTA：</strong>${r.ctaDirection}</div>
                 </div>
-                <div class="playbook-thumbs">
-                  ${rPrimary.slice(0, 4).map(p => `
-                    <img src="assets/recruitment/${p.file}" alt="${p.title}" title="${p.title}" onclick="openRecruitLightbox('${p.id}')" loading="lazy" />
-                  `).join("")}
-                </div>
+                ${rPrimary.length > 0 ? `
+                  <div class="playbook-thumbs">
+                    ${rPrimary.slice(0, 4).map(p => `
+                      <img src="assets/recruitment/${p.file}" alt="${p.title}" title="${p.title}" onclick="openRecruitLightbox('${p.id}')" loading="lazy" />
+                    `).join("")}
+                  </div>
+                ` : ""}
                 <div class="playbook-next">
-                  <div class="playbook-next-title">✨ 下一步建议扩充的同类型新选题</div>
+                  <div class="playbook-next-title">✨ ${rPosters.length > 0 ? "下一步建议扩充的同类型新选题" : "已规划好的首批待设计海报选题"}</div>
                   <ul>
                     ${r.futureTopics.map(t => `<li>${t}</li>`).join("")}
                   </ul>
                 </div>
-                <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;" onclick="setRecruitRoute('${r.id}')">查看本路线全部 ${rPosters.length} 张海报 →</button>
+                ${rPosters.length > 0 ? `
+                  <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;" onclick="setRecruitRoute('${r.id}')">查看本路线全部 ${rPosters.length} 张海报 →</button>
+                ` : `
+                  <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px;" onclick="copyRouteDesignPrompt('${r.id}')">✨ 复制本路线海报创作指令</button>
+                `}
               </article>
             `;
           }).join("")}
@@ -10110,7 +10130,18 @@ function renderRecruitmentTab() {
         </div>
 
         ${filtered.length === 0 ? `
-          <div class="recruit-empty">没有找到匹配的招聘海报，试试清空搜索词或切换路线。</div>
+          <div class="recruit-empty">
+            ${activeRouteObj && !q && state.recruitLang === "all" ? `
+              <div style="max-width:640px;margin:0 auto;text-align:left;">
+                <div style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:8px;">🆕 「${activeRouteObj.code} · ${activeRouteObj.name}」已建好独立路线！</div>
+                <p style="font-size:13.5px;color:#475569;margin-bottom:12px;">本路线暂未生成首批海报，以下是规划好的专属海报选题，随时可以开始出图：</p>
+                <ul style="padding-left:20px;font-size:13px;color:#334155;line-height:1.75;margin-bottom:16px;">
+                  ${(activeRouteObj.futureTopics || []).map(t => `<li>${t}</li>`).join("")}
+                </ul>
+                <button class="btn btn-primary btn-sm" onclick="copyRouteDesignPrompt('${activeRouteObj.id}')">✨ 一键复制本路线海报创作指令</button>
+              </div>
+            ` : `没有找到匹配的招聘海报，试试清空搜索词或切换路线。`}
+          </div>
         ` : `
           <div class="recruit-gallery-grid">
             ${filtered.map(p => {
