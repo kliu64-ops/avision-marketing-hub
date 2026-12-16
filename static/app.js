@@ -8161,7 +8161,11 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   ctx.restore();
 
   // Official Logo
-  await drawLogo(ctx, 84, 68, 280, "#ffffff");
+  const pkgLogo = getTintedLogo("#ffffff");
+  if (pkgLogo) {
+    const lw = 280, lh = (pkgLogo.height / pkgLogo.width) * lw;
+    ctx.drawImage(pkgLogo, 84, 68, lw, lh);
+  }
 
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.font = "700 22px 'Montserrat', sans-serif";
@@ -8193,12 +8197,12 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   ctx.arc(avX + avR, avY + avR, avR, 0, Math.PI * 2);
   ctx.clip();
   if (agent.avatar_data) {
-    try {
-      const avImg = await loadImg(agent.avatar_data);
+    const avImg = await loadImage(agent.avatar_data);
+    if (avImg) {
       const s = Math.max((avR * 2) / avImg.width, (avR * 2) / avImg.height);
       const dw = avImg.width * s, dh = avImg.height * s;
       ctx.drawImage(avImg, avX + avR - dw / 2, avY + avR - dh * 0.42, dw, dh);
-    } catch (e) {
+    } else {
       ctx.fillStyle = "#cbd5e1"; ctx.fillRect(avX, avY, avR * 2, avR * 2);
     }
   } else {
@@ -8212,7 +8216,7 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   // Contact Card Strip
   const cardY = 585;
   ctx.fillStyle = "#f8fafc";
-  roundRect(ctx, 84, cardY, W - 168, 195, 18);
+  roundRectPath(ctx, 84, cardY, W - 168, 195, 18);
   ctx.fill();
   ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
   ctx.stroke();
@@ -8235,13 +8239,13 @@ async function renderPackageCoverPage(canvas, agent, cw) {
 
   // WeChat QR on right of contact strip if available
   if (agent.qr_data) {
-    try {
-      const qrImg = await loadImg(agent.qr_data);
+    const qrImg = await loadImage(agent.qr_data);
+    if (qrImg) {
       ctx.fillStyle = "#ffffff";
-      roundRect(ctx, W - 265, cardY + 18, 156, 156, 10);
+      roundRectPath(ctx, W - 265, cardY + 18, 156, 156, 10);
       ctx.fill();
       ctx.drawImage(qrImg, W - 257, cardY + 26, 140, 140);
-    } catch (e) {}
+    }
   }
 
   // Included Materials Index
