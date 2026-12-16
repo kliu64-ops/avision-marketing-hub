@@ -1,4 +1,4 @@
-// AVISION HOME REALTY INC. — 公司招聘海报库 & 10 大招募路线分类数据（41 张海报全配爆款文案 + 0-10年完整职业规划路线）
+// AVISION HOME REALTY INC. — 公司招聘海报库 & 10 大招募路线分类数据（47 张海报全配爆款文案 + 0-10年完整职业规划路线）
 window.RECRUITMENT_ROUTES = [
   {
     "id": "route_1",
@@ -765,5 +765,95 @@ window.RECRUITMENT_POSTERS = [
     "hook": "向潜在经纪展示：加入 Avision，普通租盘也能做出高级杂志感海报。",
     "copyIdea": "【注：房源推广示例图】招聘沟通时拿给经纪看“这就是公司能帮你做的房源营销视觉”。",
     "adCopy": "🎨 看看什么叫“把一套 1 房公寓，拍出豪宅杂志感”！这就是 AVISION HOME 的房源视觉标杆！\n\n为什么同样是北约克 1 房公寓招租，有的经纪发朋友圈像电线杆小广告，无人问津；\n而我们做出来的海报，一眼高级、信息清晰、看房私信直接爆棚？！\n\n秘密就在于：\n✨ 统一的深海蓝与香槟金视觉体系，客户一刷就记住你的专业度\n✨ 核心卖点（户型、地段、交通、价格）3 秒内一目了然\n✨ 全套模板已内置在 AVISION 专属营销工作台，经纪 3 分钟一键替换房源图就能出同款！\n\n好房子配好包装，好经纪配好平台！\n👇 想拥有同款顶级房源视觉系统？私信【视觉系统】加入 AVISION HOME！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#房源海报设计 #北约克租房 #AvisionHome #地产视觉标杆 #多伦多地产经纪"
+  },
+  {
+    "id": "mag_07_listing_precon",
+    "file": "mag_07_listing_precon.jpg",
+    "title": "【杂志封面】入行 1-3 年别再只跑腿带看！卖房 + 楼花 + 托管三条腿把收入翻倍（Kenny 封面）",
+    "routeId": "route_7",
+    "topic": "1-3年业务进阶 · Listing + Pre-Con + 托管",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（Kenny 主视觉）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_07",
+    "hook": "入行 1-3 年还在天天开车陪客户看租盘、赚辛苦钱？顶级经纪早就靠「卖房 + 楼花 + 物业管理」三条腿走路了！",
+    "copyIdea": "针对入行 1-3 年遇到收入瓶颈的成长期经纪，主打从“单一买家/租赁”升级为“高客单 Listing + 楼花 + 托管现金流”的实战跃迁。",
+    "adCopy": "🚀 扎心了！入行 1-3 年的多伦多地产经纪，为什么有人年入 $20 万+ 越做越轻松，你却天天开车跑断腿还只赚辛苦钱？！\n\n因为你还停留在“只做租客 + 陪跑买家”的初级阶段——干一单吃一单，不带看就零收入！\n真正聪明的 1-3 年经纪，早就悄悄搭好了【三条高利润收入引擎】：\n🔥 第一条腿 · Listing 卖房进阶：从被买家挑，升级为手握房源的卖家顾问，一次挂牌带来 N 个精准买客！\n🔥 第二条腿 · Pre-Con 房屋预售：借力公司顶级开发商通道，帮投资客抢占稀缺好盘，大单批量成交！\n🔥 第三条腿 · Property Management 物业管理：淡季照样月月稳进现金流，牢牢锁住高净值房东的未来换房大单！\n\n在 AVISION HOME，我们手把手帮你打通 Listing 谈判话术、VVIP 楼花拿盘资源与物业托管 SOP——让你告别“靠腿赚钱”，正式进入高客单快车道！\n\n👇 私信回复【业务进阶】，免费领《1-3年经纪 Listing 拿盘 + 楼花 + 托管增长手册》！\n🏢 Avision Home Realty Inc., Brokerage | Kenny Liu, FRI\n📞 905-531-3388\n#多伦多地产经纪 #1到3年进阶 #Listing卖房 #多伦多楼花 #物业管理 #AvisionHome"
+  },
+  {
+    "id": "mag_08_precon_vvip",
+    "file": "mag_08_precon_vvip.jpg",
+    "title": "【杂志封面】淡季照样稳进账！楼花 VVIP 独家资源 + 物业托管现金流引擎（Kenny 封面）",
+    "routeId": "route_7",
+    "topic": "1-3年业务进阶 · 楼花 VVIP 与物业管理",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（Kenny 主视觉）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_08",
+    "hook": "市场淡季别人闲到发慌，为什么 Avision 经纪还能月月稳定进账？因为手里握着楼花 VVIP 通道 + 托管复利！",
+    "copyIdea": "切中 2026 市场波动期经纪最关心的“稳定现金流 + 开发商稀缺资源”，吸引想拓展楼花和托管业务的成长期经纪。",
+    "adCopy": "💥 为什么一到地产淡季，同行朋友圈安静得像退圈，而有些经纪照样单子不断、月月稳进账？！\n\n真相太简单了：**只靠二手房看天吃饭的经纪，市场一冷就断粮；手握“楼花 VVIP + 物业托管”的经纪，淡旺季通吃！**\n\n你是不是也遇到过这些尴尬？\n😤 客户想买热门新盘，你连开发商首轮户型价目表都拿不到，眼睁睁看着客户找别人签约！\n😤 帮投资客买完房子，一交房就断了联系，3 年后人家卖房根本想不起你！\n\n加入 AVISION HOME，直接给你装上两台印钞引擎：\n🏆 **楼花 Pre-Con VVIP 资源**：共享公司一线开发商直通通道、内部拿盘配额与专属推广物料，小经纪也能拿到大团队的顶级资源！\n🏆 **物业托管 Management 闭环**：帮你把每一个投资买家变成长期托管房东，既有稳定被动收入，又能提前锁定下一次买卖大单！\n\n别再靠单一渠道赌行情了！\n👇 私信【VVIP】，预约 Kenny 面对面聊 2026 楼花 + 托管双引擎怎么玩！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#多伦多楼花 #PreConVVIP #多伦多物业管理 #地产经纪收入 #AvisionHome #GTA地产"
+  },
+  {
+    "id": "mag_09_team_up",
+    "file": "mag_09_team_up.jpg",
+    "title": "【杂志封面】一个人年做 20 单累到崩溃？5-7 年资深经纪如何优雅升级 Team Leader（Kenny 封面）",
+    "routeId": "route_8",
+    "topic": "5-7年组建团队 · 从单干到 Team Leader",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（Kenny 主视觉）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_09",
+    "hook": "业绩卡在天花板、周末永远没空陪家人？入行 5-7 年，你缺的不是更拼命，而是一支能帮你复制业绩的团队！",
+    "copyIdea": "精准狙击入行 5-7 年“有业绩但分身乏术”的成熟经纪，主打“科学搭团队、系统分工、把时间还给生活与大单”。",
+    "adCopy": "⚡ 入行 5-7 年的资深经纪，你是不是正卡在最折磨人的“时间天花板”里？！\n\n一年做 15-20 单，看起来风光无限，实际每天：\n😫 电话回不完、带看排到晚上 9 点、写 Offer 写到凌晨 1 点\n😫 想扩大规模，却怕招人管理太累、分润谈不拢，还怕“教会徒弟饿死师傅”\n😫 一停下来休假，收入立刻归零，根本不敢生病、不敢陪家人！\n\n记住一句话：**单打独斗的极限是 24 小时，Team Up 组建团队，才是把你的经验放大 5 倍的唯一解！**\n\n在 AVISION HOME，我们专为 5-7 年资深经纪打造【拎包建团队孵化方案】：\n✅ 团队架构与分润模型 1 对 1 定制，既留得住狠人、又保得住利润\n✅ 公司直接提供 AI 营销设计系统 + 后台行政 Deal 支持，你不用自己养美工和 IT\n✅ Broker 协助新人基础培训，你只管专心抓大客户、定战略、拿高佣！\n\n别再一个人扛着 5 个人的活了！是时候从“金牌打工人”升级为真正的 Team Leader！\n👇 私信【组建团队】，预约 Kenny 闭门咖啡聊聊你的团队扩张蓝图！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#组建地产团队 #TeamLeader #多伦多资深经纪 #AvisionHome #地产事业升级 #GTA地产"
+  },
+  {
+    "id": "mag_10_recognition",
+    "file": "mag_10_recognition.jpg",
+    "title": "【杂志封面】在 Avision 建团队：不用自己养美工和系统，拎包扩张冲刺行业大奖！（Kenny 封面）",
+    "routeId": "route_8",
+    "topic": "5-7年团队扩张 · 获得行业权威认可",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（Kenny 主视觉）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_10",
+    "hook": "同样是带团队，为什么有人花大钱养后台还亏钱，有人在 Avision 轻装上阵、轻松冲刺 Top Producer 与行业大奖？",
+    "copyIdea": "突出 Avision 对团队长的重磅后台支持（AI 营销工作台 + 印刷级画册 + 荣誉背书 Recognition），吸引成熟 Team Leader 带队加盟。",
+    "adCopy": "🏆 扎心对比！同样是带一支 5-10 人的地产团队——\n\n有的 Team Leader 一年光养设计师、买软件、做推广、租办公室，先烧掉十几万固定成本，累得半死还没落下名声；\n而在 AVISION HOME 带团队，你直接享受【全套顶级后台拎包入驻】！\n\n为什么越来越多有野心的资深经纪选择在 Avision 建团队、冲大奖（Recognition）？\n💎 **视觉与 AI 系统全包**：全队共享 Avision 自研 AI 营销中心，海报、画册、5 秒动效视频 3 分钟全员统一高级出品\n💎 **荣誉与个人品牌放大**：我们不抢你的风头！全力助推你的团队冲刺公司 Top Producer 与行业权威奖项，用硬核背书让高端客户主动慕名找你\n💎 **透明共赢机制**：把高昂的后台重资产交给公司扛，你带着团队轻装上阵、全力冲业绩！\n\n你的实力，早就配得上更大的舞台和更响亮的行业认可！\n👇 私信【团队合作】，欢迎资深经纪 / 现有团队长预约万锦办公室深度洽谈！\n🏢 Avision Home Realty Inc., Brokerage | 📍 1A-7100 Warden Ave, Markham\n📞 905-531-3388\n#TopProducer #多伦多地产团队 #行业认可 #AvisionHome #资深经纪加盟 #Markham地产"
+  },
+  {
+    "id": "mag_11_brokerage_founder",
+    "file": "mag_11_brokerage_founder.jpg",
+    "title": "【杂志封面】从 Top Producer 到创建地产公司：必须跨过的 5 道坎与轻资产合伙路径（Kenny 封面）",
+    "routeId": "route_9",
+    "topic": "7-10年创建公司 · Brokerage 创始人与合伙人计划",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（Kenny 主视觉）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_11",
+    "hook": "干了 7-10 年地产，想自己开 Brokerage 当老板？先把信任账户、RECO 审计和运营成本这 5 道坎算清楚！",
+    "copyIdea": "以 Kenny Liu (Founder & Broker of Record, FRI) 过来人视角，直击 7-10 年顶尖经纪“想创业开公司又怕重资产踩坑”的痛点，引导闭门探讨共建/合伙人模式。",
+    "adCopy": "👑 入行 7-10 年，已经是独当一面的 Top Producer 或团队长——你是不是也在认真考虑：**要不要自己开一家地产公司（Brokerage）？**\n\n作为 Avision Home 创始人兼 Broker of Record (FRI)，我想跟你说句掏心窝的大实话：\n从“卖房高手”跨到“地产公司老板”，中间横着 5 道实打实的硬坎：\n1️⃣ **RECO 合规与信任账户审计**：一步踏错就是重罚与声誉风险，精力消耗极大\n2️⃣ **重资产隐性成本**：办公室租金、交易管理后台、保险、行政财务，开门每天都在烧钱\n3️⃣ **系统与视觉护城河**：没有差异化的 AI 工具和品牌审美，根本招不到优质新生代经纪\n4️⃣ **角色撕裂**：自己既要跑大单、又要管合规、还要做培训，一不小心两头都耽误\n5️⃣ **从 0 到 1 的漫长冷启动**：单干摸索 3 年，不如站在成熟体系上直接起飞！\n\n想拥有属于自己的长期复利事业与公司格局，**真的非要重资产从零单干吗？**\nAVISION HOME 正式开放【7-10 年精英合伙人 / 品牌孵化计划】——共享成熟牌照风控、AI 营销系统与后台底座，让你轻资产实现老板梦！\n\n👇 私信【创业合伙】，预约与 Kenny 一对一闭门 Coffee Chat（全程严格保密）。\n🏢 Avision Home Realty Inc., Brokerage | Kenny Liu, FRI\n📞 905-531-3388\n#创建地产公司 #BrokerOfRecord #多伦多地产合伙人 #AvisionHome #地产创业 #7到10年跃迁"
+  },
+  {
+    "id": "mag_12_coffee_chat_roadmap",
+    "file": "mag_12_coffee_chat_roadmap.jpg",
+    "title": "【杂志封面】Why Not Have a Coffee Chat? 0-10 年地产经纪完整职业晋升阶梯（Kenny 封面）",
+    "routeId": "route_10",
+    "topic": "0-10年完整职业规划 · Coffee Chat 一对一咨询",
+    "lang": "中文",
+    "style": "AVISION 奢华杂志封面（0-10年阶梯全景版）",
+    "isPrimary": true,
+    "isNewMagazine": true,
+    "variantGroup": "mag_12",
+    "hook": "不画饼、不强推！无论你在 0-1 年考牌起步，还是 5-10 年准备建团队开公司，来 Markham 喝杯咖啡，聊聊你未来 3 年的破局路线！",
+    "copyIdea": "全渠道通用终极引流主图！把 0-1 / 1-3 / 3-5 / 5-7 / 7-10 年完整晋升阶梯可视化，用低压力的 Coffee Chat 邀约精准收口全阶段经纪私信。",
+    "adCopy": "☕ Why Not Have a Coffee Chat? 无论你在多伦多地产的第几年，这 1 杯咖啡，可能帮你省下 3 年弯路！\n\n做地产最怕的不是慢，而是埋头干了三五年，抬头一看却不知道下一阶该往哪走。\n对照一下 AVISION HOME 的【0-10 年地产经纪完整晋升阶梯】，你现在正站在哪一格？\n\n🔹 **0-1 年 起步破冰**：Humber 考牌 / TREB & RECO / 表格法规 / 租赁与买家稳拿首单\n🔹 **1-3 年 业务进阶**：卖房 Listing 突破 / 楼花 Pre-Con VVIP / 物业管理稳定现金流\n🔹 **3-5 年 品牌破圈**：小红书 & IG 社媒获客 / 个人 IP 塑造 / RECO 合规护航\n🔹 **5-7 年 团队扩张**：Team Up 组建团队 / 系统化分工 / 冲刺行业权威认可 Recognition\n🔹 **7-10 年 终极跃迁**：创建地产公司 Brokerage / 精英合伙人孵化，打造长期复利事业！\n\n不画大饼、不强行洗脑、绝无压力——\n无论你是刚动念头想考牌的新朋友，还是正在寻找更大舞台的资深经纪，都欢迎来 Markham 找 Kenny 喝杯咖啡，免费为你梳理一份清晰的 3-5 年职业升级路线图！\n\n👇 评论或私信回复【Coffee Chat】，预约你的 1 对 1 专属咖啡时间！\n🏢 Avision Home Realty Inc., Brokerage | Kenny Liu, FRI\n📍 1A-7100 Warden Ave, Markham | 📞 905-531-3388\n#CoffeeChat #多伦多地产职业规划 #GTA地产经纪 #AvisionHome #KennyLiu #地产经纪成长"
   }
 ];

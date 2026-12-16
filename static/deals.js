@@ -80,7 +80,7 @@
     listing_agmt: {
       id: "listing_agmt",
       label: "Listing Agreement (200/210/271/272/520/525/530/593-595)",
-      keywords: ["listing agreement", "form 200", "200", "form 210", "210", "form 271", "271", "form 272", "272", "520", "525", "530", "593", "594", "595", "挂牌协议"]
+      keywords: ["listing agreement", "landlord designated", "authority to offer for lease", "landlord representation", "form 200", "200", "form 210", "210", "form 271", "271", "form 272", "272", "520", "525", "530", "593", "594", "595", "挂牌协议"]
     },
     mls_data_form: {
       id: "mls_data_form",
@@ -238,11 +238,96 @@
     }
   };
 
-  function getChecklistForType(dealType) {
+  function getChecklistForType(dealType, side) {
     const norm = normalizeDealType(dealType);
-    const spec = CHECKLIST_BY_TYPE[norm] || CHECKLIST_BY_TYPE.coop_sale;
-    const reqList = spec.required.map(id => ({ ...DOC_CATALOG[id], required: true }));
-    const optList = spec.optional.map(id => ({ ...DOC_CATALOG[id], required: false }));
+    const baseSpec = CHECKLIST_BY_TYPE[norm] || CHECKLIST_BY_TYPE.coop_sale;
+    let reqIds = [...baseSpec.required];
+    let optIds = [...baseSpec.optional];
+
+    const ensureReq = (id, afterId) => {
+      if (!reqIds.includes(id)) {
+        const idx = afterId ? reqIds.indexOf(afterId) : -1;
+        if (idx >= 0) reqIds.splice(idx + 1, 0, id);
+        else reqIds.push(id);
+      }
+      optIds = optIds.filter(x => x !== id);
+    };
+    const removeReq = (id) => {
+      reqIds = reqIds.filter(x => x !== id);
+    };
+
+    // Side-aware dynamic checklists across all tracks
+    if (norm === "lease") {
+      if (side === "seller") {
+        // Listing Lease (Landlord): needs Listing Agreement for Lease, NOT TRA
+        reqIds = reqIds.map(id => (id === "tra" ? "listing_agmt" : id));
+      } else if (side === "dual") {
+        // Multiple Representation Lease: needs BOTH Landlord Listing Agmt + TRA + Multiple Rep Consent
+        ensureReq("listing_agmt", "lease_agmt");
+        ensureReq("tra", "listing_agmt");
+        ensureReq("multi_rep");
+      } else if (side === "srp") {
+        // Lease with Self-Represented Party
+        reqIds = reqIds.map(id => (id === "tra" ? "listing_agmt" : id));
+        ensureReq("srp_docs");
+      }
+    } else if (norm === "coop_sale") {
+      if (side === "seller") {
+        // Switched to Listing / Seller side on resale
+        reqIds = reqIds.map(id => (id === "bra" ? "listing_agmt" : id));
+        removeReq("fintrac_funds");
+      } else if (side === "dual") {
+        ensureReq("listing_agmt", "reco_guide");
+        ensureReq("bra", "listing_agmt");
+        ensureReq("multi_rep");
+      } else if (side === "srp") {
+        ensureReq("srp_docs");
+      }
+    } else if (norm === "listing_step2") {
+      if (side === "buyer") {
+        ensureReq("reco_guide");
+        ensureReq("bra", "reco_guide");
+        ensureReq("fintrac_id");
+        ensureReq("client_id");
+        ensureReq("fintrac_funds");
+      } else if (side === "dual") {
+        ensureReq("bra", "aps_resale");
+        ensureReq("fintrac_id");
+        ensureReq("fintrac_funds");
+        ensureReq("multi_rep");
+      } else if (side === "srp") {
+        ensureReq("srp_docs");
+      }
+    } else if (norm === "listing_step1") {
+      if (side === "dual") ensureReq("multi_rep");
+      if (side === "srp") ensureReq("srp_docs");
+    } else if (norm === "precon") {
+      if (side === "seller") {
+        // Pre-con Assignment Seller side
+        reqIds = reqIds.map(id => (id === "bra" ? "listing_agmt" : id));
+        removeReq("precon_mortgage_chq");
+        ensureReq("builder_consent");
+      } else if (side === "dual") {
+        ensureReq("multi_rep");
+      } else if (side === "srp") {
+        ensureReq("srp_docs");
+      }
+    }
+
+    // Deduplicate while preserving order
+    reqIds = [...new Set(reqIds)];
+    optIds = [...new Set(optIds.filter(id => !reqIds.includes(id)))];
+
+    const formatDoc = (id, required) => {
+      const item = { ...DOC_CATALOG[id], required };
+      if (norm === "lease" && id === "listing_agmt") {
+        item.label = "Listing Agreement - Landlord Designated Rep / Authority to Offer for Lease (210/272/530/594)";
+      }
+      return item;
+    };
+
+    const reqList = reqIds.map(id => formatDoc(id, true));
+    const optList = optIds.map(id => formatDoc(id, false));
     return { required: reqList, optional: optList, all: [...reqList, ...optList] };
   }
 
@@ -299,9 +384,9 @@
     });
   }
 
-  function autoClassifyDealFile(filename, dealType) {
+  function autoClassifyDealFile(filename, dealType, side) {
     const lower = (filename || "").toLowerCase();
-    const list = getChecklistForType(dealType).all;
+    const list = getChecklistForType(dealType, side).all;
     // Check track-specific categories first
     for (const cat of list) {
       if (cat.id === "other") continue;
@@ -417,14 +502,20 @@
 
   function detectFormFromPageText(rawText, dealType) {
     const text = (rawText || "").replace(/\s+/g, " ").trim();
-    if (text.length < 15) return { category: null, tag: null, isPageOne: false, hasText: false };
+    if (text.length < 15) return { category: null, tag: null, isPageOne: false, hasText: false, isOreaForm: false, isRecoGuidePage: false };
     const lower = text.toLowerCase();
     const isPageOne = /\bpage\s*1\s*(of|\/)\s*\d+/i.test(text);
+    const isRecoGuidePage =
+      /reco\s+information\s+guide/i.test(lower) ||
+      /real\s+estate\s+council\s+of\s+ontario/i.test(lower) ||
+      /\breco\.on\.ca\b/i.test(lower) ||
+      /working\s+with\s+a\s+real\s+estate\s+agent/i.test(lower) ||
+      /guide\s+acknowledgement|i\s+acknowledge\s+receipt\s+of\s+the\s+reco\s+information\s+guide/i.test(lower);
 
     // Keep Schedule A/B/C continuation pages attached to the preceding agreement
     const isScheduleOnly = /^\s*schedule\s+[a-z0-9]\b/i.test(text) && !/\bform\s+(320|324|325|326|327|328|630|631|635|801)\b/i.test(text);
     if (isScheduleOnly) {
-      return { category: null, tag: null, isPageOne: false, hasText: true };
+      return { category: null, tag: null, isPageOne: false, hasText: true, isOreaForm: false, isRecoGuidePage: false };
     }
 
     // 1. Authoritative OREA Form number match (e.g. "Form 100", "Form 320", "OREA 630")
@@ -433,7 +524,12 @@
     if (m) {
       let cat = OREA_FORM_TO_CAT[m[1]];
       if (cat === "aps_resale" && normalizeDealType(dealType) === "precon") cat = "precon_aps";
-      if (cat) return { category: cat, tag: `Form${m[1]}`, isPageOne, hasText: true };
+      if (cat) return { category: cat, tag: `Form${m[1]}`, isPageOne, hasText: true, isOreaForm: m[1] !== "810", isRecoGuidePage: m[1] === "810" || isRecoGuidePage };
+    }
+
+    // 1b. Keep RECO Information Guide booklet pages intact (never split when inner pages explain BRA / Multiple Rep / Listing Agreement!)
+    if (isRecoGuidePage && !/reco\s+information\s+guide\s+for\s+self[- ]?represented|information\s+and\s+disclosure\s+to\s+self[- ]?represented/i.test(lower)) {
+      return { category: "reco_guide", tag: "RECO_Guide", isPageOne: false, hasText: true, isOreaForm: false, isRecoGuidePage: true };
     }
 
     // 2. Authoritative Ontario / RECO / Office full document title fingerprints
@@ -447,10 +543,11 @@
       { re: /receipt\s+of\s+funds\s+record/i, cat: "fintrac_funds", tag: "FINTRAC_635" },
       { re: /individual\s+identification\s+information\s+record|corporation\s*\/\s*entity\s+identification/i, cat: "fintrac_id", tag: "FINTRAC_ID" },
       { re: /agreement\s+of\s+purchase\s+and\s+sale/i, cat: normalizeDealType(dealType) === "precon" ? "precon_aps" : "aps_resale", tag: "APS" },
+      { re: /listing\s+agreement.*landlord\s+designated\s+representation|landlord\s+designated\s+representation\s+agreement|listing\s+agreement.*authority\s+to\s+offer\s+for\s+lease/i, cat: "listing_agmt", tag: "Listing_Lease_Agreement" },
+      { re: /listing\s+agreement.*authority\s+to\s+offer/i, cat: "listing_agmt", tag: "Listing_Agreement" },
       { re: /agreement\s+to\s+lease/i, cat: "lease_agmt", tag: "Agreement_to_Lease" },
       { re: /buyer\s+representation\s+agreement/i, cat: "bra", tag: "BRA" },
       { re: /tenant\s+representation\s+agreement/i, cat: "tra", tag: "TRA" },
-      { re: /listing\s+agreement.*authority\s+to\s+offer/i, cat: "listing_agmt", tag: "Listing_Agreement" },
       { re: /multiple\s+representation.*consent|acknowledgement\s+and\s+consent.*multiple\s+representation/i, cat: "multi_rep", tag: "Multiple_Rep" },
       { re: /registrant.?s\s+statement\s+of\s+disclosure|disclosure\s+of\s+interest/i, cat: "disclosure_160_161", tag: "Disclosure_160_161" },
       { re: /notice\s+of\s+fulfillment|waiver\s+of\s+condition|amendment\s+to\s+agreement/i, cat: "waiver_nof_amend", tag: "Waiver_NOF_Amend" },
@@ -465,17 +562,19 @@
     ];
     for (const rule of TITLE_RULES) {
       if (rule.re.test(lower)) {
-        return { category: rule.cat, tag: rule.tag, isPageOne, hasText: true };
+        return { category: rule.cat, tag: rule.tag, isPageOne, hasText: true, isOreaForm: false, isRecoGuidePage };
       }
     }
-    return { category: null, tag: null, isPageOne, hasText: true };
+    return { category: null, tag: null, isPageOne, hasText: true, isOreaForm: false, isRecoGuidePage };
   }
 
-  async function processUploadedDealFile(file, dealType, allowAutoSplit) {
+  async function processUploadedDealFile(file, dealType, allowAutoSplit, side) {
     const isPdf = (file.type === "application/pdf") || /\.pdf$/i.test(file.name || "");
-    const fallbackCat = autoClassifyDealFile(file.name, dealType);
-    if (!isPdf || !allowAutoSplit) {
-      return { items: [{ blob: file, name: file.name, size: file.size, type: file.type || "application/octet-stream", category: fallbackCat }], splitCount: 0, scannedNotice: false };
+    const fallbackCat = autoClassifyDealFile(file.name, dealType, side);
+    // RECO Information Guide is always ONE whole document — never split it!
+    const isStandaloneRecoFilename = /reco.*guide|info.*guide|information.*guide|working.*with.*real.*estate/i.test(file.name || "");
+    if (!isPdf || !allowAutoSplit || isStandaloneRecoFilename) {
+      return { items: [{ blob: file, name: file.name, size: file.size, type: file.type || "application/octet-stream", category: isStandaloneRecoFilename ? "reco_guide" : fallbackCat }], splitCount: 0, scannedNotice: false };
     }
 
     const ready = await ensurePdfEngines();
@@ -508,7 +607,18 @@
         };
       }
 
-      // Group pages into contiguous form segments
+      // Whole-file RECO Guide protection: if starts with RECO Guide and has no separate OREA contract form, keep 100% intact!
+      const hasNonRecoOreaForm = pageInfo.some(pi => pi.isOreaForm && pi.category !== "reco_guide");
+      const firstDetected = pageInfo.find(pi => pi.category);
+      if (firstDetected && firstDetected.category === "reco_guide" && !hasNonRecoOreaForm) {
+        return {
+          items: [{ blob: file, name: file.name, size: file.size, type: "application/pdf", category: "reco_guide", pageCount: numPages }],
+          splitCount: 0,
+          scannedNotice: false
+        };
+      }
+
+      // Group pages into contiguous form segments (keeping RECO Guide as ONE whole intact document!)
       const segments = [];
       for (const pi of pageInfo) {
         if (!segments.length) {
@@ -516,6 +626,16 @@
           continue;
         }
         const curr = segments[segments.length - 1];
+        if (curr.category === "reco_guide") {
+          if (pi.isOreaForm && pi.category && pi.category !== "reco_guide") {
+            segments.push({ category: pi.category, tag: pi.tag, pages: [pi.pageIndex] });
+          } else if (pi.category && pi.category !== "reco_guide" && !pi.isRecoGuidePage && pi.isPageOne) {
+            segments.push({ category: pi.category, tag: pi.tag, pages: [pi.pageIndex] });
+          } else {
+            curr.pages.push(pi.pageIndex);
+          }
+          continue;
+        }
         if (!pi.category) {
           curr.pages.push(pi.pageIndex);
         } else if (!curr.category) {
@@ -608,7 +728,7 @@
   };
 
   function getDealProgress(deal) {
-    const cl = getChecklistForType(deal.dealType);
+    const cl = getChecklistForType(deal.dealType, deal.side);
     const presentSet = new Set((deal.files || []).map(f => f.category));
     const done = cl.required.filter(c => presentSet.has(c.id));
     const missing = cl.required.filter(c => !presentSet.has(c.id));
@@ -665,13 +785,14 @@
   window.updateDealDraftField = function (field, val) {
     if (!state.dealDraft) return;
     state.dealDraft[field] = val;
-    if (field === "dealType") {
-      // Re-classify any staged files for the new transaction track and refresh checklist preview
+    if (field === "dealType" || field === "side") {
+      if (field === "dealType") {
+        if (val === "listing_step1" || val === "listing_step2") state.dealDraft.side = "seller";
+        else if (val === "coop_sale" || val === "precon") state.dealDraft.side = "buyer";
+      }
       _draftPendingFiles.forEach(pf => {
-        pf.category = autoClassifyDealFile(pf.name, val);
+        pf.category = autoClassifyDealFile(pf.name, state.dealDraft.dealType, state.dealDraft.side);
       });
-      if (val === "listing_step1" || val === "listing_step2") state.dealDraft.side = "seller";
-      else if (val === "coop_sale" || val === "precon") state.dealDraft.side = "buyer";
       renderApp();
     }
   };
@@ -705,6 +826,7 @@
   window.handleDraftFilesInput = async function (fileList) {
     if (!fileList || !fileList.length) return;
     const dtype = state.dealDraft ? state.dealDraft.dealType : "coop_sale";
+    const dside = state.dealDraft ? state.dealDraft.side : "buyer";
     const allowSplit = state.dealAutoSplitPdf !== false;
     const hasPdf = Array.from(fileList).some(f => /\.pdf$/i.test(f.name || ""));
     if (hasPdf && allowSplit) toast("🔍 正在扫描 PDF 内部表格编号并自动拆分归类，请稍候…");
@@ -713,7 +835,7 @@
     let splitFilesTotal = 0;
     let scannedFound = false;
     for (const file of Array.from(fileList)) {
-      const res = await processUploadedDealFile(file, dtype, allowSplit);
+      const res = await processUploadedDealFile(file, dtype, allowSplit, dside);
       if (res.splitCount > 1) splitFilesTotal += res.splitCount;
       if (res.scannedNotice) scannedFound = true;
       res.items.forEach(item => {
@@ -769,7 +891,7 @@
     }
 
     const dtype = normalizeDealType(d.dealType);
-    const cl = getChecklistForType(dtype);
+    const cl = getChecklistForType(dtype, d.side);
     const presentReq = new Set(savedFiles.map(f => f.category));
     const allReqDone = cl.required.every(c => presentReq.has(c.id));
 
@@ -815,7 +937,7 @@
     let splitDocsTotal = 0;
     let scannedNotice = false;
     for (const file of Array.from(fileList)) {
-      const res = await processUploadedDealFile(file, deal.dealType, allowSplit);
+      const res = await processUploadedDealFile(file, deal.dealType, allowSplit, deal.side);
       if (res.splitCount > 1) splitDocsTotal += res.splitCount;
       if (res.scannedNotice) scannedNotice = true;
       for (const item of res.items) {
@@ -866,7 +988,7 @@
       const pdf = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
       const totalPages = pdf.getPageCount();
       if (totalPages < 2) return toast("该 PDF 只有 1 页，无需拆分");
-      const cl = getChecklistForType(deal.dealType);
+      const cl = getChecklistForType(deal.dealType, deal.side);
       const mid = Math.ceil(totalPages / 2);
       state.dealSplitModal = {
         dealId,
@@ -1017,6 +1139,16 @@
     renderApp();
   };
 
+  window.updateDealSideOnExisting = function (dealId, newSide) {
+    const deal = (state.deals || []).find(x => x.id === dealId);
+    if (!deal) return;
+    deal.side = newSide;
+    saveDealsToStore();
+    const sObj = DEAL_SIDES.find(s => s.id === newSide);
+    toast(`已切换代理方为：${sObj ? sObj.label : newSide} — 必备文件清单已自动更新`);
+    renderApp();
+  };
+
   window.updateDealField = function (dealId, field, value) {
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
@@ -1149,7 +1281,7 @@
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
     const prog = getDealProgress(deal);
-    const cl = getChecklistForType(deal.dealType);
+    const cl = getChecklistForType(deal.dealType, deal.side);
     const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const sideObj = DEAL_SIDES.find(s => s.id === deal.side) || { label: deal.side };
     const win = window.open("", "_blank");
@@ -1299,7 +1431,7 @@
     const st = DEAL_STATUSES.find(s => s.id === deal.status) || DEAL_STATUSES[0];
     const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const sideObj = DEAL_SIDES.find(s => s.id === deal.side) || { label: deal.side };
-    const cl = getChecklistForType(deal.dealType);
+    const cl = getChecklistForType(deal.dealType, deal.side);
     const prog = getDealProgress(deal);
 
     return `
@@ -1324,6 +1456,12 @@
               <label>交易规范类别</label>
               <select onchange="updateDealTypeOnExisting('${deal.id}', this.value)">
                 ${DEAL_TYPES.map(t => `<option value="${t.id}" ${deal.dealType === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="dd-status-ctrl">
+              <label>代理方 Side</label>
+              <select onchange="updateDealSideOnExisting('${deal.id}', this.value)">
+                ${DEAL_SIDES.map(s => `<option value="${s.id}" ${deal.side === s.id ? "selected" : ""}>${s.label}</option>`).join("")}
               </select>
             </div>
             <div class="dd-status-ctrl">
@@ -1446,7 +1584,7 @@
     const m = state.dealSplitModal;
     if (!m) return "";
     const deal = (state.deals || []).find(x => x.id === m.dealId);
-    const cl = getChecklistForType(deal ? deal.dealType : "coop_sale");
+    const cl = getChecklistForType(deal ? deal.dealType : "coop_sale", deal ? deal.side : "buyer");
     return `
       <div class="modal-backdrop" onclick="if(event.target===this) closeSplitPdfModal()">
         <div class="modal-box" style="max-width:680px;">
@@ -1490,7 +1628,7 @@
     const d = state.dealDraft;
     const listings = state.listings || [];
     const agents = state.agents || [];
-    const cl = getChecklistForType(d.dealType);
+    const cl = getChecklistForType(d.dealType, d.side);
     const typeObj = DEAL_TYPES.find(t => t.id === d.dealType) || DEAL_TYPES[0];
 
     return `
