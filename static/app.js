@@ -9973,7 +9973,7 @@ function renderRecruitmentTab() {
         <div class="recruit-hero-main">
           <div class="recruit-eyebrow">AVISION HOME · AGENT RECRUITMENT HUB</div>
           <h2>公司招聘海报库 & 6 大经纪招募路线</h2>
-          <p>完整收录公司现有 <strong>${posters.length} 张</strong> 招聘与专业背书海报（含 <strong>${primaryCount} 个</strong> 独立主选题 · 中文 ${cnCount} 张 / 英文 ${enCount} 张），已按目标人群与转化阶段拆分为 <strong>6 条清晰招募路线</strong>，方便团队筛选复用及作为后续同款海报与文案的设计参考。</p>
+          <p>已去重精选公司现有 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（中文 ${cnCount} 张 / 英文 ${enCount} 张），按目标人群与转化阶段拆分为 <strong>6 条清晰招募路线</strong>，方便团队筛选复用及作为后续同款海报与文案的设计参考。</p>
         </div>
         <div class="recruit-hero-actions">
           <div class="recruit-view-switch">
@@ -9990,11 +9990,10 @@ function renderRecruitmentTab() {
             <span class="rrc-count">${posters.length} 张</span>
           </div>
           <div class="rrc-name">查看全部招聘素材</div>
-          <div class="rrc-desc">含 ${primaryCount} 套主版 + 多版式变体</div>
+          <div class="rrc-desc">已去重 · 全部为独立选题</div>
         </button>
         ${routes.map(r => {
           const cnt = posters.filter(p => p.routeId === r.id).length;
-          const pCnt = posters.filter(p => p.routeId === r.id && p.isPrimary).length;
           const isAct = state.recruitRoute === r.id && state.recruitView === "gallery";
           return `
             <button class="recruit-route-card ${isAct ? "active" : ""}" style="--route-color:${r.color};--route-bg:${r.bg};" onclick="setRecruitRoute('${r.id}')">
@@ -10003,7 +10002,7 @@ function renderRecruitmentTab() {
                 <span class="rrc-count">${cnt} 张</span>
               </div>
               <div class="rrc-name">${r.shortName}</div>
-              <div class="rrc-desc">${pCnt} 个主选题 · ${r.targetAudience.slice(0, 18)}…</div>
+              <div class="rrc-desc">${r.targetAudience.slice(0, 22)}…</div>
             </button>
           `;
         }).join("")}
@@ -10018,7 +10017,7 @@ function renderRecruitmentTab() {
               <article class="playbook-card" style="border-top: 4px solid ${r.color};">
                 <div class="playbook-head">
                   <span class="playbook-badge" style="color:${r.color};background:${r.bg};">${r.code} · ${r.badge}</span>
-                  <span class="playbook-stat">现有 ${rPosters.length} 张（${rPrimary.length} 个主选题）</span>
+                  <span class="playbook-stat">精选 ${rPosters.length} 张独立海报</span>
                 </div>
                 <h3>${r.name}</h3>
                 <div class="playbook-meta">
@@ -10061,10 +10060,6 @@ function renderRecruitmentTab() {
             <button class="recruit-chip ${state.recruitLang === "all" ? "active" : ""}" onclick="setRecruitLang('all')">全部语言 (${posters.length})</button>
             <button class="recruit-chip ${state.recruitLang === "中文" ? "active" : ""}" onclick="setRecruitLang('中文')">中文 (${cnCount})</button>
             <button class="recruit-chip ${state.recruitLang === "English" ? "active" : ""}" onclick="setRecruitLang('English')">English (${enCount})</button>
-            <label class="recruit-dedup-toggle">
-              <input type="checkbox" ${state.recruitPrimaryOnly ? "checked" : ""} onchange="toggleRecruitPrimaryOnly()" />
-              <span>仅看精选主版（隐藏同款多版本，共 ${primaryCount} 套）</span>
-            </label>
           </div>
           <div class="recruit-search-box">
             <input type="text" value="${(state.recruitQuery || "").replace(/"/g, "&quot;")}" placeholder="搜索题目、关键词（如 英文、抽成、AI、RECO、新手味）…" oninput="setRecruitQuery(this.value)" />

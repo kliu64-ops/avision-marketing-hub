@@ -1,5 +1,5 @@
 // =====================================================================
-// AVISION HOME REALTY INC. — 公司招聘海报合集与 6 大招募路线数据 (共 56 张)
+// AVISION HOME REALTY INC. — 公司招聘海报合集与 6 大招募路线数据 (去重精选 35 张)
 // =====================================================================
 window.RECRUITMENT_ROUTES = [
   {
@@ -113,11 +113,11 @@ window.RECRUITMENT_ROUTES = [
 ];
 
 window.RECRUITMENT_POSTERS = [
-  // ==================== 路线 01：新人破冰 · 考牌与入行迷思 (10张) ====================
+  // ==================== 路线 01：新人破冰 · 考牌与入行迷思 (6张) ====================
   {
     id: "rec_147",
     file: "_147.jpg",
-    title: "Myth 03：英文不好就不能做地产？（深蓝人物主版）",
+    title: "Myth 03：英文不好就不能做地产？（深蓝人物版）",
     routeId: "route_1",
     topic: "语言迷思破冰",
     lang: "中文",
@@ -126,32 +126,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "myth03_cn_blue",
     hook: "英文不好就不能做地产？事实是：地产的核心是理解需求、建立信任和解决问题。",
     copyIdea: "适合小红书/朋友圈首图。文案可切入“很多想转行的朋友卡在英文这一关”，强调先开始、真诚与服务意识才是核心竞争力，结尾引导咨询入行路线。"
-  },
-  {
-    id: "rec_113",
-    file: "_113.jpg",
-    title: "Myth 03：英文不好就不能做地产？（深蓝版 V2）",
-    routeId: "route_1",
-    topic: "语言迷思破冰",
-    lang: "中文",
-    style: "深蓝人物金句版",
-    isPrimary: false,
-    variantGroup: "myth03_cn_blue",
-    hook: "打破英文迷思：真诚沟通、解决问题、创造价值、持续成长。",
-    copyIdea: "与 _147 同系列微调版，可作为 A/B 测试备选或不同平台分发。"
-  },
-  {
-    id: "rec_72",
-    file: "_72.jpg",
-    title: "Myth 03：英文不好就不能做地产？（深蓝版 V3）",
-    routeId: "route_1",
-    topic: "语言迷思破冰",
-    lang: "中文",
-    style: "深蓝人物金句版",
-    isPrimary: false,
-    variantGroup: "myth03_cn_blue",
-    hook: "不完美的开始，也能成就不平凡的你！",
-    copyIdea: "与 _147 同系列微调版，适合微信视频号/小红书轮换。"
   },
   {
     id: "rec_92",
@@ -219,19 +193,6 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "直击 2026 市场焦虑！用真实成交数据破除“没生意”的错觉，把焦点转向“怎么让陌生客户认识你”，顺势引出 Avision 的获客支持。"
   },
   {
-    id: "rec_37",
-    file: "_37.jpg",
-    title: "2026 GTA 这种市场还值得做地产吗？（数据卡片版）",
-    routeId: "route_1",
-    topic: "市场行情与获客破局",
-    lang: "中文",
-    style: "浅色数据清单版",
-    isPrimary: false,
-    variantGroup: "market2026_cn",
-    hook: "不是没人买房，是生意不会平均分给每个经纪。现在更该想的是如何让陌生客户认识你。",
-    copyIdea: "与 _10 互补的清爽排版，适合小红书信息流或公众号配图。"
-  },
-  {
     id: "rec_42",
     file: "_42.jpg",
     title: "2026 GTA Market: Is It Still Worth Getting Into Real Estate?",
@@ -245,7 +206,7 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "Instagram / Facebook 英文投放主力图，数据具象、反问抓人。"
   },
 
-  // ==================== 路线 02：选平台算账 · 抽成与到手真相 (7张) ====================
+  // ==================== 路线 02：选平台算账 · 抽成与到手真相 (6张) ====================
   {
     id: "rec_98",
     file: "_98.jpg",
@@ -299,19 +260,6 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "视觉点击率极高的小红书/YouTube 封面风格！强烈推荐作为“算账路线”主力封面模板继续延展系列。"
   },
   {
-    id: "rec_169",
-    file: "_169.jpg",
-    title: "新人入行：成交后，你能留下多少？（黑板黄标 V2）",
-    routeId: "route_2",
-    topic: "抽成与实际到手算账",
-    lang: "中文",
-    style: "黑板手绘 + 人物强冲击",
-    isPrimary: false,
-    variantGroup: "keep_how_much_chalk_cn",
-    hook: "先算清楚，再做选择；选对伙伴，更踏实。",
-    copyIdea: "与 _151 仅标点细节微调（标题加了逗号），可保留主版使用。"
-  },
-  {
     id: "rec_117",
     file: "_117.jpg",
     title: "After One Deal Closes, How Much Do You Actually Keep?",
@@ -338,7 +286,7 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "Kenny 本人出镜的英文财务真相海报，适合 IG Reels 封面或 LinkedIn 帖子。"
   },
 
-  // ==================== 路线 03：AI 系统赋能 · 团队托底直招 (5张) ====================
+  // ==================== 路线 03：AI 系统赋能 · 团队托底直招 (3张) ====================
   {
     id: "rec_25",
     file: "_25.jpg",
@@ -368,7 +316,7 @@ window.RECRUITMENT_POSTERS = [
   {
     id: "rec_130",
     file: "_130.jpg",
-    title: "做地产，不用什么都自己扛 — Avision Home 经纪招募（主版）",
+    title: "做地产，不用什么都自己扛 — Avision Home 经纪招募",
     routeId: "route_3",
     topic: "团队托底情感共鸣直招",
     lang: "中文",
@@ -378,34 +326,8 @@ window.RECRUITMENT_POSTERS = [
     hook: "做地产久了，很多人看重的不只是培训，而是需要的时候，身后有人接得住。",
     copyIdea: "极强的情感共鸣！精准戳中单打独斗 2–5 年的老经纪痛点（有问题有人回、Deal 忙时有人配合、Marketing/行政支持、保留个人品牌）。"
   },
-  {
-    id: "rec_15",
-    file: "_15.jpg",
-    title: "做地产，不用什么都自己扛 — 经纪招募（版式 V2）",
-    routeId: "route_3",
-    topic: "团队托底情感共鸣直招",
-    lang: "中文",
-    style: "极简商务人物招募版",
-    isPrimary: false,
-    variantGroup: "dont_carry_alone",
-    hook: "适合新人与有经验经纪：有问题有人回应，Deal 忙时有人配合。",
-    copyIdea: "与 _130 同款微调版，适合不同平台轮换发布。"
-  },
-  {
-    id: "rec_3",
-    file: "_3.jpg",
-    title: "做地产，不用什么都自己扛 — 经纪招募（版式 V3）",
-    routeId: "route_3",
-    topic: "团队托底情感共鸣直招",
-    lang: "中文",
-    style: "极简商务人物招募版",
-    isPrimary: false,
-    variantGroup: "dont_carry_alone",
-    hook: "个人品牌可继续发展，身后有人接得住。",
-    copyIdea: "与 _130 同款微调版，可作为招募素材库备选。"
-  },
 
-  // ==================== 路线 04：Broker 实战带教 · 去新手味成长 (10张) ====================
+  // ==================== 路线 04：Broker 实战带教 · 去新手味成长 (6张) ====================
   {
     id: "rec_e3_58",
     file: "E3__58.jpg",
@@ -448,7 +370,7 @@ window.RECRUITMENT_POSTERS = [
   {
     id: "rec_144",
     file: "_144.jpg",
-    title: "地产新人常犯：我会劝新手，客户一来消息别急着秒回（主版）",
+    title: "地产新人常犯：我会劝新手，客户一来消息别急着秒回",
     routeId: "route_4",
     topic: "客户沟通与专业节奏",
     lang: "中文",
@@ -457,19 +379,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "dont_rush_reply_cn",
     hook: "先核对、再回复、别抢答、有跟进、有交代——慢一点，反而更稳。",
     copyIdea: "反常识金句（大家都在说要秒回，Broker 却劝你“先核对再回复”），极易引发新人共鸣和收藏。"
-  },
-  {
-    id: "rec_158",
-    file: "_158.jpg",
-    title: "地产新人常犯：别急着秒回，先核对再回复（版式 V2）",
-    routeId: "route_4",
-    topic: "客户沟通与专业节奏",
-    lang: "中文",
-    style: "人物实操建议海报",
-    isPrimary: false,
-    variantGroup: "dont_rush_reply_cn",
-    hook: "先想清楚，再开口——专业感从沟通开始。",
-    copyIdea: "与 _144 同系列微调版。"
   },
   {
     id: "rec_176",
@@ -500,7 +409,7 @@ window.RECRUITMENT_POSTERS = [
   {
     id: "rec_e3_198",
     file: "E3__198.jpg",
-    title: "New Agent? Go SHADOW. Learn. Grow.（主版）",
+    title: "New Agent? Go SHADOW. Learn. Grow.",
     routeId: "route_4",
     topic: "实战跟学 Shadow 体系",
     lang: "English",
@@ -509,32 +418,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "go_shadow_en",
     hook: "Real experience > classroom knowledge. Shadow Open House, Home Inspection, Showing, and Closing.",
     copyIdea: "直接展示 Avision 的实战带教文化，吸引渴望跟着老兵跑现场的新人经纪。"
-  },
-  {
-    id: "rec_239",
-    file: "_239.jpg",
-    title: "New Agent? Go SHADOW. Learn. Grow.（版式 V2）",
-    routeId: "route_4",
-    topic: "实战跟学 Shadow 体系",
-    lang: "English",
-    style: "英文四步成长海报",
-    isPrimary: false,
-    variantGroup: "go_shadow_en",
-    hook: "The more you observe today, the more confident you'll be tomorrow.",
-    copyIdea: "与 E3__198 同系列备选版。"
-  },
-  {
-    id: "rec_168",
-    file: "_168.jpg",
-    title: "New Agent? Go SHADOW. Learn. Grow.（版式 V3）",
-    routeId: "route_4",
-    topic: "实战跟学 Shadow 体系",
-    lang: "English",
-    style: "英文四步成长海报",
-    isPrimary: false,
-    variantGroup: "go_shadow_en",
-    hook: "See it. Ask why. Do it better.",
-    copyIdea: "与 E3__198 同系列备选版。"
   },
 
   // ==================== 路线 05：社媒获客 · 个人品牌与 RECO 合规 (6张) ====================
@@ -567,7 +450,7 @@ window.RECRUITMENT_POSTERS = [
   {
     id: "rec_61",
     file: "_61.jpg",
-    title: "经纪发个小红书，也算地产广告？很多 Agent 真不知道！（主版）",
+    title: "经纪发个小红书，也算地产广告？很多 Agent 真不知道！",
     routeId: "route_5",
     topic: "RECO 社媒广告合规",
     lang: "中文",
@@ -576,19 +459,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "reco_xhs_cn",
     hook: "推广房源、分享看房、晒成交、只说个人经验——哪些算 RECO 监管的地产广告？",
     copyIdea: "极强的话题性与专业权威感！很多经纪怕踩 RECO 罚单红线，由 Broker of Record 亲自科普合规，信任度直接拉满。"
-  },
-  {
-    id: "rec_5",
-    file: "_5.jpg",
-    title: "经纪发个小红书也算地产广告？（版式 V2）",
-    routeId: "route_5",
-    topic: "RECO 社媒广告合规",
-    lang: "中文",
-    style: "手机界面 + RECO 警示版",
-    isPrimary: false,
-    variantGroup: "reco_xhs_cn",
-    hook: "小红书看房笔记与 RECO 广告合规提醒。",
-    copyIdea: "与 _61 同系列微调版。"
   },
   {
     id: "rec_43",
@@ -603,25 +473,12 @@ window.RECRUITMENT_POSTERS = [
     hook: "Brokerage Identification? Permission to Post? Sold Price & Consent? AI Content Compliance?",
     copyIdea: "英文圈层非常稀缺的实用合规内容（尤其提到 AI Content Compliance），体现 Avision 前瞻性与合规护航能力。"
   },
-  {
-    id: "rec_16",
-    file: "_16.jpg",
-    title: "Is Your Instagram Post Real Estate Advertising? (V2)",
-    routeId: "route_5",
-    topic: "RECO 社媒广告合规",
-    lang: "English",
-    style: "英文 IG 界面合规图",
-    isPrimary: false,
-    variantGroup: "reco_ig_en",
-    hook: "Many agents don't realize their IG story or tour post counts as regulated advertising.",
-    copyIdea: "与 _43 同系列微调版。"
-  },
 
   // ==================== 路线 06：专业实力背书 · 服务体系与视觉标杆 (18张) ====================
   {
     id: "rec_135",
     file: "_135.jpg",
-    title: "房子一挂牌手机通知就没停过：全流程卖房服务（主版）",
+    title: "房子一挂牌手机通知就没停过：全流程卖房服务",
     routeId: "route_6",
     topic: "卖房服务 SOP 实力展示",
     lang: "中文",
@@ -632,22 +489,9 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "【注：客户端卖房获客图，亦可作招聘实力背书】展示 Avision 的创意策划能力与卖房 6 步全流程 SOP。"
   },
   {
-    id: "rec_170",
-    file: "_170.jpg",
-    title: "房子一挂牌手机通知就没停过（版式 V2）",
-    routeId: "route_6",
-    topic: "卖房服务 SOP 实力展示",
-    lang: "中文",
-    style: "手机锁屏通知创意风",
-    isPrimary: false,
-    variantGroup: "seller_notif_cn",
-    hook: "全流程卖房服务·让你更轻松（Toronto & GTA）。",
-    copyIdea: "与 _135 同系列微调版。"
-  },
-  {
     id: "rec_100",
     file: "_100.jpg",
-    title: "Your Home Is Listed, and the Notifications Never Stop (EN 主版)",
+    title: "Your Home Is Listed, and the Notifications Never Stop (EN)",
     routeId: "route_6",
     topic: "卖房服务 SOP 实力展示",
     lang: "English",
@@ -658,22 +502,9 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "英文卖房创意海报，向潜在经纪展示公司中英双语一致的高级设计产出。"
   },
   {
-    id: "rec_124",
-    file: "_124.jpg",
-    title: "Your Home Is Listed, and the Notifications Never Stop (EN V2)",
-    routeId: "route_6",
-    topic: "卖房服务 SOP 实力展示",
-    lang: "English",
-    style: "英文手机通知创意风",
-    isPrimary: false,
-    variantGroup: "seller_notif_en",
-    hook: "Real People. Real Results. Toronto & GTA.",
-    copyIdea: "与 _100 同系列微调版。"
-  },
-  {
     id: "rec_201",
     file: "_201.jpg",
-    title: "卖房，真的不用把自己搞得手忙脚乱（主版）",
+    title: "卖房，真的不用把自己搞得手忙脚乱",
     routeId: "route_6",
     topic: "品牌情绪价值与方法论",
     lang: "中文",
@@ -682,19 +513,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "seller_calm_cn",
     hook: "定价、整理、带看、反馈、谈判，每一步都有人帮你理顺。",
     copyIdea: "高端品牌感海报，适合展示公司内容调性与卖家服务主张。"
-  },
-  {
-    id: "rec_109",
-    file: "_109.jpg",
-    title: "卖房，真的不用把自己搞得手忙脚乱（版式 V2）",
-    routeId: "route_6",
-    topic: "品牌情绪价值与方法论",
-    lang: "中文",
-    style: "城市街景情绪海报",
-    isPrimary: false,
-    variantGroup: "seller_calm_cn",
-    hook: "Avision 更在意的，是根据房子实际情况把出售方向一步步整理清楚。",
-    copyIdea: "与 _201 同系列微调版。"
   },
   {
     id: "rec_105",
@@ -710,35 +528,9 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "极具震撼力的城市地标大屏视觉！招聘时展示可大幅提升品牌格局感（注：原图含个别细微文字排版，复用模板时可精修文字）。"
   },
   {
-    id: "rec_126",
-    file: "_126.jpg",
-    title: "卖房不等于噩梦（大屏版 V2）",
-    routeId: "route_6",
-    topic: "城市地标品牌视觉",
-    lang: "中文",
-    style: "Eaton Centre 户外大屏风",
-    isPrimary: false,
-    variantGroup: "seller_billboard_cn",
-    hook: "从定价、准备到谈判，Avision 帮你把卖房每一步理顺。",
-    copyIdea: "与 _105 同系列大屏文案微调版。"
-  },
-  {
-    id: "rec_115",
-    file: "_115.jpg",
-    title: "卖房不等于噩梦（大屏版 V3）",
-    routeId: "route_6",
-    topic: "城市地标品牌视觉",
-    lang: "中文",
-    style: "Eaton Centre 户外大屏风",
-    isPrimary: false,
-    variantGroup: "seller_billboard_cn",
-    hook: "定价合适吗？要装修吗？看房反馈怎么处理？",
-    copyIdea: "与 _105 同系列街景视角版。"
-  },
-  {
     id: "rec_149",
     file: "_149.jpg",
-    title: "买房时，经纪到底在忙什么？（5 大专业价值主版）",
+    title: "买房时，经纪到底在忙什么？（5 大专业价值）",
     routeId: "route_6",
     topic: "经纪职业价值背书",
     lang: "中文",
@@ -749,48 +541,9 @@ window.RECRUITMENT_POSTERS = [
     copyIdea: "双用途神图！既能发给买家体现经纪价值，也能用于招聘新人培训“优秀经纪的 5 项核心能力”。"
   },
   {
-    id: "rec_143",
-    file: "_143.jpg",
-    title: "买房时经纪到底在忙什么？（版式 V2）",
-    routeId: "route_6",
-    topic: "经纪职业价值背书",
-    lang: "中文",
-    style: "五步价值信息图",
-    isPrimary: false,
-    variantGroup: "buyer_agent_value",
-    hook: "经纪的价值不只是陪你看房，而是帮你把整段买房过程走得更清楚、更稳妥。",
-    copyIdea: "与 _149 同系列微调版。"
-  },
-  {
-    id: "rec_131",
-    file: "_131.jpg",
-    title: "买房时经纪到底在忙什么？（版式 V3）",
-    routeId: "route_6",
-    topic: "经纪职业价值背书",
-    lang: "中文",
-    style: "五步价值信息图",
-    isPrimary: false,
-    variantGroup: "buyer_agent_value",
-    hook: "先理顺目标 → 筛掉不合适房源 → 看房抓重点 → 出价谈判 → 成交跟进。",
-    copyIdea: "与 _149 同系列微调版。"
-  },
-  {
-    id: "rec_116",
-    file: "_116.jpg",
-    title: "买房时经纪到底在忙什么？（版式 V4）",
-    routeId: "route_6",
-    topic: "经纪职业价值背书",
-    lang: "中文",
-    style: "五步价值信息图",
-    isPrimary: false,
-    variantGroup: "buyer_agent_value",
-    hook: "买房不是只看几套房那么简单。",
-    copyIdea: "与 _149 同系列微调版。"
-  },
-  {
     id: "rec_142",
     file: "_142.jpg",
-    title: "Listing 表面写得很好看，但我实际看房还会确认这 4 件事（主版）",
+    title: "Listing 表面写得很好看，但我实际看房还会确认这 4 件事",
     routeId: "route_6",
     topic: "看房专业度实战示范",
     lang: "中文",
@@ -799,19 +552,6 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "viewing_4_things_cn",
     hook: "1. 照片没拍出的采光噪音 2. 空间动线 3. 装修细节与地下室 4. 街道邻房与停车。",
     copyIdea: "既可做新人看房培训教材，也可作为经纪个人专业度示范模板。"
-  },
-  {
-    id: "rec_83",
-    file: "_83.jpg",
-    title: "Listing 表面很好看，实际看房必确认这 4 件事（版式 V2）",
-    routeId: "route_6",
-    topic: "看房专业度实战示范",
-    lang: "中文",
-    style: "四宫格看房干货图",
-    isPrimary: false,
-    variantGroup: "viewing_4_things_cn",
-    hook: "不止看图片，多看一层，才更了解一套房。",
-    copyIdea: "与 _142 同系列微调版。"
   },
   {
     id: "rec_177",
@@ -838,18 +578,5 @@ window.RECRUITMENT_POSTERS = [
     variantGroup: "listing_sample_norton",
     hook: "向潜在经纪展示：加入 Avision，普通租盘也能做出高级杂志感海报。",
     copyIdea: "【注：房源推广示例图】招聘沟通时拿给经纪看“这就是公司能帮你做的房源营销视觉”。"
-  },
-  {
-    id: "rec_85",
-    file: "_85.jpg",
-    title: "房源海报视觉标杆：北约克 1 房公寓招租（版式 V2）",
-    routeId: "route_6",
-    topic: "公司房源出图水准示例",
-    lang: "中文",
-    style: "现代杂志风租盘海报",
-    isPrimary: false,
-    variantGroup: "listing_sample_norton",
-    hook: "北约克 Yonge/Norton 1 房公寓租盘推广海报示例。",
-    copyIdea: "与 _82 同系列微调版。"
   }
 ];
