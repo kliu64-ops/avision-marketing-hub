@@ -672,9 +672,14 @@ const state = {
   weeklyIds: [1, 2, 3, 4, 5, 6],
   weeklyPage: 1,
 
-  holidayTheme: "christmas", // christmas | lunar | rate_cut | buyer_tips
+  holidayTheme: "christmas", // christmas | lunar | rate_cut | buyer_tips | rental_guide
   holidayTitle: "MERRY CHRISTMAS\n& HAPPY NEW YEAR",
   holidayBody: "感谢您过去一年对 Avision Home 的信任与支持。\n新的一年，我们将继续为您提供最专业的大多伦多买卖与租赁服务。",
+  rentalAudience: "official", // official | landlord | tenant
+  rentalTitle: "Avision Home · 租赁 9 大服务指南",
+  rentalSubtitle: "帮您找幸福栖息地 · 大多伦多专业租赁全流程护航",
+  rentalPill: "我们可以为您提供……",
+  rentalItems: "广泛客源基础：拥有广泛的客户网络和资源，能够迅速找到适合的租户或房源，为你提供更多选择\n社区建议：能够提供关于不同社区的建议和比较，帮助你选择适合的居住区域，考虑到你的需求和偏好\n法律和合同：了解租房过程中的法律要求和合同的内容。可以帮助你了解合同条款，确保你的权益得到保护。\n问题解决：如果在租房过程中遇到任何问题，例如房屋维修、租客权利等，专家能够提供帮助和解决方案\n谈判技巧：具备谈判租金和租约条件的技能，可以帮助你争取到合理的租金和灵活的租约条款\n正确定价：专家能够准确评估市场租金，确保你不会支付过高的租金，同时也不会错失优质租房机会\n租户筛选：有能力进行租户背景调查和筛选，以确保你的房产租给信誉良好、可靠的租户，减少出租风险\n全周在线服务：专家能够全周七天在线提供服务，包括快速响应、安排看房和处理紧急情况等，保证租房过程的顺利进行\n全面覆盖服务：无论是在租房市场的哪个阶段，专家能够提供全面覆盖的服务，从寻找房源、协商租约到租房管理和维护，确保你的租房经验无忧无虑。",
 
   preconName: "SEATON PHASE 2",
   preconDev: "Brookfield Residential",
@@ -794,6 +799,10 @@ function pushUndo() {
     weeklySub: state.weeklySub,
     holidayTitle: state.holidayTitle,
     holidayBody: state.holidayBody,
+    rentalTitle: state.rentalTitle,
+    rentalSubtitle: state.rentalSubtitle,
+    rentalPill: state.rentalPill,
+    rentalItems: state.rentalItems,
     preconName: state.preconName,
     preconPrice: state.preconPrice,
     preconIncentives: state.preconIncentives,
@@ -4920,6 +4929,9 @@ async function renderWeeklyPicks(canvas, agent, cw) {
 
 // 3. Holiday & Real Estate Tips Poster
 async function renderHolidayPoster(canvas, agent, cw) {
+  if (state.holidayTheme === "rental_guide") {
+    return renderRentalGuidePoster(canvas, agent, cw);
+  }
   const W = 1200, H = 1500;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -4948,6 +4960,213 @@ async function renderHolidayPoster(canvas, agent, cw) {
   ctx.font = "500 24px -apple-system, sans-serif"; ctx.fillStyle = "#cbd5e1";
   ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, W / 2, 1335);
   ctx.textAlign = "left";
+}
+
+// 3b. Rental 9-Service Guide Infographic (from 租房指南.png)
+async function renderRentalGuidePoster(canvas, agent, cw) {
+  const W = 1200, H = 1660;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const isWhite = cw.primary === "#ffffff";
+  const accentDark = isWhite ? "#112041" : cw.primary;
+  const gold = "#facc15";
+
+  ctx.fillStyle = isWhite ? "#F4F6FA" : cw.primary;
+  ctx.fillRect(0, 0, W, H);
+
+  if (isWhite) {
+    ctx.fillStyle = "#112041";
+    ctx.fillRect(0, 0, W, 12);
+    drawHalftoneWave(ctx, 0, 12, W, 260, "#112041", 0.05);
+  } else {
+    drawHalftoneWave(ctx, 0, 0, W, 280, gold, 0.13);
+  }
+
+  // Header: Logo + Pill Badge + Title + Subtitle
+  const logo = getTintedLogo(isWhite ? "#112041" : "#ffffff");
+  if (logo) {
+    const lh = 66, lw = (logo.width / logo.height) * lh;
+    ctx.drawImage(logo, 56, 44, lw, lh);
+  }
+
+  const pillText = (state.rentalPill || "我们可以为您提供……").trim();
+  ctx.font = "800 22px -apple-system, 'PingFang SC', sans-serif";
+  const pillW = Math.max(250, Math.min(420, ctx.measureText(pillText).width + 56));
+  const pillX = W - 56 - pillW, pillY = 52;
+  ctx.save();
+  roundRectPath(ctx, pillX, pillY, pillW, 48, 24);
+  ctx.fillStyle = isWhite ? "#112041" : gold;
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = isWhite ? "#ffffff" : "#112041";
+  ctx.textAlign = "center";
+  ctx.fillText(pillText, pillX + pillW / 2, pillY + 32);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = isWhite ? "#112041" : "#ffffff";
+  ctx.font = "900 48px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText((state.rentalTitle || "Avision Home · 租赁 9 大服务指南").slice(0, 26), 56, 178);
+
+  ctx.fillStyle = isWhite ? "#475569" : "#e2e8f0";
+  ctx.font = "600 25px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText((state.rentalSubtitle || "帮您找幸福栖息地 · 大多伦多专业租赁全流程护航").slice(0, 42), 56, 226);
+
+  // Parse 9 items
+  const defaultTitles = ["广泛客源基础", "社区建议", "法律和合同", "问题解决", "谈判技巧", "正确定价", "租户筛选", "全周在线服务", "全面覆盖服务"];
+  const rawLines = (state.rentalItems || "").split("\n").map(s => s.trim()).filter(Boolean);
+  const items = Array.from({ length: 9 }, (_, idx) => {
+    const ln = rawLines[idx] || "";
+    const sepIdx = ln.search(/[：:]/);
+    if (sepIdx > 0 && sepIdx < 16) {
+      return { title: ln.slice(0, sepIdx).trim(), desc: ln.slice(sepIdx + 1).trim() };
+    }
+    return { title: defaultTitles[idx], desc: ln || "专业经纪团队全程为您提供一对一租赁支持。" };
+  });
+
+  function wrapLines(text, maxW) {
+    const lines = [];
+    let cur = "";
+    for (const ch of text) {
+      if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  // Grid 1..8 (2 columns x 4 rows)
+  const marginX = 56, gapX = 28, colW = (W - marginX * 2 - gapX) / 2;
+  const rowY0 = 268, cardH = 216, gapY = 22;
+
+  for (let i = 0; i < 8; i++) {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const cx = marginX + col * (colW + gapX);
+    const cy = rowY0 + row * (cardH + gapY);
+
+    ctx.save();
+    roundRectPath(ctx, cx, cy, colW, cardH, 20);
+    ctx.fillStyle = isWhite ? "#ffffff" : "rgba(255,255,255,0.97)";
+    ctx.shadowColor = "rgba(15,23,42,0.10)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, cx, cy, colW, cardH, 20);
+    ctx.strokeStyle = isWhite ? "#cbd5e1" : "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Number badge
+    const numStr = String(i + 1).padStart(2, "0");
+    ctx.save();
+    roundRectPath(ctx, cx + 22, cy + 20, 48, 48, 13);
+    ctx.fillStyle = accentDark;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = gold;
+    ctx.font = "900 22px -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(numStr, cx + 46, cy + 52);
+
+    // Card Title
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#112041";
+    ctx.font = "800 27px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText(items[i].title.slice(0, 14), cx + 84, cy + 54);
+
+    // Subtle divider
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(cx + 22, cy + 82, colW - 44, 2);
+    ctx.fillStyle = gold;
+    ctx.fillRect(cx + 22, cy + 82, 64, 2);
+
+    // Body text
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 20px -apple-system, 'PingFang SC', sans-serif";
+    const lines = wrapLines(items[i].desc, colW - 44).slice(0, 4);
+    lines.forEach((ln, li) => {
+      ctx.fillText(ln, cx + 22, cy + 116 + li * 29);
+    });
+  }
+
+  // Card 9: Full-width culminating feature card
+  const c9Y = rowY0 + 4 * (cardH + gapY); // 268 + 4*238 = 1220
+  const c9W = W - marginX * 2, c9H = 188;
+  ctx.save();
+  roundRectPath(ctx, marginX, c9Y, c9W, c9H, 22);
+  ctx.fillStyle = "#FFFDF5";
+  ctx.shadowColor = "rgba(15,23,42,0.14)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRectPath(ctx, marginX, c9Y, c9W, c9H, 22);
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Badge 09
+  ctx.save();
+  roundRectPath(ctx, marginX + 26, c9Y + 26, 54, 54, 15);
+  ctx.fillStyle = accentDark;
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = gold;
+  ctx.font = "900 24px -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("09", marginX + 53, c9Y + 62);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#112041";
+  ctx.font = "900 29px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(items[8].title.slice(0, 18), marginX + 96, c9Y + 62);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "500 21px -apple-system, 'PingFang SC', sans-serif";
+  wrapLines(items[8].desc, c9W - 124).slice(0, 3).forEach((ln, li) => {
+    ctx.fillText(ln, marginX + 96, c9Y + 104 + li * 31);
+  });
+
+  // Footer Bar
+  const footerY = 1440, footerH = H - footerY;
+  ctx.fillStyle = isWhite ? "#112041" : "rgba(0,0,0,0.32)";
+  ctx.fillRect(0, footerY, W, footerH);
+
+  let infoX = 56;
+  if (state.socialShowAvatar) {
+    await drawAgentCircleAvatar(ctx, agent, 122, footerY + 110, 56, accentDark);
+    infoX = 204;
+  }
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 30px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`${agent.name}  ·  ${agent.title}`, infoX, footerY + 66);
+
+  ctx.fillStyle = gold;
+  ctx.font = "700 22px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`Tel: ${agent.phone}   ·   WeChat: ${agent.wechat || "-"}`, infoX, footerY + 106);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "500 20px -apple-system, sans-serif";
+  ctx.fillText(`www.avisionhome.com   ·   @avisionhome   ·   ${OFFICE.tel}`, infoX, footerY + 144);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 18px -apple-system, sans-serif";
+  ctx.fillText(`${OFFICE.company}   ·   ${OFFICE.address}`, infoX, footerY + 178);
+
+  drawQR(ctx, "https://www.avisionhome.com", W - 196, footerY + 42, 136);
 }
 
 // 4. Pre-Construction VIP Poster
@@ -8567,7 +8786,7 @@ const RECRUIT_ACHIEVEMENTS = [
   { num: "05", title: "TRAINING THAT STICKS", desc: "每周基于真实交易的案例诊所（Weekly Clinics），搭配首单 1 对 1 实战护航。" }
 ];
 
-const COMPANY_2025_CHAPTERS = [
+const COMPANY_2027_CHAPTERS = [
   {
     part: "PART 01",
     title: "公司简介",
@@ -8645,7 +8864,7 @@ const COMPANY_2025_CHAPTERS = [
     part: "PART 07",
     title: "未来愿景",
     enTitle: "FUTURE VISION",
-    subtitle: "拓展新版图 · 深耕 AI 地产科技 · 打造顶尖团队",
+    subtitle: "2027 战略版图 · AI 地产科技 · 打造顶尖团队",
     lead: "持续投入技术研发与人才梯队建设，引领大多伦多新一代科技赋能型地产经纪公司的发展方向。",
     cards: [
       { head: "01 市场扩展计划", body: "稳步进入更多潜力区域与细分蓝海市场，拓展国际买家与多元化高净值客户群体。" },
@@ -8657,12 +8876,12 @@ const COMPANY_2025_CHAPTERS = [
     part: "PART 08",
     title: "总结与号召",
     enTitle: "JOIN AVISION HOME",
-    subtitle: "携手共创辉煌未来 · 欢迎预约咖啡约谈",
+    subtitle: "2027 启航换道 · 欢迎预约 1 对 1 咖啡约谈",
     lead: "无论您是正在考牌/刚入行的新人，还是寻求系统赋能与更好发展空间的资深经纪，Avision Home 都为您提供坚实平台。",
     cards: [
       { head: "我们的承诺 · Our Promise", body: "坚持专业、高效、无缝的服务体验，关注每一个交易细节，让客户在置业与售房全程安心无忧。" },
       { head: "核心竞争优势 · Why Clients Choose Us", body: "专业能力、创新技术与客户至上的服务理念，确保每位客户获得量身定制的卓越交付。" },
-      { head: "加入我们 · Join Our Team", body: "100% 灵活分佣方案 + 1 对 1 导师辅导 + 内部营销团队 + 白金楼花通道，立即联系我们开启新篇章。" }
+      { head: "加入我们 · Join Our Team", body: "2027 年度招募开放：100% 灵活分佣方案 + 1 对 1 导师辅导 + 内部 AI 营销中心 + 白金楼花通道，欢迎预约咖啡私聊。" }
     ]
   }
 ];
@@ -8676,12 +8895,12 @@ async function renderRecruitingStudio(canvas, agent, cw) {
   const gold = "#b8964e";
 
   if (state.recruitTplMode === "deck") {
-    // 16:9 2025 Company Introduction & Recruiting Deck (8 Chapters)
+    // 16:9 2027 Company Introduction & Recruiting Deck (8 Chapters)
     const W = 1600, H = 900;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
     const chIdx = Math.max(0, Math.min(7, (state.recruitDeckPage || 1) - 1));
-    const ch = COMPANY_2025_CHAPTERS[chIdx];
+    const ch = COMPANY_2027_CHAPTERS[chIdx];
 
     ctx.fillStyle = "#f8fafc";
     ctx.fillRect(0, 0, W, H);
@@ -8722,12 +8941,11 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     for (let i = 0; i < 8; i++) {
       ctx.fillStyle = i === chIdx ? "#facc15" : "rgba(255,255,255,0.28)";
       ctx.beginPath();
-      ctx.arc(58 + i * 24, H - 56, i === chIdx ? 7 : 5, 0, Math.PI * 2);
+      ctx.arc(54 + i * 21, H - 56, i === chIdx ? 7 : 5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = "rgba(255,255,255,0.82)";
-    ctx.font = "700 18px 'Montserrat', sans-serif";
-    ctx.fillText(`AVISION HOME 2025  ·  ${chIdx + 1} / 8`, 270, H - 50);
+    drawFittedText(ctx, `AVISION HOME 2027  ·  ${chIdx + 1} / 8`, 240, H - 50, sideW - 268, sz => `700 ${sz}px 'Montserrat', sans-serif`, 17, 13);
 
     // Right Content Area
     const rx = sideW + 52;
@@ -9001,7 +9219,7 @@ window.downloadRecruitingPDF = async function () {
   const blob = buildMultiPagePdfFromJpegs(pages);
   const url = URL.createObjectURL(blob);
   const fname = isDeck
-    ? `Avision_2025_Company_Brochure_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`
+    ? `Avision_2027_Company_Brochure_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`
     : `Avision_Recruiting_Flyer_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`;
   const a = document.createElement("a");
   a.download = fname;
@@ -9168,18 +9386,42 @@ function renderDrawerContent() {
     `;
   }
   if (state.mktSub === "holiday") {
+    const isRental = state.holidayTheme === "rental_guide";
     return `
       <div class="drawer-heading">🎉 节日 / 干货模板</div>
       <div class="fg"><label>主题预设</label>
-        <select class="inp" onchange="state.holidayTheme=this.value; if(this.value==='lunar'){state.holidayTitle='HAPPY LUNAR\nNEW YEAR';}else if(this.value==='rate_cut'){state.holidayTitle='BANK OF CANADA\nRATE UPDATE';}else if(this.value==='buyer_tips'){state.holidayTitle='5 TIPS FOR\nGTA BUYERS';}else{state.holidayTitle='MERRY CHRISTMAS\n& HAPPY NEW YEAR';} renderApp();">
+        <select class="inp" onchange="state.holidayTheme=this.value; if(this.value==='lunar'){state.holidayTitle='HAPPY LUNAR\\nNEW YEAR';}else if(this.value==='rate_cut'){state.holidayTitle='BANK OF CANADA\\nRATE UPDATE';}else if(this.value==='buyer_tips'){state.holidayTitle='5 TIPS FOR\\nGTA BUYERS';}else if(this.value==='christmas'){state.holidayTitle='MERRY CHRISTMAS\\n& HAPPY NEW YEAR';} renderApp();">
           <option value="christmas" ${state.holidayTheme === "christmas" ? "selected" : ""}>🎄 圣诞 & 新年问候</option>
           <option value="lunar" ${state.holidayTheme === "lunar" ? "selected" : ""}>🧧 农历新年祝福</option>
           <option value="rate_cut" ${state.holidayTheme === "rate_cut" ? "selected" : ""}>🏦 央行利率速递</option>
           <option value="buyer_tips" ${state.holidayTheme === "buyer_tips" ? "selected" : ""}>💡 买家置业干货</option>
+          <option value="rental_guide" ${isRental ? "selected" : ""}>🏠 租赁 9 大服务指南（官方干货图）</option>
         </select>
       </div>
-      <div class="fg"><label>大标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.holidayTitle=this.value; renderActiveStudioCanvas();">${state.holidayTitle}</textarea></div>
-      <div class="fg"><label>正文内容</label><textarea class="inp" style="min-height:110px;" onfocus="pushUndo()" oninput="state.holidayBody=this.value; renderActiveStudioCanvas();">${state.holidayBody}</textarea></div>
+      ${isRental ? `
+        <div class="fg"><label>受众视角</label>
+          <select class="inp" onchange="state.rentalAudience=this.value; if(this.value==='landlord'){state.rentalTitle='Avision Home · 房东委托 9 大保障';state.rentalSubtitle='帮您严选优质租客 · 专业定价与租约管理';state.rentalPill='我们为房东提供……';}else if(this.value==='tenant'){state.rentalTitle='Avision Home · 租客找房 9 大护航';state.rentalSubtitle='帮您找幸福栖息地 · 安心签约不踩坑';state.rentalPill='我们为租客提供……';}else{state.rentalTitle='Avision Home · 租赁 9 大服务指南';state.rentalSubtitle='帮您找幸福栖息地 · 大多伦多专业租赁全流程护航';state.rentalPill='我们可以为您提供……';} renderApp();">
+            <option value="official" ${state.rentalAudience === "official" ? "selected" : ""}>★ 官方原版（房东 / 租客通用）</option>
+            <option value="landlord" ${state.rentalAudience === "landlord" ? "selected" : ""}>🔑 房东招租委托版</option>
+            <option value="tenant" ${state.rentalAudience === "tenant" ? "selected" : ""}>🧳 租客安心找房版</option>
+          </select>
+        </div>
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.posterColorway === k ? "active" : ""}" onclick="state.posterColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
+        </div>
+        <div class="fg"><label>顶部胶囊标签</label><input class="inp" value="${state.rentalPill}" onfocus="pushUndo()" oninput="state.rentalPill=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>主标题</label><input class="inp" value="${state.rentalTitle}" onfocus="pushUndo()" oninput="state.rentalTitle=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>副标题</label><input class="inp" value="${state.rentalSubtitle}" onfocus="pushUndo()" oninput="state.rentalSubtitle=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>9 大服务条目（每行一条：标题：说明）</label>
+          <textarea class="inp" style="min-height:190px;font-size:0.78rem;line-height:1.45;" onfocus="pushUndo()" oninput="state.rentalItems=this.value; renderActiveStudioCanvas();">${state.rentalItems}</textarea>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="state.rentalAudience='official';state.rentalTitle='Avision Home · 租赁 9 大服务指南';state.rentalSubtitle='帮您找幸福栖息地 · 大多伦多专业租赁全流程护航';state.rentalPill='我们可以为您提供……';state.rentalItems='广泛客源基础：拥有广泛的客户网络和资源，能够迅速找到适合的租户或房源，为你提供更多选择\\n社区建议：能够提供关于不同社区的建议和比较，帮助你选择适合的居住区域，考虑到你的需求和偏好\\n法律和合同：了解租房过程中的法律要求和合同的内容。可以帮助你了解合同条款，确保你的权益得到保护。\\n问题解决：如果在租房过程中遇到任何问题，例如房屋维修、租客权利等，专家能够提供帮助和解决方案\\n谈判技巧：具备谈判租金和租约条件的技能，可以帮助你争取到合理的租金和灵活的租约条款\\n正确定价：专家能够准确评估市场租金，确保你不会支付过高的租金，同时也不会错失优质租房机会\\n租户筛选：有能力进行租户背景调查和筛选，以确保你的房产租给信誉良好、可靠的租户，减少出租风险\\n全周在线服务：专家能够全周七天在线提供服务，包括快速响应、安排看房和处理紧急情况等，保证租房过程的顺利进行\\n全面覆盖服务：无论是在租房市场的哪个阶段，专家能够提供全面覆盖的服务，从寻找房源、协商租约到租房管理和维护，确保你的租房经验无忧无虑。';renderApp();">恢复官方 9 大服务原版</button>
+      ` : `
+        <div class="fg"><label>大标题</label><textarea class="inp" onfocus="pushUndo()" oninput="state.holidayTitle=this.value; renderActiveStudioCanvas();">${state.holidayTitle}</textarea></div>
+        <div class="fg"><label>正文内容</label><textarea class="inp" style="min-height:110px;" onfocus="pushUndo()" oninput="state.holidayBody=this.value; renderActiveStudioCanvas();">${state.holidayBody}</textarea></div>
+      `}
     `;
   }
   if (state.mktSub === "precon") {
@@ -9296,16 +9538,16 @@ function renderDrawerContent() {
   if (state.mktSub === "recruiting") {
     const isDeck = state.recruitTplMode === "deck";
     return `
-      <div class="drawer-heading">🤝 招募传单 & 2025 公司简介册</div>
+      <div class="drawer-heading">🤝 招募传单 & 2027 公司简介册</div>
       <div class="fg"><label>模板类型</label>
         <div class="colorway-pills">
           <button class="color-pill ${!isDeck ? "active" : ""}" onclick="state.recruitTplMode='flyer'; renderApp();">📄 Recruiting 招募传单 (2页)</button>
-          <button class="color-pill ${isDeck ? "active" : ""}" onclick="state.recruitTplMode='deck'; renderApp();">📘 2025 公司简介册 (8页)</button>
+          <button class="color-pill ${isDeck ? "active" : ""}" onclick="state.recruitTplMode='deck'; renderApp();">📘 2027 公司简介册 (8页)</button>
         </div>
       </div>
       <div class="fg"><label>${isDeck ? "章节导航 (8 大章节)" : "正反面切换"}</label>
         <div class="colorway-pills">
-          ${isDeck ? COMPANY_2025_CHAPTERS.map((ch, idx) => `
+          ${isDeck ? COMPANY_2027_CHAPTERS.map((ch, idx) => `
             <button class="color-pill ${(state.recruitDeckPage || 1) === idx + 1 ? "active" : ""}" onclick="state.recruitDeckPage=${idx + 1}; renderApp();">${idx + 1}. ${ch.title}</button>
           `).join("") : `
             <button class="color-pill ${(state.recruitFlyerPage || 1) === 1 ? "active" : ""}" onclick="state.recruitFlyerPage=1; renderApp();">正面 · 6大核心支持</button>
