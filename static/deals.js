@@ -1,5 +1,6 @@
 // =====================================================================
 // AVISION HOME REALTY INC. — Deals 交单与档案管理中心 (Deal Desk Hub)
+// Upgraded with Official 4-Track Ontario/RECO/OREA Transaction Checklists
 // =====================================================================
 (function () {
   const STORAGE_DEALS_KEY = "avision_mkt_deals_v1";
@@ -15,38 +16,242 @@
     { id: "closed", label: "🏁 已结案", color: "#334155", bg: "#f1f5f9" }
   ];
 
+  // Exact 4-track transaction types from Documents Requirement for Transactions (Rev 04.2024)
   const DEAL_TYPES = [
-    { id: "sale", label: "买卖 Sale" },
-    { id: "lease", label: "租赁 Lease" },
-    { id: "precon", label: "楼花 Pre-Con" },
-    { id: "assignment", label: "楼花转让 Assignment" }
+    {
+      id: "listing_step1",
+      label: "A-1. Listing 挂牌上市 (Step 1)",
+      shortLabel: "Listing Step 1",
+      deadlineNote: "⏰ 挂上 MLS 后 24 小时内必须提交 Head Office，否则无法预约看房（3 次催交未果将暂停挂牌，2 周后终止）。"
+    },
+    {
+      id: "listing_step2",
+      label: "A-2. Listing 成交/条件成交 (Step 2)",
+      shortLabel: "Listing Step 2",
+      deadlineNote: "⏰ Sold 或 Sold Conditional 后 24 小时内提交（租约成交请选 C. Lease）。律师确认交房后 3–6 个工作日结算佣金。"
+    },
+    {
+      id: "coop_sale",
+      label: "B. Co-op 买方/商业买卖",
+      shortLabel: "Co-op Sale",
+      deadlineNote: "⏰ Offer 被接受（Accepted）后必须立即提交给公司 Deal Department（适用于 Resale / Commercial Sale）。"
+    },
+    {
+      id: "lease",
+      label: "C. Lease 租赁交易",
+      shortLabel: "Lease 租赁",
+      deadlineNote: "⏰ 租约被接受（Accepted）后立即提交；Residential Tenancy Agreement 由 Listing 方准备；定金超 $10K 须交 OREA 635 & 630/631。"
+    },
+    {
+      id: "precon",
+      label: "D. Pre-Construction 楼花新房",
+      shortLabel: "Pre-Con 楼花",
+      deadlineNote: "⏰ 冷静期（Rescission Period）结束后、合同正式生效即刻提交给公司 Deal Department。"
+    }
   ];
+
+  // Legacy type fallback mapping for any previously saved deals
+  function normalizeDealType(t) {
+    if (DEAL_TYPES.some(x => x.id === t)) return t;
+    if (t === "sale") return "coop_sale";
+    if (t === "assignment") return "listing_step2";
+    return "coop_sale";
+  }
 
   const DEAL_SIDES = [
-    { id: "buyer", label: "买方 / 租客方 (Co-op)" },
     { id: "seller", label: "卖方 / 房东方 (Listing)" },
-    { id: "dual", label: "双边代理 (Multiple)" }
+    { id: "buyer", label: "买方 / 租客方 (Co-op)" },
+    { id: "dual", label: "双边代理 (Multiple Rep)" },
+    { id: "srp", label: "含自理方 (SRP)" }
   ];
 
-  const DEAL_DOC_CATEGORIES = [
-    { id: "trade_sheet", label: "Trade Record / Deal Sheet", required: true, keywords: ["trade", "deal sheet", "deal_sheet", "trs", "record sheet", "交单", "交易表"] },
-    { id: "aps_lease", label: "APS 买卖合同 / Form 400 租约", required: true, keywords: ["aps", "agreement", "form 100", "form100", "100", "101", "form 400", "form400", "400", "lease", "offer", "purchase", "sale", "合同", "租约"] },
-    { id: "coop_rep", label: "Confirmation of Co-op (Form 320/325)", required: true, keywords: ["320", "325", "coop", "co-op", "cooperation", "confirmation", "确认书"] },
-    { id: "rep_agmt", label: "Listing / Buyer Rep Agreement (BRA/LRA)", required: true, keywords: ["bra", "lra", "form 200", "200", "form 300", "300", "listing agreement", "buyer rep", "representation", "委托"] },
-    { id: "reco_guide", label: "RECO Info Guide / Disclosure", required: true, keywords: ["reco", "810", "wwr", "working with", "info guide", "disclosure", "指南"] },
-    { id: "fintrac", label: "FINTRAC 身份核验与资金表", required: true, keywords: ["fintrac", "630", "635", "receipt of funds", "passport", "driver", "licence", "license", "id_", "_id", "身份", "护照", "驾照"] },
-    { id: "deposit", label: "定金支票 / 汇款凭证 (Deposit)", required: true, keywords: ["deposit", "cheque", "check", "wire", "bank draft", "draft", "receipt", "定金", "支票", "汇款"] },
-    { id: "mls_sched", label: "MLS 房源表 / Waiver / Amendment / 信用材料", required: false, keywords: ["mls", "schedule", "waiver", "123", "120", "124", "amend", "notice", "fulfillment", "status", "credit", "equifax", "employment", "paystub", "租客资料"] },
-    { id: "other", label: "其他补充文件 (Other)", required: false, keywords: [] }
-  ];
+  // Master catalog of all OREA / RECO / Office documents
+  const DOC_CATALOG = {
+    reco_guide: {
+      id: "reco_guide",
+      label: "RECO Information Guide (住宅/商业)",
+      keywords: ["reco", "info guide", "information guide", "wwr", "working with", "810"]
+    },
+    showing_inst: {
+      id: "showing_inst",
+      label: "Showing Instructions (BrokerBay Form)",
+      keywords: ["showing", "brokerbay", "broker bay", "看房指示"]
+    },
+    listing_agmt: {
+      id: "listing_agmt",
+      label: "Listing Agreement (200/210/271/272/520/525/530/593-595)",
+      keywords: ["listing agreement", "form 200", "200", "form 210", "210", "form 271", "271", "form 272", "272", "520", "525", "530", "593", "594", "595", "挂牌协议"]
+    },
+    mls_data_form: {
+      id: "mls_data_form",
+      label: "MLS Data Form (290/291/292/296/590/592)",
+      keywords: ["data form", "mls data", "290", "291", "292", "296", "590", "592"]
+    },
+    fintrac_id: {
+      id: "fintrac_id",
+      label: "FINTRAC 身份核验 (OREA 630 个人 / 631 公司+注册证)",
+      keywords: ["fintrac", "630", "631", "individual identification", "corporation identification", "certificate of corp", "business reg"]
+    },
+    client_id: {
+      id: "client_id",
+      label: "客户证件复印件 Photo Copy of Client's ID",
+      keywords: ["passport", "driver", "licence", "license", "photo id", "client id", "id_", "_id", "护照", "驾照", "身份证"]
+    },
+    fintrac_funds: {
+      id: "fintrac_funds",
+      label: "FINTRAC 资金来源表 (Receipt of Funds · OREA 635)",
+      keywords: ["635", "receipt of funds", "funds record", "资金表"]
+    },
+    sale_report: {
+      id: "sale_report",
+      label: "Sale / Sales Report (Office Form 交单表)",
+      keywords: ["sale report", "sales report", "trade record", "deal sheet", "trs", "office form", "交单表"]
+    },
+    mls_copy: {
+      id: "mls_copy",
+      label: "Copy of MLS Listing (独家挂牌除外)",
+      keywords: ["mls listing", "mls sheet", "mls_", "_mls", "mls"]
+    },
+    form_801: {
+      id: "form_801",
+      label: "Offer Summary (Form 801 · 留存全部收到的 Offer)",
+      keywords: ["801", "offer summary"]
+    },
+    aps_resale: {
+      id: "aps_resale",
+      label: "Agreement of Purchase & Sale (100/101/111/145/150/500/502)",
+      keywords: ["aps", "agreement of purchase", "form 100", "100", "101", "111", "145", "150", "500", "502", "assignment", "purchase", "offer", "买卖合同"]
+    },
+    coop_320: {
+      id: "coop_320",
+      label: "Confirmation of Co-operation (Form 320)",
+      keywords: ["320", "confirmation of co", "co-op", "coop", "cooperation"]
+    },
+    coop_324: {
+      id: "coop_324",
+      label: "Confirmation of Co-operation 租赁 (Form 324)",
+      keywords: ["324", "tenant/landlord"]
+    },
+    bra: {
+      id: "bra",
+      label: "Buyer Representation Agreement (300/371/540/596)",
+      keywords: ["bra", "buyer rep", "buyer representation", "300", "371", "540", "596"]
+    },
+    tra: {
+      id: "tra",
+      label: "Tenant Representation Agreement (346/372/546/597)",
+      keywords: ["tra", "tenant rep", "tenant representation", "346", "372", "546", "597"]
+    },
+    lease_agmt: {
+      id: "lease_agmt",
+      label: "Agreement to Lease (400 住宅 / 501 商业 / 515 转租)",
+      keywords: ["agreement to lease", "form 400", "400", "501", "515", "sub-lease", "sublease", "租约"]
+    },
+    ontario_lease: {
+      id: "ontario_lease",
+      label: "Residential Tenancy Agreement (安省标准租约 · Listing方准备)",
+      keywords: ["tenancy", "standard lease", "rta", "residential tenancy", "安省租约"]
+    },
+    deposit_receipt: {
+      id: "deposit_receipt",
+      label: "Deposit Cheque Copy / Official Deposit Receipt 定金凭证",
+      keywords: ["deposit", "cheque", "check", "bank draft", "draft", "wire", "receipt", "定金", "支票"]
+    },
+    precon_aps: {
+      id: "precon_aps",
+      label: "Builder Agreement of Purchase & Sale (楼花买卖合同)",
+      keywords: ["builder aps", "precon", "pre-con", "aps", "purchase", "agreement", "楼花合同"]
+    },
+    precon_mortgage_chq: {
+      id: "precon_mortgage_chq",
+      label: "Mortgage Pre-Approval & Post-Dated Cheques Copy",
+      keywords: ["mortgage", "pre-approval", "preapproval", "post-dated", "posted check", "posted cheque", "贷款预批"]
+    },
+    builder_coop: {
+      id: "builder_coop",
+      label: "Builder Co-op Form / Referral Form 641 / Worksheet",
+      keywords: ["builder coop", "builder co-op", "641", "referral", "worksheet"]
+    },
+    builder_consent: {
+      id: "builder_consent",
+      label: "Builder Consent (仅楼花转让 Assignment 必备)",
+      keywords: ["builder consent", "consent", "开发商同意"]
+    },
+    waiver_nof_amend: {
+      id: "waiver_nof_amend",
+      label: "Waiver / Notice of Fulfillment (NOF) / Amendment",
+      keywords: ["waiver", "wavier", "123", "nof", "fulfillment", "124", "amend", "120", "解除条件", "修改协议"]
+    },
+    multi_rep: {
+      id: "multi_rep",
+      label: "Multiple Representation Consent (325/326/327/328)",
+      keywords: ["multiple rep", "325", "326", "327", "328", "双边确认"]
+    },
+    srp_docs: {
+      id: "srp_docs",
+      label: "SRP 自理方文件 (RECO Guide for SRP & Disclosure)",
+      keywords: ["srp", "self-represented", "self represented"]
+    },
+    disclosure_160_161: {
+      id: "disclosure_160_161",
+      label: "Registrant's Disclosure of Interest (Form 160 / 161)",
+      keywords: ["160", "161", "disclosure of interest", "registrant"]
+    },
+    poa: {
+      id: "poa",
+      label: "Power of Attorney (Legal Letter / POA Articles)",
+      keywords: ["poa", "power of attorney", "授权书"]
+    },
+    rental_app: {
+      id: "rental_app",
+      label: "Rental Application / Credit & Employment (选填)",
+      keywords: ["rental app", "application", "equifax", "credit", "employment", "paystub", "租客申请"]
+    },
+    other: {
+      id: "other",
+      label: "其他补充文件 (Other)",
+      keywords: []
+    }
+  };
 
-  // In-memory staging files for New Deal Modal before saving
+  // Required & Optional checklists per transaction track (1:1 from PDF)
+  const CHECKLIST_BY_TYPE = {
+    listing_step1: {
+      required: ["reco_guide", "showing_inst", "listing_agmt", "mls_data_form", "fintrac_id", "client_id"],
+      optional: ["multi_rep", "srp_docs", "disclosure_160_161", "poa", "other"]
+    },
+    listing_step2: {
+      required: ["sale_report", "mls_copy", "form_801", "aps_resale", "coop_320", "deposit_receipt"],
+      optional: ["builder_consent", "waiver_nof_amend", "multi_rep", "disclosure_160_161", "other"]
+    },
+    coop_sale: {
+      required: ["reco_guide", "bra", "sale_report", "mls_copy", "form_801", "coop_320", "aps_resale", "fintrac_id", "client_id", "fintrac_funds", "deposit_receipt"],
+      optional: ["waiver_nof_amend", "multi_rep", "disclosure_160_161", "poa", "other"]
+    },
+    lease: {
+      required: ["reco_guide", "sale_report", "lease_agmt", "tra", "ontario_lease", "coop_324", "deposit_receipt"],
+      optional: ["multi_rep", "fintrac_id", "fintrac_funds", "disclosure_160_161", "rental_app", "other"]
+    },
+    precon: {
+      required: ["precon_aps", "reco_guide", "fintrac_id", "client_id", "bra", "precon_mortgage_chq"],
+      optional: ["builder_coop", "poa", "other"]
+    }
+  };
+
+  function getChecklistForType(dealType) {
+    const norm = normalizeDealType(dealType);
+    const spec = CHECKLIST_BY_TYPE[norm] || CHECKLIST_BY_TYPE.coop_sale;
+    const reqList = spec.required.map(id => ({ ...DOC_CATALOG[id], required: true }));
+    const optList = spec.optional.map(id => ({ ...DOC_CATALOG[id], required: false }));
+    return { required: reqList, optional: optList, all: [...reqList, ...optList] };
+  }
+
   let _draftPendingFiles = [];
   let _idbPromise = null;
 
   function openDealsDB() {
     if (_idbPromise) return _idbPromise;
-    _idbPromise = new Promise((resolve, reject) => {
+    _idbPromise = new Promise((resolve) => {
       if (typeof indexedDB === "undefined") return resolve(null);
       const req = indexedDB.open(IDB_NAME, IDB_VERSION);
       req.onupgradeneeded = (e) => {
@@ -94,11 +299,20 @@
     });
   }
 
-  function autoClassifyDealFile(filename) {
+  function autoClassifyDealFile(filename, dealType) {
     const lower = (filename || "").toLowerCase();
-    for (const cat of DEAL_DOC_CATEGORIES) {
+    const list = getChecklistForType(dealType).all;
+    // Check track-specific categories first
+    for (const cat of list) {
       if (cat.id === "other") continue;
-      if (cat.keywords.some(kw => lower.includes(kw))) {
+      if ((cat.keywords || []).some(kw => lower.includes(kw))) {
+        return cat.id;
+      }
+    }
+    // Fallback across all known categories
+    for (const cat of Object.values(DOC_CATALOG)) {
+      if (cat.id === "other") continue;
+      if ((cat.keywords || []).some(kw => lower.includes(kw))) {
         return cat.id;
       }
     }
@@ -131,6 +345,9 @@
       const raw = localStorage.getItem(STORAGE_DEALS_KEY);
       state.deals = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(state.deals)) state.deals = [];
+      state.deals.forEach(d => {
+        d.dealType = normalizeDealType(d.dealType);
+      });
     } catch (e) {
       state.deals = [];
     }
@@ -140,14 +357,14 @@
   };
 
   function getDealProgress(deal) {
-    const reqCats = DEAL_DOC_CATEGORIES.filter(c => c.required);
+    const cl = getChecklistForType(deal.dealType);
     const presentSet = new Set((deal.files || []).map(f => f.category));
-    const done = reqCats.filter(c => presentSet.has(c.id));
-    const missing = reqCats.filter(c => !presentSet.has(c.id));
+    const done = cl.required.filter(c => presentSet.has(c.id));
+    const missing = cl.required.filter(c => !presentSet.has(c.id));
     return {
       doneCount: done.length,
-      totalReq: reqCats.length,
-      pct: Math.round((done.length / reqCats.length) * 100),
+      totalReq: cl.required.length,
+      pct: cl.required.length ? Math.round((done.length / cl.required.length) * 100) : 100,
       missing
     };
   }
@@ -174,7 +391,7 @@
       address: prefillAddress || "",
       city: "",
       mls: "",
-      dealType: "sale",
+      dealType: "coop_sale",
       side: "buyer",
       agentName: defaultAgent,
       price: "",
@@ -197,6 +414,15 @@
   window.updateDealDraftField = function (field, val) {
     if (!state.dealDraft) return;
     state.dealDraft[field] = val;
+    if (field === "dealType") {
+      // Re-classify any staged files for the new transaction track and refresh checklist preview
+      _draftPendingFiles.forEach(pf => {
+        pf.category = autoClassifyDealFile(pf.name, val);
+      });
+      if (val === "listing_step1" || val === "listing_step2") state.dealDraft.side = "seller";
+      else if (val === "coop_sale" || val === "precon") state.dealDraft.side = "buyer";
+      renderApp();
+    }
   };
 
   window.autoFillDealFromListing = function (listingId) {
@@ -207,13 +433,22 @@
     state.dealDraft.city = l.city || "";
     state.dealDraft.mls = l.mls_number || "";
     state.dealDraft.price = l.price || "";
-    state.dealDraft.dealType = l.deal_type === "lease" ? "lease" : "sale";
+    if (l.deal_type === "lease") {
+      state.dealDraft.dealType = "lease";
+    } else if ((l.status || "").toUpperCase().includes("SOLD")) {
+      state.dealDraft.dealType = "listing_step2";
+      state.dealDraft.side = "seller";
+    } else {
+      state.dealDraft.dealType = "listing_step1";
+      state.dealDraft.side = "seller";
+    }
     toast(`已自动带入房源资料：${l.address}`);
     renderApp();
   };
 
   window.handleDraftFilesInput = function (fileList) {
     if (!fileList || !fileList.length) return;
+    const dtype = state.dealDraft ? state.dealDraft.dealType : "coop_sale";
     Array.from(fileList).forEach(file => {
       _draftPendingFiles.push({
         tempId: "tmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -221,10 +456,10 @@
         name: file.name,
         size: file.size,
         type: file.type || "application/octet-stream",
-        category: autoClassifyDealFile(file.name)
+        category: autoClassifyDealFile(file.name, dtype)
       });
     });
-    toast(`已自动识别并归类 ${fileList.length} 份文件`);
+    toast(`已按当前交单类型自动识别并归类 ${fileList.length} 份文件`);
     renderApp();
   };
 
@@ -258,16 +493,17 @@
       });
     }
 
-    const reqCount = DEAL_DOC_CATEGORIES.filter(c => c.required).length;
+    const dtype = normalizeDealType(d.dealType);
+    const cl = getChecklistForType(dtype);
     const presentReq = new Set(savedFiles.map(f => f.category));
-    const allReqDone = DEAL_DOC_CATEGORIES.filter(c => c.required).every(c => presentReq.has(c.id));
+    const allReqDone = cl.required.every(c => presentReq.has(c.id));
 
     const newDeal = {
       id: dealId,
       address: d.address.trim(),
       city: (d.city || "").trim(),
       mls: (d.mls || "").trim().toUpperCase(),
-      dealType: d.dealType || "sale",
+      dealType: dtype,
       side: d.side || "buyer",
       agentName: (d.agentName || "").trim() || "未指定经纪",
       price: (d.price || "").trim(),
@@ -291,7 +527,7 @@
     renderApp();
   };
 
-  window.addFilesToExistingDeal = async function (dealId, fileList) {
+  window.addFilesToExistingDeal = async function (dealId, fileList, forcedCatId) {
     if (!fileList || !fileList.length) return;
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
@@ -304,7 +540,7 @@
         name: file.name,
         size: file.size,
         type: file.type || "application/octet-stream",
-        category: autoClassifyDealFile(file.name),
+        category: forcedCatId || autoClassifyDealFile(file.name, deal.dealType),
         uploadedAt: new Date().toISOString()
       });
     }
@@ -315,8 +551,17 @@
       deal.status = "reviewing";
     }
     saveDealsToStore();
-    toast(`📂 已自动归类并加入 ${fileList.length} 份文件到 ${deal.address}`);
+    toast(forcedCatId
+      ? `✅ 已归档 ${fileList.length} 份文件并打勾：${(DOC_CATALOG[forcedCatId] || {}).label || forcedCatId}`
+      : `📂 已自动识别并入档 ${fileList.length} 份文件（对应清单已自动打勾）`);
     renderApp();
+  };
+
+  window.triggerDealSlotUpload = function (dealId, catId) {
+    const inp = document.getElementById("dealSlotUploadInput_" + dealId);
+    if (!inp) return;
+    inp.dataset.catId = catId;
+    inp.click();
   };
 
   window.updateDealFileCategory = function (dealId, fileId, catId) {
@@ -351,6 +596,14 @@
     renderApp();
   };
 
+  window.updateDealTypeOnExisting = function (dealId, newType) {
+    const deal = (state.deals || []).find(x => x.id === dealId);
+    if (!deal) return;
+    deal.dealType = normalizeDealType(newType);
+    saveDealsToStore();
+    renderApp();
+  };
+
   window.updateDealField = function (dealId, field, value) {
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
@@ -372,7 +625,7 @@
     renderApp();
   };
 
-  window.previewDealFile = async function (fileId, fileName) {
+  window.previewDealFile = async function (fileId) {
     const blob = await getBlobFromIDB(fileId);
     if (!blob) return toast("文件未在当前浏览器缓存中找到（如更换了设备请重新上传）");
     const url = URL.createObjectURL(blob);
@@ -416,11 +669,11 @@
   };
 
   function buildDealDeptSummaryText(deal) {
-    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || { label: deal.dealType };
+    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const sideObj = DEAL_SIDES.find(s => s.id === deal.side) || { label: deal.side };
     const prog = getDealProgress(deal);
     const fileLines = (deal.files || []).map((f, i) => {
-      const cat = DEAL_DOC_CATEGORIES.find(c => c.id === f.category);
+      const cat = DOC_CATALOG[f.category];
       return `${i + 1}. [${cat ? cat.label : f.category}] ${f.name} (${formatFileSize(f.size)})`;
     });
     const missingLines = prog.missing.map(c => `- ${c.label}`);
@@ -428,12 +681,13 @@
     return [
       `Hi Deal Department,`,
       ``,
-      `Please find below the deal submission package for processing:`,
+      `Please find below the transaction package for processing:`,
       ``,
+      `• Transaction Track: ${typeObj.label}`,
       `• Property Address: ${deal.address}${deal.city ? ", " + deal.city : ""}`,
       `• MLS® #: ${deal.mls || "N/A"}`,
-      `• Deal Type / Side: ${typeObj.label} | ${sideObj.label}`,
-      `• Agent: ${deal.agentName}`,
+      `• Representation Side: ${sideObj.label}`,
+      `• Submitting Agent: ${deal.agentName}`,
       `• Price / Rent: ${deal.price || "TBD"}`,
       `• Closing / Commencement Date: ${deal.closingDate || "TBD"}`,
       deal.emailSubject ? `• Source Email Ref: ${deal.emailSubject}` : null,
@@ -441,11 +695,11 @@
       ``,
       `Attached Documents (${(deal.files || []).length} files | Required Checklist ${prog.doneCount}/${prog.totalReq}):`,
       ...(fileLines.length ? fileLines : ["(No files attached yet)"]),
-      ...(missingLines.length ? [``, `Pending / Missing Required Items:`, ...missingLines] : [``, `✅ All required compliance documents are included.`]),
+      ...(missingLines.length ? [``, `Pending / Missing Required Documents:`, ...missingLines] : [``, `✅ All required compliance documents for ${typeObj.shortLabel} are attached.`]),
       ``,
       `Best regards,`,
       `Avision Home Realty Inc., Brokerage`,
-      `Tel: 905-531-3388`
+      `Deal Dept Desk: 905-513-0808 (Mon–Fri 10am–6pm)`
     ].filter(x => x !== null).join("\n");
   }
 
@@ -464,9 +718,9 @@
   window.openDealDeptMailto = function (dealId) {
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
-    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || { label: deal.dealType };
+    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const to = encodeURIComponent(deal.dealDeptEmail || "");
-    const subject = encodeURIComponent(`[Deal Submission] ${deal.address} - ${deal.agentName} (${typeObj.label})`);
+    const subject = encodeURIComponent(`[${typeObj.shortLabel}] ${deal.address} - ${deal.agentName}`);
     const body = encodeURIComponent(buildDealDeptSummaryText(deal));
     window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     if (deal.status !== "submitted" && deal.status !== "closed") {
@@ -482,50 +736,52 @@
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
     const prog = getDealProgress(deal);
-    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || { label: deal.dealType };
+    const cl = getChecklistForType(deal.dealType);
+    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const sideObj = DEAL_SIDES.find(s => s.id === deal.side) || { label: deal.side };
     const win = window.open("", "_blank");
     if (!win) return toast("浏览器拦截了弹窗，请允许弹窗后重试");
-    const presentSet = new Set((deal.files || []).map(f => f.category));
     win.document.write(`<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Deal Cover Sheet - ${escHtml(deal.address)}</title>
 <style>
-  body{font-family:-apple-system,'PingFang SC',sans-serif;color:#0f172a;padding:36px;max-width:820px;margin:0 auto;}
-  h1{margin:0;font-size:22px;color:#112041;}
-  .sub{color:#64748b;font-size:13px;margin-top:4px;}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13.5px;}
-  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}
-  th,td{border:1px solid #cbd5e1;padding:9px 11px;text-align:left;}
+  body{font-family:-apple-system,'PingFang SC',sans-serif;color:#0f172a;padding:34px;max-width:840px;margin:0 auto;}
+  h1{margin:0;font-size:21px;color:#112041;}
+  .sub{color:#64748b;font-size:12.5px;margin-top:4px;}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#92400e;margin-top:14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px;}
+  th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}
   th{background:#112041;color:#fff;}
-  .ok{color:#047857;font-weight:700;} .miss{color:#b91c1c;font-weight:700;}
+  .ok{color:#047857;font-weight:700;} .miss{color:#b91c1c;font-weight:700;} .opt{color:#64748b;}
 </style></head><body>
-  <h1>AVISION HOME REALTY INC. — DEAL SUBMISSION COVER SHEET</h1>
-  <div class="sub">Brokerage Deal Desk · 1A-7100 Warden Ave, Markham, ON · Tel: 905-531-3388</div>
+  <h1>AVISION HOME REALTY INC. — TRANSACTION DOCUMENT CHECKLIST</h1>
+  <div class="sub">1A-7100 Warden Ave, Markham, ON · Deal Dept: 905-513-0808 (Mon–Fri, 10am–6pm)</div>
+  <div class="note">${escHtml(typeObj.deadlineNote)}</div>
   <div class="grid">
+    <div><strong>Transaction Track:</strong> ${escHtml(typeObj.label)}</div>
+    <div><strong>Representation Side:</strong> ${escHtml(sideObj.label)}</div>
     <div><strong>Property Address:</strong> ${escHtml(deal.address)} ${escHtml(deal.city)}</div>
     <div><strong>MLS® #:</strong> ${escHtml(deal.mls || "N/A")}</div>
-    <div><strong>Agent:</strong> ${escHtml(deal.agentName)}</div>
-    <div><strong>Deal Type / Side:</strong> ${escHtml(typeObj.label)} / ${escHtml(sideObj.label)}</div>
+    <div><strong>Submitting Agent:</strong> ${escHtml(deal.agentName)}</div>
     <div><strong>Price / Rent:</strong> ${escHtml(deal.price || "TBD")}</div>
-    <div><strong>Closing Date:</strong> ${escHtml(deal.closingDate || "TBD")}</div>
-    <div><strong>Checklist Status:</strong> ${prog.doneCount} / ${prog.totalReq} Required Docs</div>
-    <div><strong>Generated:</strong> ${new Date().toLocaleString()}</div>
+    <div><strong>Closing / Start Date:</strong> ${escHtml(deal.closingDate || "TBD")}</div>
+    <div><strong>Required Checklist:</strong> ${prog.doneCount} / ${prog.totalReq} Complete</div>
   </div>
-  <h3>Document Checklist & Attached Files</h3>
+  <h3>Required & Conditional Documents</h3>
   <table>
-    <thead><tr><th>Document Category</th><th>Status</th><th>Attached Files</th></tr></thead>
+    <thead><tr><th>Document Requirement</th><th>Status</th><th>Attached File(s)</th></tr></thead>
     <tbody>
-      ${DEAL_DOC_CATEGORIES.map(c => {
+      ${cl.all.map(c => {
         const matched = (deal.files || []).filter(f => f.category === c.id);
         return `<tr>
-          <td>${escHtml(c.label)}${c.required ? " *" : ""}</td>
-          <td class="${matched.length ? "ok" : (c.required ? "miss" : "")}">${matched.length ? "✓ Attached" : (c.required ? "Missing" : "Optional")}</td>
+          <td>${escHtml(c.label)}${c.required ? " <strong>*</strong>" : " (If Applicable)"}</td>
+          <td class="${matched.length ? "ok" : (c.required ? "miss" : "opt")}">${matched.length ? "✓ Attached" : (c.required ? "Missing" : "Optional")}</td>
           <td>${matched.length ? matched.map(f => escHtml(f.name)).join("<br>") : "—"}</td>
         </tr>`;
       }).join("")}
     </tbody>
   </table>
-  ${deal.notes ? `<p style="margin-top:18px;font-size:13px;"><strong>Notes:</strong> ${escHtml(deal.notes)}</p>` : ""}
+  ${deal.notes ? `<p style="margin-top:16px;font-size:13px;"><strong>Notes:</strong> ${escHtml(deal.notes)}</p>` : ""}
   <script>setTimeout(()=>window.print(), 300);</script>
 </body></html>`);
     win.document.close();
@@ -553,9 +809,9 @@
       <section class="deals-shell">
         <div class="deals-hero">
           <div class="deals-hero-main">
-            <div class="deals-eyebrow">AVISION HOME · BROKERAGE DEAL DESK</div>
+            <div class="deals-eyebrow">AVISION HOME · BROKERAGE DEAL DESK (REV. 2024 STANDARD)</div>
             <h2>📁 Deals 交单与档案管理中心</h2>
-            <p>经纪发 Email 交单过来后，只需<strong>输入物业地址 + 拖入/上传附件</strong>，系统自动按安省 RECO/TRREB 标准归类文件、核查缺漏，确认齐备后<strong>一键打包发给 Deal Department</strong>。</p>
+            <p>已内置完整 <strong>A. Listing (Step 1 & 2) · B. Co-op 买卖 · C. Lease 租赁 · D. Pre-Con 楼花</strong> 四大交单文件规范。输入物业地址并拖入邮件附件，系统自动按 OREA 表格编号归类查漏，一键打包交给 Deal Department（905-513-0808 · Mon–Fri 10am–6pm）。</p>
           </div>
           <div class="deals-hero-actions">
             <button class="btn btn-gold" style="padding:11px 20px;font-size:0.9rem;" onclick="openNewDealModal()">➕ 新建 Deal / 收单入库</button>
@@ -566,7 +822,7 @@
           <div class="stat-card"><div class="lbl">全部 Deals</div><div class="val">${deals.length}</div><div class="sub">所有已建立的交易档案</div></div>
           <div class="stat-card"><div class="lbl">📥 新收到 / 🔍 核对中</div><div class="val">${countByStatus("new") + countByStatus("reviewing")}</div><div class="sub">等待补齐文件或复核</div></div>
           <div class="stat-card"><div class="lbl">✅ 待交 Deal Dept</div><div class="val" style="color:#0b3b35;">${countByStatus("ready")}</div><div class="sub">必备文件齐备可提交</div></div>
-          <div class="stat-card"><div class="lbl">📤 已交 Deal Dept / 结案</div><div class="val" style="color:#6d28d9;">${countByStatus("submitted") + countByStatus("closed")}</div><div class="sub">已移交公司财务/行政</div></div>
+          <div class="stat-card"><div class="lbl">📤 已交 Deal Dept / 结案</div><div class="val" style="color:#6d28d9;">${countByStatus("submitted") + countByStatus("closed")}</div><div class="sub">已移交公司行政/财务</div></div>
         </div>
 
         <div class="deals-toolbar">
@@ -585,7 +841,7 @@
           <div class="deals-empty-box">
             <div style="font-size:40px;margin-bottom:10px;">📂</div>
             <h3>还没有建立任何 Deal 档案</h3>
-            <p>当公司经纪发 Email 交单过来时，点下方按钮输入物业地址并把邮件里的 PDF / 合同 / FINTRAC / 支票照片直接拖进来，系统会自动帮你分类整理并生成发给 Deal Department 的交单包。</p>
+            <p>当公司经纪发 Email 交单过来时，点下方按钮选择交易类型（Listing Step 1/2、Co-op、Lease 或 Pre-Con），输入物业地址并把 PDF 附件直接拖进来，系统会按官方交单清单自动分类查漏。</p>
             <button class="btn btn-primary" style="margin-top:14px;padding:10px 22px;" onclick="openNewDealModal()">➕ 立即建立第一个 Deal</button>
           </div>
         ` : `
@@ -593,13 +849,14 @@
             <div class="deals-list-col">
               ${filtered.length === 0 ? `<div class="deals-list-empty">当前筛选条件下没有匹配的 Deal。</div>` : filtered.map(d => {
                 const st = DEAL_STATUSES.find(s => s.id === d.status) || DEAL_STATUSES[0];
+                const dt = DEAL_TYPES.find(t => t.id === d.dealType) || DEAL_TYPES[0];
                 const prog = getDealProgress(d);
                 const isSel = selected && selected.id === d.id;
                 return `
                   <article class="deal-list-card ${isSel ? "active" : ""}" onclick="selectDeal('${d.id}')">
                     <div class="dlc-top">
                       <span class="dlc-status" style="color:${st.color};background:${st.bg};">${st.label}</span>
-                      <span class="dlc-date">${d.closingDate ? "交房 " + escHtml(d.closingDate) : new Date(d.createdAt).toLocaleDateString()}</span>
+                      <span class="badge">${escHtml(dt.shortLabel)}</span>
                     </div>
                     <div class="dlc-addr">${escHtml(d.address)}</div>
                     <div class="dlc-meta">
@@ -627,8 +884,9 @@
 
   function renderDealDetailPanel(deal) {
     const st = DEAL_STATUSES.find(s => s.id === deal.status) || DEAL_STATUSES[0];
-    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || { label: deal.dealType };
+    const typeObj = DEAL_TYPES.find(t => t.id === deal.dealType) || DEAL_TYPES[0];
     const sideObj = DEAL_SIDES.find(s => s.id === deal.side) || { label: deal.side };
+    const cl = getChecklistForType(deal.dealType);
     const prog = getDealProgress(deal);
 
     return `
@@ -637,23 +895,35 @@
           <div>
             <div class="dd-badges">
               <span class="dlc-status" style="color:${st.color};background:${st.bg};">${st.label}</span>
-              <span class="badge">${escHtml(typeObj.label)}</span>
+              <span class="badge" style="background:#dbeafe;color:#1e40af;">${escHtml(typeObj.label)}</span>
               <span class="badge">${escHtml(sideObj.label)}</span>
               ${deal.mls ? `<span class="badge">MLS® ${escHtml(deal.mls)}</span>` : ""}
             </div>
             <h3>${escHtml(deal.address)}${deal.city ? ` <span class="dd-city">· ${escHtml(deal.city)}</span>` : ""}</h3>
             <div class="dd-sub">
               <span>👤 交单经纪：<strong>${escHtml(deal.agentName)}</strong></span>
-              ${deal.price ? `<span>💰 成交价：<strong>${escHtml(deal.price)}</strong></span>` : ""}
+              ${deal.price ? `<span>💰 价格：<strong>${escHtml(deal.price)}</strong></span>` : ""}
               ${deal.closingDate ? `<span>📅 交房/起租日：<strong>${escHtml(deal.closingDate)}</strong></span>` : ""}
             </div>
           </div>
-          <div class="dd-status-ctrl">
-            <label>交单进度</label>
-            <select onchange="updateDealStatus('${deal.id}', this.value)">
-              ${DEAL_STATUSES.map(s => `<option value="${s.id}" ${deal.status === s.id ? "selected" : ""}>${s.label}</option>`).join("")}
-            </select>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="dd-status-ctrl">
+              <label>交易规范类别</label>
+              <select onchange="updateDealTypeOnExisting('${deal.id}', this.value)">
+                ${DEAL_TYPES.map(t => `<option value="${t.id}" ${deal.dealType === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="dd-status-ctrl">
+              <label>交单进度</label>
+              <select onchange="updateDealStatus('${deal.id}', this.value)">
+                ${DEAL_STATUSES.map(s => `<option value="${s.id}" ${deal.status === s.id ? "selected" : ""}>${s.label}</option>`).join("")}
+              </select>
+            </div>
           </div>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#92400e;line-height:1.55;">
+          ${escHtml(typeObj.deadlineNote)}
         </div>
 
         <div class="dd-handoff-bar">
@@ -666,17 +936,29 @@
 
         <div class="dd-checklist-box">
           <div class="dd-cl-head">
-            <strong>📋 RECO / TRREB 必备文件核查（${prog.doneCount} / ${prog.totalReq}）</strong>
+            <strong>📋 ${escHtml(typeObj.shortLabel)} 必备文件核查（${prog.doneCount} / ${prog.totalReq}）</strong>
             <span style="font-size:12px;color:${prog.missing.length === 0 ? "#047857" : "#b45309"};font-weight:700;">
-              ${prog.missing.length === 0 ? "✅ 必备文件已全部齐备，可立即提交 Deal Dept！" : `⚠️ 还缺 ${prog.missing.length} 项必备文件`}
+              ${prog.missing.length === 0 ? "✅ 本阶段必备文件已全部齐备，可提交 Deal Dept！" : `⚠️ 还缺 ${prog.missing.length} 项必备文件`}
             </span>
           </div>
+          <input type="file" id="dealSlotUploadInput_${deal.id}" multiple style="display:none;" onchange="addFilesToExistingDeal('${deal.id}', this.files, this.dataset.catId);this.value='';" />
           <div class="dd-cl-pills">
-            ${DEAL_DOC_CATEGORIES.filter(c => c.required).map(c => {
-              const has = (deal.files || []).some(f => f.category === c.id);
-              return `<span class="dd-cl-pill ${has ? "ok" : "miss"}">${has ? "✓" : "○"} ${escHtml(c.label)}</span>`;
+            ${cl.required.map(c => {
+              const matched = (deal.files || []).filter(f => f.category === c.id);
+              const has = matched.length > 0;
+              return `<span class="dd-cl-pill ${has ? "ok" : "miss"}" style="cursor:pointer;" title="${has ? '已入档 ' + matched.length + ' 份（点击可继续追加）' : '点击直接上传此项文件并自动打勾'}" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅" : "⬜"} ${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
             }).join("")}
           </div>
+          ${cl.optional.length ? `
+            <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:11.5px;color:#64748b;">
+              <strong>如适用需附带（Conditional，点击亦可直接上传）：</strong>
+              ${cl.optional.map(c => {
+                const matched = (deal.files || []).filter(f => f.category === c.id);
+                const has = matched.length > 0;
+                return `<span style="display:inline-block;cursor:pointer;margin:3px 6px 0 0;padding:2px 8px;border-radius:99px;background:${has ? "#dcfce7" : "#f1f5f9"};color:${has ? "#166534" : "#475569"};font-weight:${has ? "700" : "500"};" title="点击直接上传到此分类" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅ " : "⬜ "}${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
+              }).join("")}
+            </div>
+          ` : ""}
         </div>
 
         <div class="dd-dropzone"
@@ -686,7 +968,7 @@
              onclick="document.getElementById('dealAddFileInput_${deal.id}').click()">
           <input type="file" id="dealAddFileInput_${deal.id}" multiple style="display:none;" onchange="addFilesToExistingDeal('${deal.id}', this.files);this.value='';" />
           <strong>📎 拖入或点击追加 Deal 档案文件（支持多选 PDF / 图片 / Word）</strong>
-          <span>系统将根据文件名自动归类到 APS、FINTRAC、Form 320、Deposit 等对应目录</span>
+          <span>自动识别 OREA 表格号（如 100/200/290/300/320/324/400/630/631/635/801、BrokerBay、FINTRAC、Deposit 等）并归类</span>
         </div>
 
         <div class="dd-files-section">
@@ -700,10 +982,11 @@
                     <div class="dd-file-meta">${formatFileSize(f.size)} · ${new Date(f.uploadedAt).toLocaleString()}</div>
                   </div>
                   <select class="dd-file-cat" onchange="updateDealFileCategory('${deal.id}', '${f.id}', this.value)">
-                    ${DEAL_DOC_CATEGORIES.map(c => `<option value="${c.id}" ${f.category === c.id ? "selected" : ""}>${escHtml(c.label)}</option>`).join("")}
+                    ${cl.all.map(c => `<option value="${c.id}" ${f.category === c.id ? "selected" : ""}>${c.required ? "★ " : ""}${escHtml(c.label)}</option>`).join("")}
+                    ${!cl.all.some(c => c.id === f.category) && DOC_CATALOG[f.category] ? `<option value="${f.category}" selected>${escHtml(DOC_CATALOG[f.category].label)}</option>` : ""}
                   </select>
                   <div class="dd-file-btns">
-                    <button class="btn btn-outline btn-sm" onclick="previewDealFile('${f.id}', '${escHtml(f.name)}')">👁️ 预览</button>
+                    <button class="btn btn-outline btn-sm" onclick="previewDealFile('${f.id}')">👁️ 预览</button>
                     <button class="btn btn-outline btn-sm" onclick="downloadDealFile('${deal.id}', '${f.id}')">⬇️</button>
                     <button class="btn btn-danger btn-sm" onclick="removeFileFromDeal('${deal.id}', '${f.id}')">✕</button>
                   </div>
@@ -716,7 +999,7 @@
         <div class="dd-notes-section">
           <div class="row-2">
             <div class="fg">
-              <label>Deal Department 收件邮箱（可选，点发邮件时自动填入）</label>
+              <label>Deal Department 收件邮箱（选填，点发邮件时自动填入）</label>
               <input class="inp" type="email" value="${escHtml(deal.dealDeptEmail || "")}" placeholder="如 deals@avisionhome.com" oninput="updateDealField('${deal.id}', 'dealDeptEmail', this.value)" />
             </div>
             <div class="fg">
@@ -738,10 +1021,12 @@
     const d = state.dealDraft;
     const listings = state.listings || [];
     const agents = state.agents || [];
+    const cl = getChecklistForType(d.dealType);
+    const typeObj = DEAL_TYPES.find(t => t.id === d.dealType) || DEAL_TYPES[0];
 
     return `
       <div class="modal-backdrop" onclick="if(event.target===this) closeNewDealModal()">
-        <div class="modal-box" style="max-width:740px;">
+        <div class="modal-box" style="max-width:780px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <h2 style="font-size:1.15rem;color:#112041;">➕ 新建 Deal / 收单入库</h2>
             <button class="btn btn-outline btn-sm" onclick="closeNewDealModal()">✕ 关闭</button>
@@ -763,9 +1048,16 @@
               <input class="inp" type="text" value="${escHtml(d.address)}" placeholder="例：155 Yorkville Ave #1817" oninput="updateDealDraftField('address', this.value)" />
             </div>
             <div class="fg">
-              <label>城市 City</label>
-              <input class="inp" type="text" value="${escHtml(d.city)}" placeholder="例：Markham / Toronto" oninput="updateDealDraftField('city', this.value)" />
+              <label>交易类型与阶段 Track *</label>
+              <select onchange="updateDealDraftField('dealType', this.value)">
+                ${DEAL_TYPES.map(t => `<option value="${t.id}" ${d.dealType === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
+              </select>
             </div>
+          </div>
+
+          <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:8px 11px;font-size:12px;color:#92400e;margin-bottom:11px;">
+            ${escHtml(typeObj.deadlineNote)}<br>
+            <strong>本类型必备文件（${cl.required.length} 项）：</strong>${cl.required.map(c => c.label.split(" (")[0]).join(" · ")}
           </div>
 
           <div class="row-3">
@@ -777,16 +1069,14 @@
               </datalist>
             </div>
             <div class="fg">
-              <label>交易类型 Deal Type</label>
-              <select onchange="updateDealDraftField('dealType', this.value)">
-                ${DEAL_TYPES.map(t => `<option value="${t.id}" ${d.dealType === t.id ? "selected" : ""}>${t.label}</option>`).join("")}
-              </select>
-            </div>
-            <div class="fg">
               <label>代理方 Side</label>
               <select onchange="updateDealDraftField('side', this.value)">
                 ${DEAL_SIDES.map(s => `<option value="${s.id}" ${d.side === s.id ? "selected" : ""}>${s.label}</option>`).join("")}
               </select>
+            </div>
+            <div class="fg">
+              <label>城市 City</label>
+              <input class="inp" type="text" value="${escHtml(d.city)}" placeholder="例：Markham / Toronto" oninput="updateDealDraftField('city', this.value)" />
             </div>
           </div>
 
@@ -806,7 +1096,7 @@
           </div>
 
           <div class="fg">
-            <label>📎 批量上传经纪发来的 Deal 文件（自动识别归类）</label>
+            <label>📎 批量上传经纪发来的 Deal 文件（自动按 OREA 表格号识别归类）</label>
             <div class="dd-dropzone"
                  ondragover="event.preventDefault();this.classList.add('dragover')"
                  ondragleave="this.classList.remove('dragover')"
@@ -814,7 +1104,7 @@
                  onclick="document.getElementById('newDealFileInput').click()">
               <input type="file" id="newDealFileInput" multiple style="display:none;" onchange="handleDraftFilesInput(this.files);this.value='';" />
               <strong>点击选择或直接把邮件附件全部拖到这里</strong>
-              <span>支持多选 PDF、JPG、PNG、DOCX；系统自动匹配 APS / Form 400 / Form 320 / FINTRAC / Deposit 等分类</span>
+              <span>支持多选 PDF、JPG、PNG、DOCX；自动识别 100/200/271/290/300/320/324/400/630/631/635/801 等表格</span>
             </div>
           </div>
 
@@ -827,7 +1117,7 @@
                     <div class="dd-file-meta">${formatFileSize(pf.size)}</div>
                   </div>
                   <select class="dd-file-cat" onchange="setDraftFileCategory('${pf.tempId}', this.value)">
-                    ${DEAL_DOC_CATEGORIES.map(c => `<option value="${c.id}" ${pf.category === c.id ? "selected" : ""}>${escHtml(c.label)}</option>`).join("")}
+                    ${cl.all.map(c => `<option value="${c.id}" ${pf.category === c.id ? "selected" : ""}>${c.required ? "★ " : ""}${escHtml(c.label)}</option>`).join("")}
                   </select>
                   <button class="btn btn-danger btn-sm" onclick="removeDraftFile('${pf.tempId}')">✕</button>
                 </div>
@@ -842,7 +1132,7 @@
             </div>
             <div class="fg">
               <label>来源邮件标题 / 备注</label>
-              <input class="inp" type="text" value="${escHtml(d.notes)}" placeholder="如：买方定金已交，待补 FINTRAC" oninput="updateDealDraftField('notes', this.value)" />
+              <input class="inp" type="text" value="${escHtml(d.notes)}" placeholder="如：买方定金已交，待补 FINTRAC 635" oninput="updateDealDraftField('notes', this.value)" />
             </div>
           </div>
 
