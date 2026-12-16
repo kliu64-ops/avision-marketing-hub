@@ -1898,13 +1898,27 @@ textarea { resize: vertical; min-height: 74px; }
 }
 .dd-cl-pills { display: flex; flex-wrap: wrap; gap: 7px; }
 .dd-cl-pill {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
+  border: 1.5px solid transparent;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.dd-cl-pill.ok { background: #dcfce7; color: #166534; }
-.dd-cl-pill.miss { background: #fee2e2; color: #991b1b; }
+.dd-cl-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+.dd-cl-pill.ok {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #22c55e;
+}
+.dd-cl-pill.miss {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #ef4444;
+}
 
 .dd-dropzone {
   border: 2px dashed #94a3b8;

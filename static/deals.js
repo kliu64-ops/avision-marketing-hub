@@ -319,6 +319,257 @@
     return "other";
   }
 
+  // =====================================================================
+  // Smart Multi-Form PDF Auto-Detection & Page Splitter (pdf.js + pdf-lib)
+  // =====================================================================
+  let _pdfEnginesPromise = null;
+
+  function loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) return resolve();
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("Failed to load " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePdfEngines() {
+    if (window.pdfjsLib && window.PDFLib) return true;
+    if (!_pdfEnginesPromise) {
+      _pdfEnginesPromise = (async () => {
+        try {
+          await Promise.all([
+            loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"),
+            loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js")
+          ]);
+          if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          }
+          return Boolean(window.pdfjsLib && window.PDFLib);
+        } catch (e) {
+          _pdfEnginesPromise = null;
+          return false;
+        }
+      })();
+    }
+    return _pdfEnginesPromise;
+  }
+
+  // Exact OREA form number -> DOC_CATALOG category mapping
+  const OREA_FORM_TO_CAT = {
+    "100": "aps_resale", "101": "aps_resale", "111": "aps_resale",
+    "145": "aps_resale", "150": "aps_resale", "500": "aps_resale", "502": "aps_resale",
+    "120": "waiver_nof_amend", "123": "waiver_nof_amend", "124": "waiver_nof_amend",
+    "160": "disclosure_160_161", "161": "disclosure_160_161",
+    "200": "listing_agmt", "210": "listing_agmt", "271": "listing_agmt", "272": "listing_agmt",
+    "520": "listing_agmt", "525": "listing_agmt", "530": "listing_agmt",
+    "593": "listing_agmt", "594": "listing_agmt", "595": "listing_agmt",
+    "290": "mls_data_form", "291": "mls_data_form", "292": "mls_data_form",
+    "296": "mls_data_form", "590": "mls_data_form", "592": "mls_data_form",
+    "300": "bra", "371": "bra", "540": "bra", "596": "bra",
+    "320": "coop_320",
+    "324": "coop_324",
+    "325": "multi_rep", "326": "multi_rep", "327": "multi_rep", "328": "multi_rep",
+    "346": "tra", "372": "tra", "546": "tra", "597": "tra",
+    "400": "lease_agmt", "501": "lease_agmt", "515": "lease_agmt",
+    "630": "fintrac_id", "631": "fintrac_id",
+    "635": "fintrac_funds",
+    "641": "builder_coop",
+    "801": "form_801",
+    "810": "reco_guide"
+  };
+
+  const CAT_SHORT_TAG = {
+    reco_guide: "RECO_Guide",
+    showing_inst: "Showing_Instructions",
+    listing_agmt: "Listing_Agreement",
+    mls_data_form: "MLS_Data_Form",
+    fintrac_id: "FINTRAC_ID",
+    client_id: "Client_ID",
+    fintrac_funds: "FINTRAC_635_Funds",
+    sale_report: "Sale_Report",
+    mls_copy: "MLS_Listing",
+    form_801: "Form801_OfferSummary",
+    aps_resale: "APS",
+    coop_320: "Form320_Coop",
+    coop_324: "Form324_CoopLease",
+    bra: "BRA",
+    tra: "TRA",
+    lease_agmt: "Agreement_to_Lease",
+    ontario_lease: "Ontario_Standard_Lease",
+    deposit_receipt: "Deposit_Receipt",
+    precon_aps: "Builder_APS",
+    precon_mortgage_chq: "Mortgage_PreApproval",
+    builder_coop: "Builder_Coop",
+    builder_consent: "Builder_Consent",
+    waiver_nof_amend: "Waiver_NOF_Amendment",
+    multi_rep: "Multiple_Rep",
+    srp_docs: "SRP_Disclosure",
+    disclosure_160_161: "Disclosure_160_161",
+    poa: "Power_of_Attorney",
+    rental_app: "Rental_Application",
+    other: "Other_Doc"
+  };
+
+  function detectFormFromPageText(rawText, dealType) {
+    const text = (rawText || "").replace(/\s+/g, " ").trim();
+    if (text.length < 15) return { category: null, tag: null, isPageOne: false, hasText: false };
+    const lower = text.toLowerCase();
+    const isPageOne = /\bpage\s*1\s*(of|\/)\s*\d+/i.test(text);
+
+    // Keep Schedule A/B/C continuation pages attached to the preceding agreement
+    const isScheduleOnly = /^\s*schedule\s+[a-z0-9]\b/i.test(text) && !/\bform\s+(320|324|325|326|327|328|630|631|635|801)\b/i.test(text);
+    if (isScheduleOnly) {
+      return { category: null, tag: null, isPageOne: false, hasText: true };
+    }
+
+    // 1. Authoritative OREA Form number match (e.g. "Form 100", "Form 320", "OREA 630")
+    const formRegex = /\b(?:form|orea)\s*#?\s*(100|101|111|120|123|124|145|150|160|161|200|210|271|272|290|291|292|296|300|320|324|325|326|327|328|346|371|372|400|500|501|502|515|520|525|530|540|546|590|592|593|594|595|596|597|630|631|635|641|801|810)\b/i;
+    const m = text.match(formRegex);
+    if (m) {
+      let cat = OREA_FORM_TO_CAT[m[1]];
+      if (cat === "aps_resale" && normalizeDealType(dealType) === "precon") cat = "precon_aps";
+      if (cat) return { category: cat, tag: `Form${m[1]}`, isPageOne, hasText: true };
+    }
+
+    // 2. Authoritative Ontario / RECO / Office full document title fingerprints
+    const TITLE_RULES = [
+      { re: /reco\s+information\s+guide\s+for\s+self[- ]?represented|information\s+and\s+disclosure\s+to\s+self[- ]?represented/i, cat: "srp_docs", tag: "SRP_Guide" },
+      { re: /reco\s+information\s+guide|working\s+with\s+a\s+real\s+estate\s+agent/i, cat: "reco_guide", tag: "RECO_Guide" },
+      { re: /residential\s+tenancy\s+agreement\s*\(standard\s+form\s+of\s+lease\)|standard\s+form\s+of\s+lease/i, cat: "ontario_lease", tag: "Ontario_Lease" },
+      { re: /confirmation\s+of\s+co[- ]?operation\s+and\s+representation.*tenant|confirmation\s+of\s+co[- ]?operation.*landlord/i, cat: "coop_324", tag: "Form324" },
+      { re: /confirmation\s+of\s+co[- ]?operation\s+and\s+representation/i, cat: "coop_320", tag: "Form320" },
+      { re: /offer\s+summary\s+document/i, cat: "form_801", tag: "Form801" },
+      { re: /receipt\s+of\s+funds\s+record/i, cat: "fintrac_funds", tag: "FINTRAC_635" },
+      { re: /individual\s+identification\s+information\s+record|corporation\s*\/\s*entity\s+identification/i, cat: "fintrac_id", tag: "FINTRAC_ID" },
+      { re: /agreement\s+of\s+purchase\s+and\s+sale/i, cat: normalizeDealType(dealType) === "precon" ? "precon_aps" : "aps_resale", tag: "APS" },
+      { re: /agreement\s+to\s+lease/i, cat: "lease_agmt", tag: "Agreement_to_Lease" },
+      { re: /buyer\s+representation\s+agreement/i, cat: "bra", tag: "BRA" },
+      { re: /tenant\s+representation\s+agreement/i, cat: "tra", tag: "TRA" },
+      { re: /listing\s+agreement.*authority\s+to\s+offer/i, cat: "listing_agmt", tag: "Listing_Agreement" },
+      { re: /multiple\s+representation.*consent|acknowledgement\s+and\s+consent.*multiple\s+representation/i, cat: "multi_rep", tag: "Multiple_Rep" },
+      { re: /registrant.?s\s+statement\s+of\s+disclosure|disclosure\s+of\s+interest/i, cat: "disclosure_160_161", tag: "Disclosure_160_161" },
+      { re: /notice\s+of\s+fulfillment|waiver\s+of\s+condition|amendment\s+to\s+agreement/i, cat: "waiver_nof_amend", tag: "Waiver_NOF_Amend" },
+      { re: /brokerbay|showing\s+instructions/i, cat: "showing_inst", tag: "Showing_Inst" },
+      { re: /trade\s+record\s+sheet|sales?\s+report\b/i, cat: "sale_report", tag: "Sale_Report" },
+      { re: /deposit\s+receipt|official\s+receipt.*trust|bank\s+draft/i, cat: "deposit_receipt", tag: "Deposit_Receipt" },
+      { re: /mortgage\s+pre[- ]?approval/i, cat: "precon_mortgage_chq", tag: "Mortgage_PreApproval" },
+      { re: /builder\s+consent|consent\s+to\s+assignment/i, cat: "builder_consent", tag: "Builder_Consent" },
+      { re: /power\s+of\s+attorney/i, cat: "poa", tag: "POA" },
+      { re: /rental\s+application/i, cat: "rental_app", tag: "Rental_App" },
+      { re: /mls\s*#\s*:?\s*[a-z]\d{7}|toronto\s+regional\s+real\s+estate\s+board.*mls/i, cat: "mls_copy", tag: "MLS_Copy" }
+    ];
+    for (const rule of TITLE_RULES) {
+      if (rule.re.test(lower)) {
+        return { category: rule.cat, tag: rule.tag, isPageOne, hasText: true };
+      }
+    }
+    return { category: null, tag: null, isPageOne, hasText: true };
+  }
+
+  async function processUploadedDealFile(file, dealType, allowAutoSplit) {
+    const isPdf = (file.type === "application/pdf") || /\.pdf$/i.test(file.name || "");
+    const fallbackCat = autoClassifyDealFile(file.name, dealType);
+    if (!isPdf || !allowAutoSplit) {
+      return { items: [{ blob: file, name: file.name, size: file.size, type: file.type || "application/octet-stream", category: fallbackCat }], splitCount: 0, scannedNotice: false };
+    }
+
+    const ready = await ensurePdfEngines();
+    if (!ready) {
+      return { items: [{ blob: file, name: file.name, size: file.size, type: "application/pdf", category: fallbackCat }], splitCount: 0, scannedNotice: false };
+    }
+
+    try {
+      const rawBuf = await file.arrayBuffer();
+      const pdfDoc = await window.pdfjsLib.getDocument({ data: rawBuf.slice(0) }).promise;
+      const numPages = pdfDoc.numPages;
+
+      const pageInfo = [];
+      let textPages = 0;
+      for (let p = 1; p <= numPages; p++) {
+        const page = await pdfDoc.getPage(p);
+        const tc = await page.getTextContent();
+        const txt = (tc.items || []).map(it => it.str || "").join(" ");
+        const det = detectFormFromPageText(txt, dealType);
+        if (det.hasText) textPages++;
+        pageInfo.push({ pageIndex: p - 1, ...det });
+      }
+
+      // Pure scanned PDF without selectable text layer
+      if (textPages === 0) {
+        return {
+          items: [{ blob: file, name: file.name, size: file.size, type: "application/pdf", category: fallbackCat, pageCount: numPages }],
+          splitCount: 0,
+          scannedNotice: numPages > 1
+        };
+      }
+
+      // Group pages into contiguous form segments
+      const segments = [];
+      for (const pi of pageInfo) {
+        if (!segments.length) {
+          segments.push({ category: pi.category, tag: pi.tag, pages: [pi.pageIndex] });
+          continue;
+        }
+        const curr = segments[segments.length - 1];
+        if (!pi.category) {
+          curr.pages.push(pi.pageIndex);
+        } else if (!curr.category) {
+          curr.category = pi.category;
+          curr.tag = pi.tag;
+          curr.pages.push(pi.pageIndex);
+        } else if (pi.category !== curr.category || (pi.isPageOne && curr.pages.length >= 1)) {
+          segments.push({ category: pi.category, tag: pi.tag, pages: [pi.pageIndex] });
+        } else {
+          curr.pages.push(pi.pageIndex);
+        }
+      }
+
+      // Single-form PDF: keep as 1 file, but upgrade category using actual PDF content!
+      if (segments.length <= 1) {
+        const detectedCat = (segments[0] && segments[0].category) || fallbackCat;
+        return {
+          items: [{ blob: file, name: file.name, size: file.size, type: "application/pdf", category: detectedCat, pageCount: numPages }],
+          splitCount: 0,
+          scannedNotice: false
+        };
+      }
+
+      // Multi-form PDF detected! Split into real standalone PDFs using pdf-lib
+      const srcPdf = await window.PDFLib.PDFDocument.load(rawBuf, { ignoreEncryption: true });
+      const baseName = (file.name || "DealPacket").replace(/\.pdf$/i, "").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 28);
+      const outItems = [];
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const newPdf = await window.PDFLib.PDFDocument.create();
+        const copied = await newPdf.copyPages(srcPdf, seg.pages);
+        copied.forEach(pg => newPdf.addPage(pg));
+        const bytes = await newPdf.save();
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const cat = seg.category || "other";
+        const tag = seg.tag || CAT_SHORT_TAG[cat] || "Doc";
+        const pStart = seg.pages[0] + 1;
+        const pEnd = seg.pages[seg.pages.length - 1] + 1;
+        const pageRangeStr = pStart === pEnd ? `p${pStart}` : `p${pStart}-${pEnd}`;
+        outItems.push({
+          blob,
+          name: `${tag}_${pageRangeStr}_${baseName}.pdf`,
+          size: blob.size,
+          type: "application/pdf",
+          category: cat,
+          pageCount: seg.pages.length
+        });
+      }
+      return { items: outItems, splitCount: outItems.length, scannedNotice: false };
+    } catch (err) {
+      return { items: [{ blob: file, name: file.name, size: file.size, type: "application/pdf", category: fallbackCat }], splitCount: 0, scannedNotice: false };
+    }
+  }
+
   function formatFileSize(bytes) {
     if (!bytes && bytes !== 0) return "";
     if (bytes < 1024) return bytes + " B";
@@ -446,20 +697,44 @@
     renderApp();
   };
 
-  window.handleDraftFilesInput = function (fileList) {
+  window.toggleDealAutoSplitPdf = function (checked) {
+    state.dealAutoSplitPdf = Boolean(checked);
+    renderApp();
+  };
+
+  window.handleDraftFilesInput = async function (fileList) {
     if (!fileList || !fileList.length) return;
     const dtype = state.dealDraft ? state.dealDraft.dealType : "coop_sale";
-    Array.from(fileList).forEach(file => {
-      _draftPendingFiles.push({
-        tempId: "tmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        file,
-        name: file.name,
-        size: file.size,
-        type: file.type || "application/octet-stream",
-        category: autoClassifyDealFile(file.name, dtype)
+    const allowSplit = state.dealAutoSplitPdf !== false;
+    const hasPdf = Array.from(fileList).some(f => /\.pdf$/i.test(f.name || ""));
+    if (hasPdf && allowSplit) toast("🔍 正在扫描 PDF 内部表格编号并自动拆分归类，请稍候…");
+
+    let addedTotal = 0;
+    let splitFilesTotal = 0;
+    let scannedFound = false;
+    for (const file of Array.from(fileList)) {
+      const res = await processUploadedDealFile(file, dtype, allowSplit);
+      if (res.splitCount > 1) splitFilesTotal += res.splitCount;
+      if (res.scannedNotice) scannedFound = true;
+      res.items.forEach(item => {
+        _draftPendingFiles.push({
+          tempId: "tmp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          file: item.blob,
+          name: item.name,
+          size: item.size,
+          type: item.type,
+          category: item.category
+        });
+        addedTotal++;
       });
-    });
-    toast(`已按当前交单类型自动识别并归类 ${fileList.length} 份文件`);
+    }
+    if (splitFilesTotal > 0) {
+      toast(`✂️ 已自动识别并拆分为 ${addedTotal} 份独立表格，建立 Deal 后将自动显示绿色通过 ✅！`);
+    } else if (scannedFound) {
+      toast(`📄 已加入 ${addedTotal} 份文件（检测到纯扫描图片 PDF，建档后可点「✂️ 拆分」按页码分开）`);
+    } else {
+      toast(`✅ 已自动识别并归类 ${addedTotal} 份文件`);
+    }
     renderApp();
   };
 
@@ -532,17 +807,30 @@
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
     deal.files = deal.files || [];
+    const allowSplit = !forcedCatId && (state.dealAutoSplitPdf !== false);
+    const hasPdf = Array.from(fileList).some(f => /\.pdf$/i.test(f.name || ""));
+    if (hasPdf && allowSplit) toast("🔍 正在读取 PDF 每一页表格并自动拆分入档，请稍候…");
+
+    let addedTotal = 0;
+    let splitDocsTotal = 0;
+    let scannedNotice = false;
     for (const file of Array.from(fileList)) {
-      const fid = dealId + "_f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      await saveBlobToIDB(fid, file);
-      deal.files.push({
-        id: fid,
-        name: file.name,
-        size: file.size,
-        type: file.type || "application/octet-stream",
-        category: forcedCatId || autoClassifyDealFile(file.name, deal.dealType),
-        uploadedAt: new Date().toISOString()
-      });
+      const res = await processUploadedDealFile(file, deal.dealType, allowSplit);
+      if (res.splitCount > 1) splitDocsTotal += res.splitCount;
+      if (res.scannedNotice) scannedNotice = true;
+      for (const item of res.items) {
+        const fid = dealId + "_f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        await saveBlobToIDB(fid, item.blob);
+        deal.files.push({
+          id: fid,
+          name: item.name,
+          size: item.size,
+          type: item.type || "application/octet-stream",
+          category: forcedCatId || item.category,
+          uploadedAt: new Date().toISOString()
+        });
+        addedTotal++;
+      }
     }
     const prog = getDealProgress(deal);
     if (prog.missing.length === 0 && (deal.status === "new" || deal.status === "reviewing")) {
@@ -551,9 +839,134 @@
       deal.status = "reviewing";
     }
     saveDealsToStore();
-    toast(forcedCatId
-      ? `✅ 已归档 ${fileList.length} 份文件并打勾：${(DOC_CATALOG[forcedCatId] || {}).label || forcedCatId}`
-      : `📂 已自动识别并入档 ${fileList.length} 份文件（对应清单已自动打勾）`);
+    if (forcedCatId) {
+      toast(`✅ 已归档 ${addedTotal} 份文件并通过：${(DOC_CATALOG[forcedCatId] || {}).label || forcedCatId}`);
+    } else if (splitDocsTotal > 0) {
+      toast(`✂️ 已自动从合订 PDF 识别并拆分为 ${addedTotal} 份独立表格，清单已自动变绿通过 ✅！`);
+    } else if (scannedNotice) {
+      toast(`📄 已入档 ${addedTotal} 份文件（此 PDF 为扫描图片版，可点文件右侧「✂️ 拆分」按页码分开）`);
+    } else {
+      toast(`📂 已自动识别并入档 ${addedTotal} 份文件（对应清单已变绿通过 ✅）`);
+    }
+    renderApp();
+  };
+
+  // Manual page-range PDF splitter (works for both text & scanned image PDFs)
+  window.openSplitPdfModal = async function (dealId, fileId) {
+    const deal = (state.deals || []).find(x => x.id === dealId);
+    if (!deal) return;
+    const f = (deal.files || []).find(x => x.id === fileId);
+    if (!f) return;
+    const blob = await getBlobFromIDB(fileId);
+    if (!blob) return toast("未找到本地 PDF 缓存");
+    const ready = await ensurePdfEngines();
+    if (!ready) return toast("PDF 拆分引擎加载失败，请检查网络连接后重试");
+    try {
+      const buf = await blob.arrayBuffer();
+      const pdf = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      const totalPages = pdf.getPageCount();
+      if (totalPages < 2) return toast("该 PDF 只有 1 页，无需拆分");
+      const cl = getChecklistForType(deal.dealType);
+      const mid = Math.ceil(totalPages / 2);
+      state.dealSplitModal = {
+        dealId,
+        fileId,
+        fileName: f.name,
+        totalPages,
+        removeOriginal: true,
+        parts: [
+          { range: `1-${mid}`, category: cl.required[0] ? cl.required[0].id : "aps_resale" },
+          { range: `${mid + 1}-${totalPages}`, category: cl.required[1] ? cl.required[1].id : "coop_320" }
+        ]
+      };
+      renderApp();
+    } catch (e) {
+      toast("无法读取该 PDF 页数（可能已加密保护）");
+    }
+  };
+
+  window.closeSplitPdfModal = function () {
+    state.dealSplitModal = null;
+    renderApp();
+  };
+
+  window.addSplitPartRow = function () {
+    if (!state.dealSplitModal) return;
+    state.dealSplitModal.parts.push({ range: "", category: "other" });
+    renderApp();
+  };
+
+  window.removeSplitPartRow = function (idx) {
+    if (!state.dealSplitModal || state.dealSplitModal.parts.length <= 1) return;
+    state.dealSplitModal.parts.splice(idx, 1);
+    renderApp();
+  };
+
+  window.updateSplitPartField = function (idx, field, val) {
+    if (!state.dealSplitModal || !state.dealSplitModal.parts[idx]) return;
+    state.dealSplitModal.parts[idx][field] = val;
+  };
+
+  function parsePageRangeStr(str, maxPage) {
+    const pages = [];
+    const tokens = String(str || "").split(/[,，\s]+/).filter(Boolean);
+    for (const tk of tokens) {
+      const m = tk.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (m) {
+        const a = Math.max(1, parseInt(m[1], 10));
+        const b = Math.min(maxPage, parseInt(m[2], 10));
+        for (let p = a; p <= b; p++) if (!pages.includes(p - 1)) pages.push(p - 1);
+      } else if (/^\d+$/.test(tk)) {
+        const p = parseInt(tk, 10);
+        if (p >= 1 && p <= maxPage && !pages.includes(p - 1)) pages.push(p - 1);
+      }
+    }
+    return pages;
+  }
+
+  window.executeManualPdfSplit = async function () {
+    const m = state.dealSplitModal;
+    if (!m) return;
+    const deal = (state.deals || []).find(x => x.id === m.dealId);
+    if (!deal) return;
+    const blob = await getBlobFromIDB(m.fileId);
+    if (!blob) return toast("未找到原 PDF 缓存");
+    const validParts = m.parts.map(pt => ({
+      pages: parsePageRangeStr(pt.range, m.totalPages),
+      range: pt.range.trim(),
+      category: pt.category
+    })).filter(pt => pt.pages.length > 0);
+    if (!validParts.length) return toast("请至少填写一个有效的页码范围（例如 1-5）");
+
+    const srcPdf = await window.PDFLib.PDFDocument.load(await blob.arrayBuffer(), { ignoreEncryption: true });
+    const baseName = (m.fileName || "Deal").replace(/\.pdf$/i, "").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 24);
+    for (const pt of validParts) {
+      const newPdf = await window.PDFLib.PDFDocument.create();
+      const copied = await newPdf.copyPages(srcPdf, pt.pages);
+      copied.forEach(pg => newPdf.addPage(pg));
+      const bytes = await newPdf.save();
+      const outBlob = new Blob([bytes], { type: "application/pdf" });
+      const fid = deal.id + "_f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      await saveBlobToIDB(fid, outBlob);
+      const tag = CAT_SHORT_TAG[pt.category] || pt.category;
+      deal.files.push({
+        id: fid,
+        name: `${tag}_p${pt.range.replace(/\s+/g, "")}_${baseName}.pdf`,
+        size: outBlob.size,
+        type: "application/pdf",
+        category: pt.category,
+        uploadedAt: new Date().toISOString()
+      });
+    }
+    if (m.removeOriginal) {
+      deal.files = deal.files.filter(x => x.id !== m.fileId);
+      await deleteBlobFromIDB(m.fileId);
+    }
+    const prog = getDealProgress(deal);
+    if (prog.missing.length === 0 && (deal.status === "new" || deal.status === "reviewing")) deal.status = "ready";
+    saveDealsToStore();
+    state.dealSplitModal = null;
+    toast(`✂️ 已成功拆分为 ${validParts.length} 份独立 PDF 并变绿通过 ✅！`);
     renderApp();
   };
 
@@ -937,16 +1350,20 @@
         <div class="dd-checklist-box">
           <div class="dd-cl-head">
             <strong>📋 ${escHtml(typeObj.shortLabel)} 必备文件核查（${prog.doneCount} / ${prog.totalReq}）</strong>
-            <span style="font-size:12px;color:${prog.missing.length === 0 ? "#047857" : "#b45309"};font-weight:700;">
-              ${prog.missing.length === 0 ? "✅ 本阶段必备文件已全部齐备，可提交 Deal Dept！" : `⚠️ 还缺 ${prog.missing.length} 项必备文件`}
+            <span style="font-size:12px;color:${prog.missing.length === 0 ? "#15803d" : "#dc2626"};font-weight:800;">
+              ${prog.missing.length === 0 ? "✅ 全部必备文件已通过（绿色），可提交 Deal Dept！" : `❌ 还缺 ${prog.missing.length} 项必备 Form（红色标出）`}
             </span>
+          </div>
+          <div style="display:flex;gap:12px;font-size:11.5px;margin-bottom:8px;color:#475569;">
+            <span><strong style="color:#15803d;">🟢 绿色 ✅ = 已收到通过</strong></span>
+            <span><strong style="color:#dc2626;">🔴 红色 ❌ = 未交/缺失</strong>（点击任意项可直接补传）</span>
           </div>
           <input type="file" id="dealSlotUploadInput_${deal.id}" multiple style="display:none;" onchange="addFilesToExistingDeal('${deal.id}', this.files, this.dataset.catId);this.value='';" />
           <div class="dd-cl-pills">
             ${cl.required.map(c => {
               const matched = (deal.files || []).filter(f => f.category === c.id);
               const has = matched.length > 0;
-              return `<span class="dd-cl-pill ${has ? "ok" : "miss"}" style="cursor:pointer;" title="${has ? '已入档 ' + matched.length + ' 份（点击可继续追加）' : '点击直接上传此项文件并自动打勾'}" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅" : "⬜"} ${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
+              return `<span class="dd-cl-pill ${has ? "ok" : "miss"}" style="cursor:pointer;" title="${has ? '已通过 · 已入档 ' + matched.length + ' 份（点击可继续追加）' : '未交 · 点击直接上传此项文件并变绿通过'}" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅" : "❌"} ${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
             }).join("")}
           </div>
           ${cl.optional.length ? `
@@ -955,30 +1372,38 @@
               ${cl.optional.map(c => {
                 const matched = (deal.files || []).filter(f => f.category === c.id);
                 const has = matched.length > 0;
-                return `<span style="display:inline-block;cursor:pointer;margin:3px 6px 0 0;padding:2px 8px;border-radius:99px;background:${has ? "#dcfce7" : "#f1f5f9"};color:${has ? "#166534" : "#475569"};font-weight:${has ? "700" : "500"};" title="点击直接上传到此分类" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅ " : "⬜ "}${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
+                return `<span style="display:inline-block;cursor:pointer;margin:3px 6px 0 0;padding:3px 9px;border-radius:99px;border:1px solid ${has ? "#22c55e" : "#cbd5e1"};background:${has ? "#dcfce7" : "#f8fafc"};color:${has ? "#15803d" : "#475569"};font-weight:${has ? "700" : "500"};" title="点击直接上传到此分类" onclick="triggerDealSlotUpload('${deal.id}', '${c.id}')">${has ? "✅ " : "⬜ "}${escHtml(c.label)}${matched.length > 1 ? ` (${matched.length})` : ""}</span>`;
               }).join("")}
             </div>
           ` : ""}
         </div>
 
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:12px;color:#334155;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#0b3b35;">
+            <input type="checkbox" ${state.dealAutoSplitPdf !== false ? "checked" : ""} onchange="toggleDealAutoSplitPdf(this.checked)" />
+            ✂️ 多表格合订 PDF 自动逐页识别并拆分入档（支持 OREA / RECO / 租约等）
+          </label>
+        </div>
         <div class="dd-dropzone"
              ondragover="event.preventDefault();this.classList.add('dragover')"
              ondragleave="this.classList.remove('dragover')"
              ondrop="event.preventDefault();this.classList.remove('dragover');addFilesToExistingDeal('${deal.id}', event.dataTransfer.files)"
              onclick="document.getElementById('dealAddFileInput_${deal.id}').click()">
           <input type="file" id="dealAddFileInput_${deal.id}" multiple style="display:none;" onchange="addFilesToExistingDeal('${deal.id}', this.files);this.value='';" />
-          <strong>📎 拖入或点击追加 Deal 档案文件（支持多选 PDF / 图片 / Word）</strong>
-          <span>自动识别 OREA 表格号（如 100/200/290/300/320/324/400/630/631/635/801、BrokerBay、FINTRAC、Deposit 等）并归类</span>
+          <strong>📎 拖入或点击上传 Deal 档案（支持 1 个合订 PDF 里含多个 Form 自动拆分！）</strong>
+          <span>系统自动读取 PDF 内页表格号（100/200/290/300/320/324/400/630/631/635/801、RECO Guide 等）自动分开入档并变绿 ✅</span>
         </div>
 
         <div class="dd-files-section">
           <h4>📂 已归档文件列表（${(deal.files || []).length} 份）</h4>
           ${!(deal.files || []).length ? `<div class="deals-list-empty">暂无文件，请把经纪发来的附件拖入上方区域。</div>` : `
             <div class="dd-file-list">
-              ${deal.files.map(f => `
+              ${deal.files.map(f => {
+                const isPdfFile = (f.type === "application/pdf") || /\.pdf$/i.test(f.name || "");
+                return `
                 <div class="dd-file-row">
                   <div class="dd-file-info">
-                    <div class="dd-file-name" title="${escHtml(f.name)}">📄 ${escHtml(f.name)}</div>
+                    <div class="dd-file-name" title="${escHtml(f.name)}">✅ ${escHtml(f.name)}</div>
                     <div class="dd-file-meta">${formatFileSize(f.size)} · ${new Date(f.uploadedAt).toLocaleString()}</div>
                   </div>
                   <select class="dd-file-cat" onchange="updateDealFileCategory('${deal.id}', '${f.id}', this.value)">
@@ -986,12 +1411,13 @@
                     ${!cl.all.some(c => c.id === f.category) && DOC_CATALOG[f.category] ? `<option value="${f.category}" selected>${escHtml(DOC_CATALOG[f.category].label)}</option>` : ""}
                   </select>
                   <div class="dd-file-btns">
+                    ${isPdfFile ? `<button class="btn btn-outline btn-sm" title="按页码手动拆分此 PDF" onclick="openSplitPdfModal('${deal.id}', '${f.id}')">✂️ 拆分</button>` : ""}
                     <button class="btn btn-outline btn-sm" onclick="previewDealFile('${f.id}')">👁️ 预览</button>
                     <button class="btn btn-outline btn-sm" onclick="downloadDealFile('${deal.id}', '${f.id}')">⬇️</button>
                     <button class="btn btn-danger btn-sm" onclick="removeFileFromDeal('${deal.id}', '${f.id}')">✕</button>
                   </div>
                 </div>
-              `).join("")}
+              `;}).join("")}
             </div>
           `}
         </div>
@@ -1016,8 +1442,51 @@
     `;
   }
 
+  function renderSplitPdfModal() {
+    const m = state.dealSplitModal;
+    if (!m) return "";
+    const deal = (state.deals || []).find(x => x.id === m.dealId);
+    const cl = getChecklistForType(deal ? deal.dealType : "coop_sale");
+    return `
+      <div class="modal-backdrop" onclick="if(event.target===this) closeSplitPdfModal()">
+        <div class="modal-box" style="max-width:680px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="font-size:1.1rem;color:#112041;">✂️ 按页码拆分 PDF（共 ${m.totalPages} 页）</h2>
+            <button class="btn btn-outline btn-sm" onclick="closeSplitPdfModal()">✕ 关闭</button>
+          </div>
+          <div style="font-size:12.5px;color:#475569;margin-bottom:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 12px;">
+            原文件：<strong>${escHtml(m.fileName)}</strong>（共 <strong>${m.totalPages}</strong> 页）· 输入页码范围（例如 <code>1-5</code>、<code>6-7</code>、<code>8</code>）并选择对应 Form，拆分后会自动入档并显示绿色 ✅。
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin-bottom:12px;">
+            ${m.parts.map((pt, idx) => `
+              <div style="display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;">
+                <input class="inp" type="text" value="${escHtml(pt.range)}" placeholder="如 1-5" oninput="updateSplitPartField(${idx}, 'range', this.value)" />
+                <select class="inp" onchange="updateSplitPartField(${idx}, 'category', this.value)">
+                  ${cl.all.map(c => `<option value="${c.id}" ${pt.category === c.id ? "selected" : ""}>${c.required ? "★ " : ""}${escHtml(c.label)}</option>`).join("")}
+                </select>
+                <button class="btn btn-danger btn-sm" onclick="removeSplitPartRow(${idx})">✕</button>
+              </div>
+            `).join("")}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-outline btn-sm" onclick="addSplitPartRow()">➕ 添加一份拆分 Form</button>
+            <label style="font-size:12px;color:#334155;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" ${m.removeOriginal ? "checked" : ""} onchange="state.dealSplitModal.removeOriginal=this.checked" />
+              拆分完成后移除原合订 PDF
+            </label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+            <button class="btn btn-outline" onclick="closeSplitPdfModal()">取消</button>
+            <button class="btn btn-primary" onclick="executeManualPdfSplit()">✂️ 立即拆分并归档打勾</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   window.renderNewDealModal = function () {
-    if (!state.showNewDealModal || !state.dealDraft) return "";
+    const splitModalHtml = renderSplitPdfModal();
+    if (!state.showNewDealModal || !state.dealDraft) return splitModalHtml;
     const d = state.dealDraft;
     const listings = state.listings || [];
     const agents = state.agents || [];
