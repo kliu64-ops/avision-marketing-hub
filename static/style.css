@@ -105,10 +105,11 @@ body {
 .container.container-fullscreen .checker-stage {
   height: 100%;
   overflow: auto;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 12px;
 }
 .container.container-fullscreen .checker-stage canvas {
-  max-height: calc(100vh - 330px);
+  max-height: calc(100vh - 300px);
   max-width: 100%;
   width: auto;
   height: auto;
@@ -878,12 +879,12 @@ textarea { resize: vertical; min-height: 74px; }
   background-color: #1b222c;
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;
-  padding: 16px 20px 68px;
+  padding: 10px 20px 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 14px;
+  gap: 10px;
   overflow: auto;
   position: relative;
   height: 100%;
@@ -896,11 +897,11 @@ textarea { resize: vertical; min-height: 74px; }
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
   border-radius: 4px;
   background: #ffffff;
-  margin: auto 0;
+  margin: 0;
 }
 .canvas-frame-wrap canvas {
   display: block;
-  max-height: calc(100vh - 400px);
+  max-height: calc(100vh - 300px);
   max-width: 100%;
   width: auto;
   height: auto;
