@@ -8702,21 +8702,21 @@ async function renderRecruitingStudio(canvas, agent, cw) {
     }
 
     ctx.fillStyle = "#facc15";
-    drawFittedText(ctx, `${ch.part}  ·  ${ch.enTitle}`, 48, 176, sideW - 96, sz => `800 ${sz}px 'Montserrat', sans-serif`, 22, 14);
+    drawFittedText(ctx, `${ch.part}  ·  ${ch.enTitle}`, 48, 176, sideW - 96, sz => `800 ${sz}px 'Montserrat', sans-serif`, 24, 15);
 
     ctx.fillStyle = "#ffffff";
     const mainTitle = (state.recruitCustomHeadline || "").trim() || ch.title;
-    drawFittedText(ctx, mainTitle, 48, 250, sideW - 96, sz => `900 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 54, 32);
+    drawFittedText(ctx, mainTitle, 48, 250, sideW - 96, sz => `900 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 58, 34);
 
     ctx.fillStyle = gold;
     ctx.fillRect(48, 276, 86, 5);
 
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
     const subTxt = (state.recruitCustomSub || "").trim() || ch.subtitle;
-    drawWrappedLines(ctx, subTxt, 48, 326, sideW - 96, 32, "600 22px -apple-system, 'PingFang SC', sans-serif");
+    drawWrappedLines(ctx, subTxt, 48, 328, sideW - 96, 36, "700 25px -apple-system, 'PingFang SC', sans-serif");
 
-    ctx.fillStyle = "rgba(226,232,240,0.82)";
-    drawWrappedLines(ctx, ch.lead, 48, 430, sideW - 96, 30, "400 18px -apple-system, 'PingFang SC', sans-serif");
+    ctx.fillStyle = "rgba(226,232,240,0.88)";
+    drawWrappedLines(ctx, ch.lead, 48, 442, sideW - 96, 34, "400 21px -apple-system, 'PingFang SC', sans-serif");
 
     // Progress dots at bottom-left
     for (let i = 0; i < 8; i++) {
@@ -8725,22 +8725,23 @@ async function renderRecruitingStudio(canvas, agent, cw) {
       ctx.arc(58 + i * 24, H - 56, i === chIdx ? 7 : 5, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
-    ctx.font = "600 16px 'Montserrat', sans-serif";
-    ctx.fillText(`AVISION HOME 2025  ·  ${chIdx + 1} / 8`, 272, H - 50);
+    ctx.fillStyle = "rgba(255,255,255,0.82)";
+    ctx.font = "700 18px 'Montserrat', sans-serif";
+    ctx.fillText(`AVISION HOME 2025  ·  ${chIdx + 1} / 8`, 270, H - 50);
 
     // Right Content Area
     const rx = sideW + 52;
     const rw = W - rx - 52;
     ctx.fillStyle = primary;
-    drawFittedText(ctx, `迈向卓越的房地产服务  ·  ${ch.part} ${ch.title}`, rx, 76, rw, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 24, 16);
+    drawFittedText(ctx, `迈向卓越的房地产服务  ·  ${ch.part} ${ch.title}`, rx, 76, rw, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 27, 17);
 
     const cards = ch.cards;
     const cols = cards.length === 4 ? 2 : 1;
+    const isCompactDeck = cards.length >= 4;
     const gap = 24;
     const cardW = cols === 2 ? (rw - gap) / 2 : rw;
     const topY = 112;
-    const areaH = H - topY - 126;
+    const areaH = H - topY - 128;
     const rows = Math.ceil(cards.length / cols);
     const cardH = (areaH - gap * (rows - 1)) / rows;
 
@@ -8763,24 +8764,26 @@ async function renderRecruitingStudio(canvas, agent, cw) {
       ctx.restore();
 
       ctx.fillStyle = primary;
-      ctx.fillRect(cx + 28, cy + 28, 6, 30);
-      drawFittedText(ctx, c.head, cx + 46, cy + 52, cardW - 76, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 24, 16);
+      ctx.fillRect(cx + 28, cy + 30, 7, 34);
+      drawFittedText(ctx, c.head, cx + 48, cy + 56, cardW - 76, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, isCompactDeck ? 28 : 32, 18);
 
-      ctx.fillStyle = "#475569";
-      drawWrappedLines(ctx, c.body, cx + 28, cy + 96, cardW - 56, 32, "500 19px -apple-system, 'PingFang SC', sans-serif");
+      ctx.fillStyle = "#334155";
+      const bodySz = isCompactDeck ? 23 : 26;
+      const bodyLH = isCompactDeck ? 36 : 40;
+      drawWrappedLines(ctx, c.body, cx + 28, cy + 108, cardW - 56, bodyLH, `500 ${bodySz}px -apple-system, 'PingFang SC', sans-serif`);
     });
 
     // Bottom Agent & Office Bar
-    const footY = H - 94;
+    const footY = H - 98;
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(sideW, footY, W - sideW, 94);
+    ctx.fillRect(sideW, footY, W - sideW, 98);
     ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(sideW, footY); ctx.lineTo(W, footY); ctx.stroke();
 
     ctx.fillStyle = primary;
-    drawFittedText(ctx, `${agent.name} (${agent.title || "Broker"})  ·  ${agent.phone || OFFICE.tel}`, rx, footY + 38, rw, sz => `800 ${sz}px -apple-system, sans-serif`, 20, 14);
+    drawFittedText(ctx, `${agent.name} (${agent.title || "Broker"})  ·  ${agent.phone || OFFICE.tel}`, rx, footY + 40, rw, sz => `800 ${sz}px -apple-system, sans-serif`, 22, 15);
     ctx.fillStyle = "#64748b";
-    drawFittedText(ctx, `${OFFICE.company}  ·  ${OFFICE.address}  ·  www.avisionhome.com`, rx, footY + 68, rw, sz => `500 ${sz}px -apple-system, sans-serif`, 16, 12);
+    drawFittedText(ctx, `${OFFICE.company}  ·  ${OFFICE.address}  ·  www.avisionhome.com`, rx, footY + 72, rw, sz => `500 ${sz}px -apple-system, sans-serif`, 18, 13);
     return;
   }
 
@@ -8816,27 +8819,27 @@ async function renderRecruitingStudio(canvas, agent, cw) {
   const heroTitle = (state.recruitCustomHeadline || "").trim() || (isFront ? "MEET YOUR NEW TEAM!" : "WHY AVISION HOME?");
   drawFittedText(ctx, heroTitle, 72, 246, W - 144, sz => `900 ${sz}px 'Montserrat', 'Arial Black', sans-serif`, 64, 34);
 
-  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.fillStyle = "rgba(255,255,255,0.90)";
   const heroSub = (state.recruitCustomSub || "").trim() || (isFront
     ? "Avision Home Realty Inc. isn't simply hiring. We provide a proven growth path, practical tools, and a team culture that treats debriefs as a habit — so your effort turns into predictable results."
     : "Spend time on clients and closings. Everything else is covered by consistent lead routing, CRM milestones, checklists, templates, and hands-on leadership.");
-  drawWrappedLines(ctx, heroSub, 72, 286, W - 144, 30, "400 20px 'Montserrat', 'PingFang SC', sans-serif");
+  drawWrappedLines(ctx, heroSub, 72, 286, W - 144, 34, "400 23px 'Montserrat', 'PingFang SC', sans-serif");
 
   if (isFront) {
     // OUR FOCUS (6-Card Grid)
     ctx.fillStyle = primary;
-    ctx.font = "900 30px 'Montserrat', sans-serif";
+    ctx.font = "900 34px 'Montserrat', sans-serif";
     ctx.fillText("OUR FOCUS · 六大核心赋能支持", 72, 452);
     ctx.fillStyle = gold;
-    ctx.fillRect(72, 468, 96, 5);
+    ctx.fillRect(72, 468, 108, 5);
 
     const cardW = (W - 144 - 28) / 2;
-    const cardH = 222;
+    const cardH = 224;
     RECRUIT_FOCUS_ITEMS.forEach((item, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const cx = 72 + col * (cardW + 28);
-      const cy = 502 + row * (cardH + 24);
+      const cy = 500 + row * (cardH + 22);
 
       ctx.save();
       roundRectPath(ctx, cx, cy, cardW, cardH, 16);
@@ -8848,30 +8851,30 @@ async function renderRecruitingStudio(canvas, agent, cw) {
       ctx.restore();
 
       ctx.fillStyle = primary;
-      roundRectPath(ctx, cx + 24, cy + 24, 46, 34, 8);
+      roundRectPath(ctx, cx + 24, cy + 22, 52, 38, 8);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 17px 'Montserrat', sans-serif";
+      ctx.font = "800 19px 'Montserrat', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(item.tag, cx + 47, cy + 47);
+      ctx.fillText(item.tag, cx + 50, cy + 48);
       ctx.textAlign = "left";
 
       ctx.fillStyle = primary;
-      drawFittedText(ctx, item.title, cx + 82, cy + 48, cardW - 104, sz => `900 ${sz}px 'Montserrat', sans-serif`, 22, 14);
+      drawFittedText(ctx, item.title, cx + 90, cy + 49, cardW - 114, sz => `900 ${sz}px 'Montserrat', sans-serif`, 25, 16);
       ctx.fillStyle = gold;
-      drawFittedText(ctx, item.sub, cx + 24, cy + 88, cardW - 48, sz => `700 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 17, 13);
+      drawFittedText(ctx, item.sub, cx + 24, cy + 92, cardW - 48, sz => `700 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 19.5, 14);
       ctx.fillStyle = "#334155";
-      drawWrappedLines(ctx, item.desc, cx + 24, cy + 122, cardW - 48, 28, "500 18px -apple-system, 'PingFang SC', sans-serif");
+      drawWrappedLines(ctx, item.desc, cx + 24, cy + 132, cardW - 48, 32, "500 22px -apple-system, 'PingFang SC', sans-serif");
     });
   } else {
     // OUR ACHIEVEMENTS (5 Pillars)
     ctx.fillStyle = primary;
-    ctx.font = "900 30px 'Montserrat', sans-serif";
+    ctx.font = "900 34px 'Montserrat', sans-serif";
     ctx.fillText("OUR ACHIEVEMENTS · 团队交付与实战支持", 72, 452);
     ctx.fillStyle = gold;
-    ctx.fillRect(72, 468, 96, 5);
+    ctx.fillRect(72, 468, 108, 5);
 
-    const rowH = 132;
+    const rowH = 136;
     RECRUIT_ACHIEVEMENTS.forEach((item, idx) => {
       const cy = 496 + idx * (rowH + 16);
       ctx.save();
@@ -8885,64 +8888,64 @@ async function renderRecruitingStudio(canvas, agent, cw) {
 
       ctx.fillStyle = primary;
       ctx.beginPath();
-      ctx.arc(124, cy + rowH / 2, 28, 0, Math.PI * 2);
+      ctx.arc(124, cy + rowH / 2, 31, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 20px 'Montserrat', sans-serif";
+      ctx.font = "800 22px 'Montserrat', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(item.num, 124, cy + rowH / 2 + 7);
+      ctx.fillText(item.num, 124, cy + rowH / 2 + 8);
       ctx.textAlign = "left";
 
       ctx.fillStyle = primary;
-      drawFittedText(ctx, item.title, 174, cy + 50, W - 270, sz => `900 ${sz}px 'Montserrat', sans-serif`, 24, 15);
+      drawFittedText(ctx, item.title, 178, cy + 50, W - 274, sz => `900 ${sz}px 'Montserrat', sans-serif`, 26, 16);
       ctx.fillStyle = "#334155";
-      drawWrappedLines(ctx, item.desc, 174, cy + 84, W - 270, 26, "500 18px -apple-system, 'PingFang SC', sans-serif");
+      drawWrappedLines(ctx, item.desc, 178, cy + 88, W - 274, 30, "500 21.5px -apple-system, 'PingFang SC', sans-serif");
     });
   }
 
   // Bottom CTA + Agent Contact Card + Brokerage Footer
-  const ctaY = 1280;
+  const ctaY = 1270;
   ctx.fillStyle = "#f1f5f9";
-  roundRectPath(ctx, 72, ctaY, W - 144, 210, 18);
+  roundRectPath(ctx, 72, ctaY, W - 144, 222, 18);
   ctx.fill();
   ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
 
   const avImg = await loadImage(agent.avatar_data || "");
   if (avImg) {
-    drawPortraitInCircle(ctx, avImg, 168, ctaY + 105, 68, 4, "#ffffff");
+    drawPortraitInCircle(ctx, avImg, 168, ctaY + 111, 72, 4, "#ffffff");
   }
 
-  const tx = avImg ? 264 : 108;
-  const maxCtaW = W - 280 - tx;
+  const tx = avImg ? 268 : 108;
+  const maxCtaW = W - 284 - tx;
   ctx.fillStyle = primary;
-  drawFittedText(ctx, "READY TO START?  " + (state.recruitCtaText || "Book A Coffee Chat"), tx, ctaY + 56, maxCtaW, sz => `900 ${sz}px 'Montserrat', 'PingFang SC', sans-serif`, 24, 12);
+  drawFittedText(ctx, "READY TO START?  " + (state.recruitCtaText || "Book A Coffee Chat"), tx, ctaY + 54, maxCtaW, sz => `900 ${sz}px 'Montserrat', 'PingFang SC', sans-serif`, 26, 13);
   ctx.fillStyle = "#1e293b";
-  drawFittedText(ctx, `${agent.name}  ·  ${agent.title || "Broker of Record"}`, tx, ctaY + 102, maxCtaW, sz => `800 ${sz}px 'Montserrat', sans-serif`, 24, 15);
+  drawFittedText(ctx, `${agent.name}  ·  ${agent.title || "Broker of Record"}`, tx, ctaY + 102, maxCtaW, sz => `800 ${sz}px 'Montserrat', sans-serif`, 27, 16);
   ctx.fillStyle = "#475569";
-  drawFittedText(ctx, `Tel: ${agent.phone || OFFICE.tel}   ·   Email: ${agent.email || "info@avisionhome.com"}`, tx, ctaY + 140, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 19, 13);
+  drawFittedText(ctx, `Tel: ${agent.phone || OFFICE.tel}   ·   Email: ${agent.email || "info@avisionhome.com"}`, tx, ctaY + 146, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 22, 14);
   if (agent.wechat) {
-    drawFittedText(ctx, `WeChat: ${agent.wechat}   ·   www.avisionhome.com`, tx, ctaY + 174, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 18, 13);
+    drawFittedText(ctx, `WeChat: ${agent.wechat}   ·   www.avisionhome.com`, tx, ctaY + 184, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 21, 14);
   }
 
   if (agent.qr_data) {
     const qrImg = await loadImage(agent.qr_data);
     if (qrImg) {
       ctx.fillStyle = "#ffffff";
-      roundRectPath(ctx, W - 252, ctaY + 25, 156, 156, 10);
+      roundRectPath(ctx, W - 256, ctaY + 29, 164, 164, 10);
       ctx.fill();
-      ctx.drawImage(qrImg, W - 244, ctaY + 33, 140, 140);
+      ctx.drawImage(qrImg, W - 248, ctaY + 37, 148, 148);
     }
   } else {
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 252, ctaY + 25, 156);
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 256, ctaY + 29, 164);
   }
 
   ctx.fillStyle = primary;
-  ctx.fillRect(0, H - 110, W, 110);
+  ctx.fillRect(0, H - 114, W, 114);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 21px 'Montserrat', sans-serif";
-  ctx.fillText("AVISION HOME REALTY INC., Brokerage", 72, H - 62);
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
-  ctx.font = "500 17px 'Montserrat', sans-serif";
+  ctx.font = "800 24px 'Montserrat', sans-serif";
+  ctx.fillText("AVISION HOME REALTY INC., Brokerage", 72, H - 64);
+  ctx.fillStyle = "rgba(255,255,255,0.86)";
+  ctx.font = "500 19px 'Montserrat', sans-serif";
   ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5  ·  905-531-3388  ·  www.avisionhome.com", 72, H - 30);
 }
 
