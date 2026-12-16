@@ -239,6 +239,11 @@ body {
 .status-badge.leased { background: #0f766e; }
 .status-badge.sold { background: #b45309; }
 .status-badge.oh { background: #1d4ed8; }
+.status-badge.coming { background: #6d28d9; }
+.status-badge.reduced { background: #be123c; }
+.status-badge.assign { background: #4338ca; }
+.status-badge.cond { background: #d97706; }
+.status-badge.offmarket { background: #475569; }
 .price-tag {
   position: absolute;
   bottom: 12px;

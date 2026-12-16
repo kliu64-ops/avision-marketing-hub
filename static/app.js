@@ -82,13 +82,22 @@ const MKT_GROUPS = [
 
 const LISTING_STATUSES = [
   "即将上市",
+  "COMING SOON",
   "JUST LISTED",
   "FOR SALE",
-  "FOR LEASE",
-  "LEASED",
   "OPEN HOUSE",
+  "PRICE REDUCED",
+  "ASSIGNMENT SALE",
+  "FOR LEASE",
+  "SOLD CONDITIONAL",
+  "SOLD FIRM",
   "SOLD",
-  "SOLD OVER ASKING"
+  "SOLD OVER ASKING",
+  "LEASED CONDITIONAL",
+  "LEASED",
+  "SUSPENDED",
+  "TERMINATED",
+  "EXPIRED"
 ];
 
 const OFFICIAL_ASSETS = [
@@ -1206,12 +1215,20 @@ function formatStatusForLang(status, lang) {
     return s;
   }
   if (s.includes("SOLD OVER")) return "超叫价成交";
+  if (s.includes("SOLD CONDITIONAL")) return "有条件售出";
+  if (s.includes("SOLD FIRM")) return "确定售出";
   if (s.includes("SOLD")) return "已售成交";
+  if (s.includes("LEASED CONDITIONAL")) return "有条件租出";
   if (s.includes("LEASED")) return "已成功出租";
   if (s.includes("FOR LEASE")) return "精选整租";
+  if (s.includes("ASSIGNMENT")) return "楼花转让";
+  if (s.includes("REDUCED")) return "最新调价";
   if (s.includes("OPEN HOUSE")) return "周末看房";
   if (s.includes("JUST LISTED")) return "新盘上市";
   if (s.includes("即将") || s.includes("COMING")) return "即将上市";
+  if (s.includes("SUSPENDED")) return "暂停挂牌";
+  if (s.includes("TERMINATED")) return "已撤盘";
+  if (s.includes("EXPIRED")) return "挂牌到期";
   if (s.includes("FOR SALE")) return "精品在售";
   return status;
 }
@@ -7587,7 +7604,7 @@ window.clearAgentFormForNew = function () {
 window.changeListingStatus = function (listingId, newStatus) {
   state.listings = state.listings.map(l => {
     if (l.id === Number(listingId)) {
-      const dealType = (newStatus === "FOR LEASE" || newStatus === "LEASED") ? "lease" : "sale";
+      const dealType = String(newStatus || "").toUpperCase().includes("LEASE") ? "lease" : "sale";
       return { ...l, status: newStatus, deal_type: dealType };
     }
     return l;
@@ -8495,15 +8512,21 @@ function getListingAgent(l) {
   return state.agents.find(a => a.id === Number(l.agent_id)) || null;
 }
 
+function isOffMarketStatus(s) {
+  return s.includes("SUSPEND") || s.includes("TERMINAT") || s.includes("EXPIR");
+}
+
 function getFilteredListings() {
   return state.listings.filter(l => {
     const s = (l.status || "").toUpperCase();
-    if (state.listingFilter === "sale" && (l.deal_type === "lease" || s.includes("LEASE") || s.includes("SOLD"))) return false;
-    if (state.listingFilter === "lease" && !(s === "FOR LEASE" || (l.deal_type === "lease" && !s.includes("LEASED") && !s.includes("SOLD")))) return false;
+    if (state.listingFilter === "sale" && (l.deal_type === "lease" || s.includes("LEASE") || s.includes("SOLD") || isOffMarketStatus(s))) return false;
+    if (state.listingFilter === "lease" && !(s === "FOR LEASE" || (l.deal_type === "lease" && !s.includes("LEASED") && !s.includes("SOLD") && !isOffMarketStatus(s)))) return false;
     if (state.listingFilter === "coming" && !s.includes("即将") && !s.includes("COMING")) return false;
     if (state.listingFilter === "oh" && !s.includes("OPEN HOUSE")) return false;
+    if (state.listingFilter === "conditional" && !s.includes("CONDITIONAL")) return false;
     if (state.listingFilter === "sold" && !s.includes("SOLD")) return false;
     if (state.listingFilter === "leased" && !s.includes("LEASED")) return false;
+    if (state.listingFilter === "offmarket" && !isOffMarketStatus(s)) return false;
     if (state.listingAgentFilter === "unassigned") {
       if (l.agent_id) return false;
     } else if (state.listingAgentFilter && state.listingAgentFilter !== "all") {
@@ -9637,10 +9660,18 @@ function renderMarketingSection() {
 
 function renderListingsHomepage() {
   const filtered = getFilteredListings();
-  const saleCount = state.listings.filter(l => l.deal_type !== "lease" && !(l.status || "").includes("SOLD") && !(l.status || "").includes("LEASED")).length;
-  const leaseCount = state.listings.filter(l => (l.status || "").toUpperCase() === "FOR LEASE" || (l.deal_type === "lease" && !(l.status || "").includes("LEASED") && !(l.status || "").includes("SOLD"))).length;
-  const soldCount = state.listings.filter(l => (l.status || "").includes("SOLD")).length;
-  const leasedCount = state.listings.filter(l => (l.status || "").includes("LEASED")).length;
+  const saleCount = state.listings.filter(l => {
+    const st = (l.status || "").toUpperCase();
+    return l.deal_type !== "lease" && !st.includes("LEASE") && !st.includes("SOLD") && !isOffMarketStatus(st);
+  }).length;
+  const leaseCount = state.listings.filter(l => {
+    const st = (l.status || "").toUpperCase();
+    return st === "FOR LEASE" || (l.deal_type === "lease" && !st.includes("LEASED") && !st.includes("SOLD") && !isOffMarketStatus(st));
+  }).length;
+  const condCount = state.listings.filter(l => (l.status || "").toUpperCase().includes("CONDITIONAL")).length;
+  const soldCount = state.listings.filter(l => (l.status || "").toUpperCase().includes("SOLD")).length;
+  const leasedCount = state.listings.filter(l => (l.status || "").toUpperCase().includes("LEASED")).length;
+  const offMarketCount = state.listings.filter(l => isOffMarketStatus((l.status || "").toUpperCase())).length;
 
   return `
     <div class="stats-row">
@@ -9658,8 +9689,10 @@ function renderListingsHomepage() {
           ["lease", `🔑 出租中 For Lease (${leaseCount})`],
           ["coming", "✨ 即将上市"],
           ["oh", "🏡 Open House"],
+          ["conditional", `⏳ 有条件成交 (${condCount})`],
           ["sold", `🏆 已售 Sold (${soldCount})`],
-          ["leased", `✅ 已租 Leased (${leasedCount})`] 
+          ["leased", `✅ 已租 Leased (${leasedCount})`],
+          ["offmarket", `⏸️ 暂停/撤盘 (${offMarketCount})`] 
         ].map(([id, lbl]) => `
           <button class="filter-pill ${state.listingFilter === id ? "active" : ""}" onclick="state.listingFilter='${id}'; renderApp();">${lbl}</button>
         `).join("")}
@@ -9686,7 +9719,7 @@ function renderListingsHomepage() {
     <div class="listings-grid">
       ${filtered.map(l => {
         const s = (l.status || "").toUpperCase();
-        const badgeCls = s.includes("LEASED") ? "leased" : (s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : "")));
+        const badgeCls = isOffMarketStatus(s) ? "offmarket" : (s.includes("CONDITIONAL") ? "cond" : (s.includes("LEASED") ? "leased" : (s.includes("LEASE") ? "lease" : (s.includes("SOLD") ? "sold" : (s.includes("OPEN") ? "oh" : (s.includes("COMING") || s.includes("即将") ? "coming" : (s.includes("REDUCED") ? "reduced" : (s.includes("ASSIGNMENT") ? "assign" : ""))))))));
         const thumb = (l.photos && l.photos[0]) ? `<img src="${l.photos[0]}" alt="${l.address}" />` : `<span>📷 暂未上传照片（可点编辑上传）</span>`;
         const ag = getListingAgent(l);
         const agAv = ag && ag.avatar_data
