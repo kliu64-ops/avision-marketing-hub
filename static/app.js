@@ -72,7 +72,8 @@ const MKT_GROUPS = [
     label: "💎 品牌与素材",
     items: [
       { id: "cards", label: "🪪 个人品牌 & 名片" },
-      { id: "signs", label: "🪧 For Sale & 路牌" },
+      { id: "signs", label: "🪧 路牌 & 现场物料" },
+      { id: "package", label: "📦 经纪人物料包 PDF" },
       { id: "vault", label: "🎨 官方原版设计库" },
       { id: "saved", label: "📁 已存素材" }
     ]
@@ -104,6 +105,13 @@ const OFFICIAL_ASSETS = [
   { category: "oh_a_frame", filename: "oh_a_frame_02.jpg", url: "../design_assets/oh_a_frame/oh_a_frame_02.jpg" },
   { category: "oh_lawn", filename: "openhouse_lawn_01.jpg", url: "../design_assets/oh_lawn/openhouse_lawn_01.jpg" },
   { category: "rider", filename: "rider_01.jpg", url: "../design_assets/rider/rider_01.jpg" },
+  { category: "rider", filename: "rider_open_house.jpg", url: "../design_assets/rider/rider_open_house.jpg" },
+  { category: "rider", filename: "rider_coming_soon.jpg", url: "../design_assets/rider/rider_coming_soon.jpg" },
+  { category: "rider", filename: "rider_sold_firm.jpg", url: "../design_assets/rider/rider_sold_firm.jpg" },
+  { category: "rider", filename: "rider_sold_over_asking.jpg", url: "../design_assets/rider/rider_sold_over_asking.jpg" },
+  { category: "rider", filename: "open_house_rider_01.jpg", url: "../design_assets/rider/open_house_rider_01.jpg" },
+  { category: "rider", filename: "open_house_rider_02.jpg", url: "../design_assets/rider/open_house_rider_02.jpg" },
+  { category: "rider", filename: "open_house_rider_03.jpg", url: "../design_assets/rider/open_house_rider_03.jpg" },
   { category: "wechat", filename: "wechat_moment_01.jpg", url: "../design_assets/wechat/wechat_moment_01.jpg" },
   { category: "wechat", filename: "wechat_moment_02.jpg", url: "../design_assets/wechat/wechat_moment_02.jpg" },
   { category: "social", filename: "comingSoon_avision_wechat.png", url: "../design_assets/social/comingSoon_avision_wechat.png" },
@@ -136,11 +144,11 @@ const DEFAULT_AGENTS = [
   {
     id: 2,
     name: "Aaron Jiang",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "226-239-0815",
+    email: "aaronj.realtor@gmail.com",
+    instagram: "aaron_b_jiang",
+    wechat: "Aaron_yyxwz",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Aaron Jiang"]) || "",
     qr_data: ""
@@ -172,11 +180,11 @@ const DEFAULT_AGENTS = [
   {
     id: 5,
     name: "Joanne Chen",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
+    title: "Sales Representative",
+    phone: "647-983-6323",
+    email: "joannechen668@gmail.com",
     instagram: "",
-    wechat: "",
+    wechat: "A6479836323",
     qr_url: "https://www.avisionhome.com",
     avatar_data: "",
     qr_data: ""
@@ -196,23 +204,23 @@ const DEFAULT_AGENTS = [
   {
     id: 7,
     name: "Eddie Lin",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "416-876-6666",
+    email: "eddiezhaolin@gmail.com",
+    instagram: "eddieinrealty",
+    wechat: "edleddie",
     qr_url: "https://www.avisionhome.com",
-    avatar_data: "",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Eddie Lin"]) || "",
     qr_data: ""
   },
   {
     id: 8,
     name: "William Huang",
-    title: "Salesperson",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "647-963-7968",
+    email: "will.toronto.realtor@gmail.com",
+    instagram: "will.toronto.realtor",
+    wechat: "will13",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["William Huang"]) || "",
     qr_data: ""
@@ -220,14 +228,26 @@ const DEFAULT_AGENTS = [
   {
     id: 9,
     name: "Sylvia Xie",
-    title: "Broker",
-    phone: "905-531-3388",
-    email: "",
-    instagram: "",
-    wechat: "",
+    title: "Sales Representative",
+    phone: "647-973-9212",
+    email: "sylvia.xieyiwei@gmail.com",
+    instagram: "sylviaxie.to",
+    wechat: "xiexiaoweiwei",
     qr_url: "https://www.avisionhome.com",
     avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Sylvia Xie"]) || "",
     qr_data: ""
+  },
+  {
+    id: 10,
+    name: "Nicole Wang",
+    title: "Sales Representative",
+    phone: "647-886-0861",
+    email: "nicolewang.realtor@hotmail.com",
+    instagram: "",
+    wechat: "Nicolewang708",
+    qr_url: "https://www.avisionhome.com",
+    avatar_data: (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA["Nicole Wang"]) || "",
+    qr_data: (window.AGENT_QR_DATA && window.AGENT_QR_DATA["Nicole Wang"]) || ""
   }
 ];
 
@@ -564,7 +584,7 @@ const SOCIAL_POST_TYPES = [
   { id: "open_house", label: "周末看房 · OPEN HOUSE", badgeEn: "OPEN HOUSE", badgeZh: "周末看房", color: "#0b3b35", cat: "sale" },
   { id: "for_lease", label: "出租中 · FOR LEASE", badgeEn: "FOR LEASE", badgeZh: "精选整租", color: "#1e3a8a", cat: "rent" },
   { id: "leased", label: "已租出 · LEASED", badgeEn: "LEASED", badgeZh: "已成功出租", color: "#0f766e", cat: "leased" },
-  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "喜报成交", color: "#991b1b", cat: "sold" },
+  { id: "sold", label: "已售 · SOLD", badgeEn: "SOLD", badgeZh: "成功售出", color: "#991b1b", cat: "sold" },
   { id: "sold_over", label: "超叫价 · SOLD OVER ASKING", badgeEn: "SOLD OVER ASKING", badgeZh: "超叫价成交", color: "#b45309", cat: "sold" }
 ];
 
@@ -659,6 +679,10 @@ const state = {
   pptCustomBody: "",
 
   brochurePage: 1,
+  brochureAgent2Id: "none",
+  brochureCustomQrData: "",
+  brochureBlankFrames: true,
+  farmingFormat: "flyer",
   farmingSide: "front",
   farmingArea: "Markham Unionville & Cachet",
   farmingStats: "近期本区成交均价：$1,850,000 | 平均上市天数：11 天 | 超叫价成交率：74%",
@@ -675,6 +699,41 @@ const state = {
   signColorway: "blue",
   signHeadline: "FOR SALE",
   ohDirection: "right",
+  riderStyle: "branded",
+  riderPreset: "open_house",
+  riderSubline: "Sat & Sun 2-4PM",
+  riderColorway: "blue",
+  doorHangerSide: "front",
+  doorHangerTemplate: "sold_over_asking",
+  dhListPrice: "$1,288,000",
+  dhSoldPrice: "$1,400,000",
+  dhWithinDays: "9",
+  printBleed: true,
+  packageColorway: "blue",
+  packageBleed: false,
+  packagePreviewId: "pkg_cover",
+  packageSelectedIds: [
+    "pkg_cover",
+    "card_front",
+    "card_back",
+    "email_sign",
+    "for_sale_sign",
+    "for_sale_square",
+    "oh_a_frame",
+    "oh_lawn",
+    "rider",
+    "feather_flag",
+    "remove_shoes",
+    "no_toilet",
+    "lights_on",
+    "oh_signin",
+    "oh_door_hanger_front",
+    "oh_door_hanger_back",
+    "sold_door_hanger_front",
+    "sold_door_hanger_back",
+    "presentation_folder"
+  ],
+  packageProgress: "",
 
   undoStack: [],
   logoImg: null,
@@ -863,6 +922,8 @@ function drawCoverImage(ctx, img, x, y, w, h, placeholder = "请上传房源/经
   if (ir > rr) { sw = img.height * rr; sx = (img.width - sw) / 2; }
   else { sh = img.width / rr; sy = (img.height - sh) / 2; }
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   if (state.mktSub === "posters" && state.socialPhotoFilter && state.socialPhotoFilter !== "none") {
     if (state.socialPhotoFilter === "bright") ctx.filter = "brightness(1.08) contrast(1.04) saturate(1.08)";
     else if (state.socialPhotoFilter === "warm") ctx.filter = "brightness(1.04) sepia(0.14) saturate(1.12)";
@@ -941,58 +1002,123 @@ function drawIcon(ctx, type, x, y, size, color) {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
-  ctx.lineWidth = Math.max(1.8, size * 0.09);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+
+  const fill24 = (pathStr, rule) => {
+    ctx.translate(x, y);
+    ctx.scale(size / 24, size / 24);
+    const p = new Path2D(pathStr);
+    if (rule) ctx.fill(p, rule);
+    else ctx.fill(p);
+  };
+
   if (type === "phone") {
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.25, y + size * 0.15);
-    ctx.quadraticCurveTo(x + size * 0.15, y + size * 0.5, x + size * 0.5, y + size * 0.85);
-    ctx.lineTo(x + size * 0.85, y + size * 0.72);
-    ctx.lineTo(x + size * 0.7, y + size * 0.55);
-    ctx.lineTo(x + size * 0.55, y + size * 0.62);
-    ctx.quadraticCurveTo(x + size * 0.38, y + size * 0.45, x + size * 0.45, y + size * 0.3);
-    ctx.lineTo(x + size * 0.3, y + size * 0.12);
-    ctx.stroke();
+    fill24("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
   } else if (type === "email") {
-    ctx.strokeRect(x + size * 0.1, y + size * 0.22, size * 0.8, size * 0.56);
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.1, y + size * 0.22);
-    ctx.lineTo(x + size * 0.5, y + size * 0.54);
-    ctx.lineTo(x + size * 0.9, y + size * 0.22);
-    ctx.stroke();
+    fill24("M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M20 7.4V5.7L12 10.9 4 5.7v1.7l8 5.2 8-5.2z", "evenodd");
   } else if (type === "ig") {
-    roundRectPath(ctx, x + size * 0.14, y + size * 0.14, size * 0.72, size * 0.72, size * 0.18);
-    ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.5, size * 0.18, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.71, y + size * 0.29, size * 0.045, 0, Math.PI * 2); ctx.fill();
+    fill24(
+      "M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2z " +
+      "M12 6.8a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 1 0 0-10.4z " +
+      "M12 8.9a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 1 1 0-6.2z " +
+      "M17.3 5.45a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 1 0 0-2.5z",
+      "evenodd"
+    );
   } else if (type === "wechat") {
-    ctx.beginPath(); ctx.ellipse(x + size * 0.42, y + size * 0.44, size * 0.28, size * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x + size * 0.66, y + size * 0.62, size * 0.22, size * 0.17, 0, 0, Math.PI * 2); ctx.stroke();
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.scale(dim / 24, dim / 24);
+    octx.fillStyle = color;
+
+    // 1. Large top-left bubble + bottom-left speech tail
+    octx.beginPath();
+    octx.ellipse(9.2, 9.6, 7.4, 6.2, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.moveTo(4.0, 13.4);
+    octx.lineTo(2.9, 16.9);
+    octx.lineTo(6.8, 15.1);
+    octx.closePath();
+    octx.fill();
+
+    // 2. Cut out eyes on large bubble + clean separation halo for small bubble
+    octx.globalCompositeOperation = "destination-out";
+    octx.beginPath();
+    octx.arc(6.7, 9.1, 1.05, 0, Math.PI * 2);
+    octx.arc(11.7, 9.1, 1.05, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.ellipse(15.6, 15.1, 7.1, 6.0, 0, 0, Math.PI * 2);
+    octx.fill();
+
+    // 3. Small bottom-right bubble + bottom-right speech tail
+    octx.globalCompositeOperation = "source-over";
+    octx.beginPath();
+    octx.ellipse(15.6, 15.1, 5.8, 4.7, 0, 0, Math.PI * 2);
+    octx.fill();
+    octx.beginPath();
+    octx.moveTo(19.6, 18.0);
+    octx.lineTo(20.8, 20.9);
+    octx.lineTo(17.2, 19.3);
+    octx.closePath();
+    octx.fill();
+
+    // 4. Cut out eyes on small bubble
+    octx.globalCompositeOperation = "destination-out";
+    octx.beginPath();
+    octx.arc(13.8, 14.7, 0.85, 0, Math.PI * 2);
+    octx.arc(17.4, 14.7, 0.85, 0, Math.PI * 2);
+    octx.fill();
+
+    ctx.drawImage(off, x, y, size, size);
   } else if (type === "pin") {
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.24, Math.PI, 0);
-    ctx.lineTo(x + size * 0.5, y + size * 0.88); ctx.closePath(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x + size * 0.5, y + size * 0.38, size * 0.08, 0, Math.PI * 2); ctx.fill();
+    fill24("M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z M12 11.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z", "evenodd");
+  } else if (type === "globe") {
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.scale(dim / 24, dim / 24);
+    octx.fillStyle = color;
+    octx.beginPath();
+    octx.arc(12, 12, 9.5, 0, Math.PI * 2);
+    octx.fill();
+    octx.globalCompositeOperation = "destination-out";
+    octx.strokeStyle = "#000";
+    octx.lineWidth = 1.45;
+    octx.beginPath();
+    octx.ellipse(12, 12, 4.4, 9.5, 0, 0, Math.PI * 2);
+    octx.stroke();
+    octx.beginPath();
+    octx.moveTo(2.5, 12); octx.lineTo(21.5, 12);
+    octx.moveTo(4.0, 7.6); octx.lineTo(20.0, 7.6);
+    octx.moveTo(4.0, 16.4); octx.lineTo(20.0, 16.4);
+    octx.stroke();
+    ctx.drawImage(off, x, y, size, size);
   } else if (type === "bed") {
-    ctx.strokeRect(x + size * 0.12, y + size * 0.48, size * 0.76, size * 0.26);
-    ctx.strokeRect(x + size * 0.18, y + size * 0.3, size * 0.26, size * 0.18);
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.12, y + size * 0.74); ctx.lineTo(x + size * 0.12, y + size * 0.86);
-    ctx.moveTo(x + size * 0.88, y + size * 0.74); ctx.lineTo(x + size * 0.88, y + size * 0.86);
-    ctx.stroke();
+    fill24("M2 12V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2V8.5a1 1 0 0 0-1-1h-5.5a1 1 0 0 0-1 1V12h-1V8.5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1V12H2zm0 1h20v6h-2v-2H4v2H2v-6z");
   } else if (type === "bath") {
-    ctx.beginPath();
-    ctx.moveTo(x + size * 0.14, y + size * 0.52); ctx.lineTo(x + size * 0.86, y + size * 0.52);
-    ctx.quadraticCurveTo(x + size * 0.84, y + size * 0.8, x + size * 0.5, y + size * 0.8);
-    ctx.quadraticCurveTo(x + size * 0.16, y + size * 0.8, x + size * 0.14, y + size * 0.52);
-    ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + size * 0.24, y + size * 0.52); ctx.lineTo(x + size * 0.24, y + size * 0.24);
-    ctx.quadraticCurveTo(x + size * 0.34, y + size * 0.18, x + size * 0.4, y + size * 0.28); ctx.stroke();
+    fill24("M7 7a2 2 0 0 1 2-2c.8 0 1.4.4 1.8 1l-1.5 1.5.7.7 3.2-3.2-.7-.7-1.1 1.1A3.4 3.4 0 0 0 9 3.5 3.5 3.5 0 0 0 5.5 7v5H2v2h1v1a4 4 0 0 0 3 3.87V20h2v-1h8v1h2v-1.13A4 4 0 0 0 21 15v-1h1v-2H7V7z");
   } else if (type === "parking") {
-    ctx.strokeRect(x + size * 0.16, y + size * 0.16, size * 0.68, size * 0.68);
-    ctx.font = `800 ${Math.round(size * 0.46)}px -apple-system, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("P", x + size * 0.5, y + size * 0.52);
+    const dim = Math.max(48, Math.ceil(size * 2));
+    const off = document.createElement("canvas");
+    off.width = dim;
+    off.height = dim;
+    const octx = off.getContext("2d");
+    octx.fillStyle = color;
+    roundRectPath(octx, dim * 0.12, dim * 0.12, dim * 0.76, dim * 0.76, dim * 0.16);
+    octx.fill();
+    octx.globalCompositeOperation = "destination-out";
+    octx.font = `900 ${Math.round(dim * 0.54)}px -apple-system, sans-serif`;
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+    octx.fillText("P", dim * 0.5, dim * 0.53);
+    ctx.drawImage(off, x, y, size, size);
   }
   ctx.restore();
 }
@@ -1139,9 +1265,46 @@ function getSocialMeta(listing, tplOverride) {
   };
 }
 
+function drawPortraitInCircle(ctx, img, cx, cy, r, borderW = 4, borderColor = "#ffffff") {
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.26)";
+  ctx.shadowBlur = Math.round(r * 0.26);
+  ctx.shadowOffsetY = Math.round(r * 0.08);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + borderW, 0, Math.PI * 2);
+  ctx.fillStyle = borderColor;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  if (img) {
+    const ir = img.width / img.height;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (ir > 1) {
+      sw = img.height;
+      sx = (img.width - sw) / 2;
+    } else {
+      sh = img.width;
+      // Top-bias vertical crop so head/forehead is never clipped off
+      sy = Math.round((img.height - sh) * 0.08);
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, cx - r, cy - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}
+
 async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
   if (!state.socialShowAvatar) return;
   const avImg = await loadImage(agent.avatar_data || "");
+  if (avImg) {
+    drawPortraitInCircle(ctx, avImg, cx, cy, r, 4, "#ffffff");
+    return;
+  }
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.22)";
   ctx.shadowBlur = Math.round(r * 0.25);
@@ -1156,9 +1319,7 @@ async function drawAgentCircleAvatar(ctx, agent, cx, cy, r, accent) {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.clip();
-  if (avImg) {
-    drawCoverImage(ctx, avImg, cx - r, cy - r, r * 2, r * 2);
-  } else {
+  {
     const grd = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
     grd.addColorStop(0, accent || "#112041");
     grd.addColorStop(1, "#0b3b35");
@@ -1510,6 +1671,7 @@ async function renderActiveStudioCanvas() {
   if (state.mktSub === "report") return renderSellerReport(canvas, listing, agent, cw);
   if (state.mktSub === "cards") return renderBusinessCard(canvas, agent);
   if (state.mktSub === "signs") return renderSign(canvas, agent, listing);
+  if (state.mktSub === "package") return renderPackagePage(state.packagePreviewId || "pkg_cover", agent, listing, canvas);
 }
 
 // Emily-Style Template 1: 渐变面板 (Gradient Panel)
@@ -2553,8 +2715,8 @@ function getClassicTheme() {
     footBase: "#3f4d62", footMid: "#48566b", footLeft: ["#5c6b80", "#374457"],
     footText: "#ffffff", footSub: "#e2e8f0", footIcon: "#e2e8f0", footCorner: "rgba(255,255,255,0.82)",
     rentCardBg: "rgba(64,82,107,0.90)", diamondBg: "#1d2b44",
-    leasedTint: ["rgba(48,57,70,0.72)", "rgba(66,75,88,0.58)", "rgba(35,42,52,0.80)"],
-    leasedRib: ["rgba(28,38,56,0.92)", "rgba(36,48,68,0.84)"]
+    leasedTint: ["rgba(81,98,121,0.78)", "rgba(111,128,152,0.62)", "rgba(63,78,99,0.84)"],
+    leasedRib: ["rgba(26,42,70,0.92)", "rgba(56,73,98,0.84)"]
   };
 }
 
@@ -3520,21 +3682,15 @@ async function renderClassicLeasedGold(canvas, listing, agent, cw) {
 
   const t = getClassicTheme();
 
-  // 1. Blurred desaturated photo backdrop with branding colour tint
-  ctx.fillStyle = t.cBot;
-  ctx.fillRect(0, 0, W, H);
+  // 1. Official backdrop + subtle blurred photo texture so hue matches the exact steel gray-blue
+  drawClassicAvisionBackdrop(ctx, W, H, scale, cw);
   if (img1) {
     ctx.save();
-    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0.25) brightness(${t.isLight ? "0.96" : "0.62"})`;
+    ctx.globalAlpha = t.isLight ? 0.12 : 0.16;
+    ctx.filter = `blur(${Math.round(14 * scale)}px) saturate(0)`;
     drawCoverImage(ctx, img1, -24, -24, W + 48, H + 48, "");
     ctx.restore();
   }
-  const bgTint = ctx.createLinearGradient(0, 0, W, H);
-  bgTint.addColorStop(0, t.leasedTint[0]);
-  bgTint.addColorStop(0.5, t.leasedTint[1]);
-  bgTint.addColorStop(1, t.leasedTint[2]);
-  ctx.fillStyle = bgTint;
-  ctx.fillRect(0, 0, W, H);
 
   // Soft outer bokeh circles
   ctx.save();
@@ -3952,24 +4108,13 @@ async function renderClassicComingSoonAgent(canvas, listing, agent, cw) {
     cix += Math.round(24 * scale) + ctx.measureText(it.val).width + Math.round(18 * scale);
   });
 
-  // Bottom-left Agent Portrait Cutout (auto background removal, no box)
+  // Bottom-left Agent Portrait inside clean circle
   const avImg = await loadImage(agent.avatar_data || "");
-  const cutoutImg = avImg ? getPortraitCutout(avImg) : null;
-  if (cutoutImg) {
-    const maxPW = Math.round(318 * scale);
-    const maxPH = Math.round(392 * scale);
-    const ratio = Math.min(maxPW / cutoutImg.width, maxPH / cutoutImg.height);
-    const drawW = Math.round(cutoutImg.width * ratio);
-    const drawH = Math.round(cutoutImg.height * ratio);
-    const pX = Math.round(10 * scale);
-    const pY = H - drawH;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.42)";
-    ctx.shadowBlur = Math.round(18 * scale);
-    ctx.shadowOffsetX = Math.round(4 * scale);
-    ctx.shadowOffsetY = Math.round(-2 * scale);
-    ctx.drawImage(cutoutImg, pX, pY, drawW, drawH);
-    ctx.restore();
+  if (avImg) {
+    const r = Math.round(118 * scale);
+    const cx = Math.round(166 * scale);
+    const cy = H - Math.round(138 * scale);
+    drawPortraitInCircle(ctx, avImg, cx, cy, r, Math.max(4, Math.round(6 * scale)), "#ffffff");
   } else {
     const pW = Math.round(220 * scale);
     const pH = Math.round(220 * scale);
@@ -4096,7 +4241,7 @@ function getPortraitCutout(img) {
   };
   const trySeed = (idx) => {
     if (bgMask[idx]) return;
-    if (colorDist(idx, bgR, bgG, bgB) <= 52) {
+    if (colorDist(idx, bgR, bgG, bgB) <= 38) {
       bgMask[idx] = 1;
       q[qt++] = idx;
     }
@@ -4120,9 +4265,13 @@ function getPortraitCutout(img) {
     const cr = d[co], cg = d[co + 1], cb = d[co + 2];
     const checkNbr = (ni) => {
       if (bgMask[ni]) return;
+      const nx = ni % w, ny = (ni / w) | 0;
+      const inCore = nx > w * 0.28 && nx < w * 0.72 && ny > h * 0.20;
       const dStudio = colorDist(ni, bgR, bgG, bgB);
       const dLocal = colorDist(ni, cr, cg, cb);
-      if (dStudio <= 46 && dLocal <= 24) {
+      const maxStudio = inCore ? 20 : 36;
+      const maxLocal = inCore ? 4.5 : 9;
+      if (dStudio <= maxStudio && dLocal <= maxLocal) {
         bgMask[ni] = 1;
         q[qt++] = ni;
       }
@@ -4131,6 +4280,33 @@ function getPortraitCutout(img) {
     if (cx < w - 1) checkNbr(cur + 1);
     if (cy > 0) checkNbr(cur - w);
     if (cy < h - 1) checkNbr(cur + w);
+  }
+
+  // Fill any enclosed foreground holes so suit/shirt/face never has missing chunks
+  const fgVisit = new Uint8Array(n);
+  const fq = new Int32Array(n);
+  let fqh = 0, fqt = 0;
+  for (let x = 0; x < w; x++) {
+    if (bgMask[x] === 1) { fgVisit[x] = 1; fq[fqt++] = x; }
+    const bi = (h - 1) * w + x;
+    if (bgMask[bi] === 1 && !fgVisit[bi]) { fgVisit[bi] = 1; fq[fqt++] = bi; }
+  }
+  for (let y = 0; y < h; y++) {
+    const li = y * w, ri = y * w + (w - 1);
+    if (bgMask[li] === 1 && !fgVisit[li]) { fgVisit[li] = 1; fq[fqt++] = li; }
+    if (bgMask[ri] === 1 && !fgVisit[ri]) { fgVisit[ri] = 1; fq[fqt++] = ri; }
+  }
+  while (fqh < fqt) {
+    const cur = fq[fqh++];
+    const cx = cur % w, cy = (cur / w) | 0;
+    const pushBg = (ni) => { if (bgMask[ni] === 1 && !fgVisit[ni]) { fgVisit[ni] = 1; fq[fqt++] = ni; } };
+    if (cx > 0) pushBg(cur - 1);
+    if (cx < w - 1) pushBg(cur + 1);
+    if (cy > 0) pushBg(cur - w);
+    if (cy < h - 1) pushBg(cur + w);
+  }
+  for (let i = 0; i < n; i++) {
+    if (bgMask[i] === 1 && !fgVisit[i]) bgMask[i] = 0;
   }
 
   // Apply alpha + soft 1px feathering on foreground boundary
@@ -4146,11 +4322,11 @@ function getPortraitCutout(img) {
       if (cy < h - 1 && bgMask[i + w]) bgNeighbors++;
       if (bgNeighbors > 0) {
         const dStudio = colorDist(i, bgR, bgG, bgB);
-        if (dStudio < 68) {
-          const a = Math.max(0, Math.min(255, Math.round(((dStudio - 36) / 32) * 255)));
+        if (dStudio < 42) {
+          const a = Math.max(0, Math.min(255, Math.round(((dStudio - 18) / 24) * 255)));
           d[i * 4 + 3] = Math.min(d[i * 4 + 3], a);
         } else if (bgNeighbors >= 2) {
-          d[i * 4 + 3] = Math.min(d[i * 4 + 3], 185);
+          d[i * 4 + 3] = Math.min(d[i * 4 + 3], 210);
         }
       }
     }
@@ -4190,7 +4366,7 @@ async function renderClassicSold(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Giant Gold SOLD overlapping top-left of photo
-  const soldLabel = lang === "zh" ? "已售成交" : "SOLD";
+  const soldLabel = lang === "zh" ? "成功售出" : "SOLD";
   const soldSz = lang === "zh" ? Math.round(112 * scale) : Math.round(168 * scale);
   const soldFont = `900 ${soldSz}px -apple-system, 'PingFang SC', sans-serif`;
   drawGoldStrokeText(ctx, soldLabel, Math.round(68 * scale), Math.round(244 * scale), soldFont, Math.round(W * 0.48), Math.max(3, Math.round(6 * scale)));
@@ -4246,7 +4422,7 @@ async function renderClassicSoldOver(canvas, listing, agent, cw) {
   ctx.restore();
 
   // Giant Gold Stacked Headline: SOLD / OVER ASKING / WITHIN X DAYS
-  const line1 = lang === "zh" ? "喜报已售" : "SOLD";
+  const line1 = lang === "zh" ? "成功售出" : "SOLD";
   const line2 = lang === "zh" ? "超叫价成交" : "OVER ASKING";
   const rawDays = (listing.sold_days !== undefined ? listing.sold_days : "WITHIN 9 DAYS").trim();
   const line3 = rawDays
@@ -4313,7 +4489,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
 
   const t = getClassicTheme();
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  if (state.posterColorway === "blue") { grad.addColorStop(0, "#112041"); grad.addColorStop(0.45, "#4b5a75"); grad.addColorStop(1, "#112041"); }
+  if (state.posterColorway === "blue") { grad.addColorStop(0, "#516279"); grad.addColorStop(0.5, "#6f8098"); grad.addColorStop(1, "#3f4e63"); }
   else if (state.posterColorway === "white") { grad.addColorStop(0, "#f8fafc"); grad.addColorStop(0.5, "#e8edf3"); grad.addColorStop(1, "#dbe3ec"); }
   else if (state.posterColorway === "darkGreen") { grad.addColorStop(0, "#0A1E1A"); grad.addColorStop(0.5, "#415A55"); grad.addColorStop(1, "#0A1E1A"); }
   else { grad.addColorStop(0, "#323a38"); grad.addColorStop(0.45, "#6b7572"); grad.addColorStop(1, "#262d2b"); }
@@ -4392,7 +4568,7 @@ async function renderComingSoonPoster(canvas, listing, agent, cw) {
     drawFittedText(ctx, line, 156, ly, W - 260, (sz) => `600 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 30, 18);
   });
 
-  ctx.fillStyle = t.isLight ? "#112041" : (state.posterColorway === "darkGreen" ? "rgba(6, 20, 17, 0.72)" : state.posterColorway === "green" ? "rgba(30, 36, 34, 0.68)" : "rgba(15, 23, 42, 0.55)");
+  ctx.fillStyle = t.isLight ? "#112041" : (state.posterColorway === "darkGreen" ? "rgba(6, 20, 17, 0.72)" : state.posterColorway === "green" ? "rgba(30, 36, 34, 0.68)" : "#3f4d62");
   ctx.fillRect(0, 1420, W, 230);
   const mark = getTintedLogoMark("#ffffff");
   if (mark) {
@@ -4832,71 +5008,1121 @@ async function renderListingPpt(canvas, listing, agent) {
   ctx.fillText(`${OFFICE.company} · ${agent.name} (${agent.phone})`, 630, H - 46);
 }
 
-// 6. Open House 4-Page Brochure
+function drawBrochureHalftoneFooter(ctx, W, H, footY, footH) {
+  ctx.fillStyle = "#112041";
+  ctx.fillRect(0, footY, W, footH);
+  ctx.save();
+  for (let row = 0; row < 10; row++) {
+    const r = Math.max(1.2, (10 - row) * 0.42);
+    const alpha = 0.04 + (9 - row) * 0.012;
+    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+    const y = H - 10 - row * 12;
+    for (let x = 14; x < W; x += 18) {
+      ctx.beginPath();
+      ctx.arc(x + (row % 2) * 9, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBrochureChevrons(ctx, x, y, count, dir, size, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, size * 0.14);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let i = 0; i < count; i++) {
+    ctx.globalAlpha = 0.25 + (i / Math.max(1, count)) * 0.45;
+    ctx.beginPath();
+    if (dir === "right") {
+      const cx = x + i * (size * 0.85);
+      ctx.moveTo(cx, y - size * 0.45);
+      ctx.lineTo(cx + size * 0.42, y);
+      ctx.lineTo(cx, y + size * 0.45);
+    } else {
+      const cy = y + i * (size * 0.72);
+      ctx.moveTo(x - size * 0.45, cy);
+      ctx.lineTo(x, cy + size * 0.36);
+      ctx.lineTo(x + size * 0.45, cy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBrochureServiceIcon(ctx, kind, x, y, sz) {
+  ctx.save();
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#1e293b";
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (kind === "eval") {
+    ctx.strokeRect(x + 8, y + 6, sz - 18, sz - 10);
+    ctx.strokeRect(x + 16, y + 2, sz - 34, 8);
+    for (let r = 0; r < 3; r++) {
+      ctx.strokeRect(x + 14, y + 17 + r * 11, 7, 7);
+      ctx.beginPath(); ctx.moveTo(x + 26, y + 21 + r * 11); ctx.lineTo(x + sz - 16, y + 21 + r * 11); ctx.stroke();
+    }
+  } else if (kind === "reloc") {
+    ctx.beginPath(); ctx.arc(x + 16, y + 18, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz - 14, y + sz - 14, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 26, y + 16); ctx.bezierCurveTo(x + 42, y + 16, x + 16, y + sz - 14, x + sz - 24, y + sz - 14); ctx.stroke();
+  } else if (kind === "staging") {
+    ctx.strokeRect(x + 6, y + 8, sz - 12, sz - 16);
+    ctx.beginPath(); ctx.moveTo(x + sz / 2, y + 8); ctx.lineTo(x + sz / 2, y + sz - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 14, y + 8); ctx.quadraticCurveTo(x + 22, y + 28, x + 10, y + sz - 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + sz - 14, y + 8); ctx.quadraticCurveTo(x + sz - 22, y + 28, x + sz - 10, y + sz - 8); ctx.stroke();
+  } else if (kind === "inspect") {
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 14); ctx.lineTo(x + sz / 2, y + 4); ctx.lineTo(x + sz - 6, y + 14); ctx.closePath(); ctx.stroke();
+    ctx.strokeRect(x + 10, y + 14, sz - 20, sz - 20);
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 24, 4.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + sz / 2 - 7, y + 42); ctx.lineTo(x + sz / 2 + 7, y + 42); ctx.lineTo(x + sz / 2 + 5, y + 31); ctx.lineTo(x + sz / 2 - 5, y + 31); ctx.closePath(); ctx.stroke();
+  } else if (kind === "ad") {
+    ctx.strokeRect(x + 6, y + 10, sz - 14, sz - 20);
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 18); ctx.lineTo(x + sz - 8, y + 18); ctx.stroke();
+    ctx.font = "800 13px -apple-system, sans-serif"; ctx.fillText("AD", x + 13, y + 34);
+    ctx.beginPath(); ctx.moveTo(x + 36, y + 32); ctx.lineTo(x + sz - 4, y + sz - 4); ctx.stroke();
+  } else if (kind === "photo") {
+    ctx.strokeRect(x + 6, y + 14, sz - 12, sz - 24);
+    ctx.beginPath(); ctx.moveTo(x + 18, y + 14); ctx.lineTo(x + 22, y + 8); ctx.lineTo(x + sz - 22, y + 8); ctx.lineTo(x + sz - 18, y + 14); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 27, 9, 0, Math.PI * 2); ctx.stroke();
+  } else if (kind === "touch") {
+    ctx.beginPath(); ctx.moveTo(x + 6, y + 24); ctx.lineTo(x + sz / 2, y + 6); ctx.lineTo(x + sz - 6, y + 24); ctx.lineTo(x + sz - 11, y + 24); ctx.lineTo(x + sz - 11, y + sz - 8); ctx.lineTo(x + 11, y + sz - 8); ctx.lineTo(x + 11, y + 24); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + sz / 2, y + 30, 7, 0.3, Math.PI * 2 - 0.3); ctx.stroke();
+  } else if (kind === "brochure") {
+    ctx.strokeRect(x + 8, y + 8, sz - 22, sz - 14);
+    ctx.strokeRect(x + 18, y + 12, sz - 22, sz - 14);
+    ctx.beginPath(); ctx.moveTo(x + 24, y + 22); ctx.lineTo(x + sz - 12, y + 22); ctx.moveTo(x + 24, y + 30); ctx.lineTo(x + sz - 12, y + 30); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(x + 28, y + 6); ctx.lineTo(x + 28, y + 24); ctx.stroke();
+    ctx.strokeRect(x + 12, y + 24, 32, 8);
+    ctx.beginPath(); ctx.moveTo(x + 12, y + 32); ctx.lineTo(x + 8, y + sz - 8); ctx.lineTo(x + 48, y + sz - 8); ctx.lineTo(x + 44, y + 32); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// 6. Open House 4-Page Brochure (1:1 复刻公司官方四页 Open House Brochure)
 async function renderOpenHouseBrochure(canvas, listing, agent, cw) {
-  const W = 1200, H = 1600;
+  const W = 1200, H = 1650;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
-  const accent = cw.primary === "#ffffff" ? "#112041" : cw.primary;
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, "#f4f6f9");
+  bgGrad.addColorStop(0.55, "#ebeef3");
+  bgGrad.addColorStop(1, "#f1f4f8");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  const agent2 = state.brochureAgent2Id === "none"
+    ? null
+    : (state.brochureAgent2Id === "auto"
+        ? (state.agents.find(x => x.id !== agent.id && (x.name || "").includes("Sylvia")) || state.agents.find(x => x.id !== agent.id) || null)
+        : (state.agents.find(x => x.id === Number(state.brochureAgent2Id)) || null));
+
+  const photos = listing.photos || [];
+  const getPhoto = (idx) => (state.brochureBlankFrames ? "" : (photos[idx] || ""));
+  const drawBlankPhotoFrame = (x, y, w, h, radius = 0) => {
+    ctx.save();
+    if (radius > 0) roundRectPath(ctx, x, y, w, h, radius);
+    else { ctx.beginPath(); ctx.rect(x, y, w, h); }
+    ctx.fillStyle = "#f8fafc";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+    const pad = Math.min(22, Math.round(Math.min(w, h) * 0.06));
+    const innerR = Math.max(0, radius - pad * 0.5);
+    if (innerR > 0) roundRectPath(ctx, x + pad, y + pad, w - pad * 2, h - pad * 2, innerR);
+    else { ctx.beginPath(); ctx.rect(x + pad, y + pad, w - pad * 2, h - pad * 2); }
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawBottomWaves = () => {
+    ctx.save();
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, H - 60 + i * 12);
+      ctx.bezierCurveTo(W * 0.32, H - 110 + i * 10, W * 0.68, H - 10 + i * 10, W, H - 70 + i * 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
 
   if (state.brochurePage === 1) {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 260);
-    ctx.fillStyle = "#facc15"; ctx.font = "800 28px -apple-system, sans-serif";
-    ctx.fillText("OPEN HOUSE BROCHURE · PAGE 1 (COVER)", 60, 78);
-    ctx.fillStyle = "#ffffff"; ctx.font = "900 64px -apple-system, sans-serif";
-    ctx.fillText(listing.address || "", 60, 155);
-    ctx.font = "600 30px -apple-system, sans-serif";
-    ctx.fillText(`${listing.city}  |  ${listing.price}`, 60, 212);
+    // Architectural background accents (top diagonal stripes + left bevel slab)
+    ctx.save();
+    ctx.fillStyle = "rgba(203, 213, 225, 0.35)";
+    for (let s = 0; s < 3; s++) {
+      const sx = 630 + s * 64;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0); ctx.lineTo(sx + 34, 0); ctx.lineTo(sx - 96, 220); ctx.lineTo(sx - 130, 220);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+    ctx.beginPath(); ctx.moveTo(0, 140); ctx.lineTo(130, 240); ctx.lineTo(130, 1252); ctx.lineTo(0, 1252); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 1252, W, 110);
+    ctx.restore();
 
-    const img = await loadImage((listing.photos && listing.photos[0]) || "");
-    drawCoverImage(ctx, img, 60, 300, W - 120, 860);
-    const logo = getTintedLogo(accent);
-    if (logo) { const lh = 100, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 60, 1260, lw, lh); }
-    ctx.fillStyle = accent; ctx.font = "800 34px -apple-system, sans-serif";
-    ctx.fillText(`${agent.name} · ${agent.title}`, 440, 1300);
-    ctx.fillStyle = "#475569"; ctx.font = "600 28px -apple-system, sans-serif";
-    ctx.fillText(`${agent.phone} · ${agent.email}`, 440, 1350);
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 210, 1230, 150);
+    // Hero Photo
+    const heroImg = await loadImage(getPhoto(0));
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(128, 184, 996, 1068);
+    ctx.restore();
+    if (heroImg) drawCoverImage(ctx, heroImg, 128, 184, 996, 1068, "");
+    else drawBlankPhotoFrame(128, 184, 996, 1068, 0);
+
+    // Top Metallic Silver Floating Banner
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 6;
+    const banGrad = ctx.createLinearGradient(68, 86, 1100, 232);
+    banGrad.addColorStop(0, "#d8dee6");
+    banGrad.addColorStop(0.5, "#f4f6f9");
+    banGrad.addColorStop(1, "#dce2ea");
+    ctx.fillStyle = banGrad;
+    ctx.fillRect(68, 88, 1020, 166);
+    ctx.restore();
+
+    const addrTitle = (listing.address || "25 William Grant Rd").replace(/\s*[（(]整租[)）]\s*/g, "").trim();
+    const cityTitle = formatCityForLang(listing.city, "en") || "Markham";
+    ctx.fillStyle = "#112041";
+    drawFittedText(ctx, addrTitle, 130, 160, 740, sz => `700 ${sz}px -apple-system, 'Helvetica Neue', sans-serif`, 58, 34);
+    drawFittedText(ctx, cityTitle, 130, 224, 740, sz => `700 ${sz}px -apple-system, 'Helvetica Neue', sans-serif`, 54, 30);
+    drawBrochureChevrons(ctx, 520, 250, 7, "right", 34, "#64748b");
+
+    // Top-right HOUSE TOUR QR Badge
+    const qrBoxX = 910, qrBoxY = 68, qrBoxW = 186, qrBoxH = 204;
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.25)";
+    ctx.shadowBlur = 16;
+    roundRectPath(ctx, qrBoxX, qrBoxY, qrBoxW, qrBoxH, 46);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#112041";
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#112041";
+    ctx.textAlign = "center";
+    ctx.font = "800 21px -apple-system, sans-serif";
+    ctx.fillText("H O U S E", qrBoxX + qrBoxW / 2, qrBoxY + 34);
+    ctx.fillText("T O U R", qrBoxX + qrBoxW / 2, qrBoxY + qrBoxH - 16);
+    ctx.textAlign = "left";
+    const customQrImg = state.brochureCustomQrData ? await loadImage(state.brochureCustomQrData) : null;
+    if (customQrImg) {
+      ctx.drawImage(customQrImg, qrBoxX + 35, qrBoxY + 46, 116, 116);
+    } else {
+      ctx.save();
+      roundRectPath(ctx, qrBoxX + 32, qrBoxY + 45, 122, 116, 14);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bottom Navy Footer
+    const footY = 1362, footH = H - footY;
+    drawBrochureHalftoneFooter(ctx, W, H, footY, footH);
+
+    const drawCoverAgent = async (ag, side) => {
+      const isLeft = side === "left";
+      const avImg = await loadImage(ag.avatar_data || "");
+      const isDual = Boolean(agent2);
+      const r = isDual ? 76 : 118;
+      const acx = isDual ? (isLeft ? 108 : 696) : 178;
+      const acy = isDual ? (footY + Math.round(footH / 2) - 4) : (footY + 104);
+
+      if (avImg) {
+        drawPortraitInCircle(ctx, avImg, acx, acy, r, isDual ? 5 : 7, "#ffffff");
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(acx, acy, r, 0, Math.PI * 2);
+        ctx.fillStyle = "#1e3a5f";
+        ctx.fill();
+        ctx.lineWidth = isDual ? 5 : 7;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 ${Math.round(r * 0.68)}px -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const initials = (ag.name || "AH").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+        ctx.fillText(initials, acx, acy + 2);
+        ctx.restore();
+      }
+
+      const bx = isDual ? (isLeft ? 204 : 792) : 374;
+      const maxNameW = isDual ? 210 : 380;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = isDual ? "900 44px Impact, 'Arial Narrow', -apple-system, sans-serif" : "900 62px Impact, 'Arial Narrow', -apple-system, sans-serif";
+      ctx.fillText(ag.name || "", bx, footY + (isDual ? 74 : 78), maxNameW);
+      const nmW = Math.min(maxNameW, ctx.measureText(ag.name || "").width);
+      ctx.font = isDual ? "700 17px -apple-system, sans-serif" : "700 23px -apple-system, sans-serif";
+      ctx.fillStyle = "#e2e8f0";
+      const titleParts = (ag.title || "Broker").split(",");
+      const titleMaxW = isDual ? 135 : 220;
+      ctx.fillText(titleParts[0].trim(), bx + nmW + 14, footY + (isDual ? 58 : 58), titleMaxW);
+      if (titleParts[1]) ctx.fillText(titleParts[1].trim(), bx + nmW + 14, footY + (isDual ? 78 : 84), titleMaxW);
+
+      drawIcon(ctx, "phone", bx, footY + (isDual ? 102 : 104), isDual ? 24 : 32, "#cbd5e1");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = isDual ? "400 28px -apple-system, sans-serif" : "400 36px -apple-system, sans-serif";
+      ctx.fillText(ag.phone || OFFICE.tel, bx + (isDual ? 32 : 42), footY + (isDual ? 124 : 134), isDual ? 230 : 420);
+
+      if (ag.email) {
+        drawIcon(ctx, "email", bx, footY + (isDual ? 154 : 162), isDual ? 22 : 26, "#cbd5e1");
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = isDual ? "400 20px -apple-system, sans-serif" : "400 25px -apple-system, sans-serif";
+        ctx.fillText(ag.email, bx + (isDual ? 30 : 38), footY + (isDual ? 172 : 184), isDual ? 235 : 430);
+      }
+
+      const logoMark = getTintedLogoMark("#ffffff");
+      const lx = isDual ? (isLeft ? 444 : 1024) : 856;
+      if (logoMark) {
+        const lh = isDual ? 48 : 82, lw = Math.round((logoMark.width / logoMark.height) * lh);
+        const ly = isDual ? (footY + 132) : (footY + Math.round((footH - lh) / 2) - 4);
+        ctx.drawImage(logoMark, lx, ly, lw, lh);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = isDual ? "400 15px -apple-system, sans-serif" : "400 26px -apple-system, sans-serif";
+        let cx = lx + lw + (isDual ? 8 : 14);
+        for (const ch of "AVISION") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.44)); cx += ctx.measureText(ch).width + (isDual ? 3 : 7); }
+        ctx.font = isDual ? "400 11px -apple-system, sans-serif" : "400 18px -apple-system, sans-serif";
+        cx = lx + lw + (isDual ? 8 : 14);
+        for (const ch of "HOME") { ctx.fillText(ch, cx, ly + Math.round(lh * 0.84)); cx += ctx.measureText(ch).width + (isDual ? 3 : 7); }
+      }
+    };
+
+    await drawCoverAgent(agent, "left");
+    if (agent2) {
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(596, footY + 34); ctx.lineTo(596, H - 56); ctx.stroke();
+      await drawCoverAgent(agent2, "right");
+    }
   } else if (state.brochurePage === 2) {
-    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
-    ctx.fillText("PROPERTY HIGHLIGHTS · 房源核心亮点", 60, 110);
-    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(60, 150, W - 120, 110);
-    ctx.fillStyle = accent; ctx.font = "800 32px -apple-system, sans-serif";
-    ctx.fillText(`${listing.beds} Beds  |  ${listing.baths} Baths  |  ${listing.parking} Parking  |  MLS# ${listing.mls_number || "-"}`, 90, 218);
-    ctx.fillStyle = "#1e293b"; ctx.font = "500 30px -apple-system, 'PingFang SC', sans-serif";
-    (listing.highlights || "").split("\n").filter(Boolean).forEach((ln, i) => {
-      ctx.fillText("✓ " + ln, 60, 340 + i * 64);
+    drawBottomWaves();
+    ctx.fillStyle = "#5d708a";
+    ctx.fillRect(916, 0, 284, 90);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(692, 70, 320, 42);
+    drawBrochureChevrons(ctx, 56, 754, 4, "down", 48, "#94a3b8");
+
+    const img1 = await loadImage(getPhoto(1));
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.18)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(54, 94, W - 54, 780);
+    ctx.restore();
+    if (img1) drawCoverImage(ctx, img1, 54, 94, W - 54, 780, "");
+    else drawBlankPhotoFrame(54, 94, W - 54, 780, 0);
+
+    const spX = 554, spY = 822, spW = W - spX, spH = 92;
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.18)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, spX, spY, spW + 20, spH, { tl: 26, tr: 0, br: 0, bl: 26 });
+    ctx.fill();
+    ctx.restore();
+    const spItems = [
+      { icon: "bed", val: listing.beds || "4+2" },
+      { icon: "bath", val: listing.baths || "5" },
+      { icon: "parking", val: listing.parking || "4" }
+    ];
+    spItems.forEach((sp, idx) => {
+      const sx = spX + 52 + idx * 204;
+      drawIcon(ctx, sp.icon, sx, spY + 20, 50, "#112041");
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "700 32px -apple-system, sans-serif";
+      ctx.fillText(String(sp.val), sx + 66, spY + 56);
     });
-    const img2 = await loadImage((listing.photos && (listing.photos[1] || listing.photos[0])) || "");
-    drawCoverImage(ctx, img2, 60, 820, W - 120, 680);
+
+    const rawHl = (listing.highlights || "").split("\n").map(s => s.replace(/\s*[（(]整租[)）]\s*/g, "").trim()).filter(Boolean);
+    const hlItems = rawHl.length ? rawHl.slice(0, 6) : [
+      `Spacious & Bright Home: This ${listing.beds || 4} bed, ${listing.baths || 4} bath home features bright open-concept living and quality finishes throughout.`,
+      `Upgraded Kitchen: Modern cabinetry, stone countertops, and stainless steel appliances, ideal for everyday living and entertaining.`,
+      `Functional Layout: Generous principal rooms with abundant natural light and versatile space for work or family.`,
+      `Prime Location: Situated in ${formatCityForLang(listing.city, "en") || "Greater Toronto Area"}, close to top schools, parks, transit, and shopping.`
+    ];
+    const zoneTop = 942, zoneBottom = 1200, availH = zoneBottom - zoneTop;
+    const startX = 140, maxW = W - 190;
+
+    const layoutHighlights = (fontSize) => {
+      const lineH = Math.round(fontSize * 1.42);
+      const itemGap = Math.round(fontSize * 0.42);
+      const laidOut = [];
+      let totalH = 0;
+      for (const item of hlItems) {
+        const colonIdx = item.indexOf(":") !== -1 ? item.indexOf(":") : item.indexOf("：");
+        const prefix = colonIdx > 0 && colonIdx < 36 ? item.slice(0, colonIdx + 1) + " " : "";
+        const rest = prefix ? item.slice(colonIdx + 1).trim() : item;
+        let prefixW = 0;
+        if (prefix) {
+          ctx.font = `700 ${fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+          prefixW = ctx.measureText(prefix).width;
+        }
+        ctx.font = `400 ${fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+        const tokens = /[\u4e00-\u9fff]/.test(rest) ? rest.split("") : rest.split(/(\s+)/);
+        const lines = [];
+        let curLine = "", curStartOffset = prefixW;
+        for (const tok of tokens) {
+          const testW = ctx.measureText(curLine + tok).width;
+          if (curStartOffset + testW > maxW && curLine) {
+            lines.push({ text: curLine, xOffset: curStartOffset });
+            curLine = tok.trimStart();
+            curStartOffset = 0;
+          } else {
+            curLine += tok;
+          }
+        }
+        if (curLine.trim() || lines.length === 0) {
+          lines.push({ text: curLine, xOffset: curStartOffset });
+        }
+        laidOut.push({ prefix, lines });
+        totalH += lines.length * lineH + itemGap;
+      }
+      if (laidOut.length > 0) totalH -= itemGap;
+      return { fontSize, lineH, itemGap, laidOut, totalH };
+    };
+
+    let chosen = layoutHighlights(19);
+    for (let fs = 34; fs >= 19; fs--) {
+      const attempt = layoutHighlights(fs);
+      if (attempt.totalH <= availH) {
+        chosen = attempt;
+        break;
+      }
+    }
+
+    let hy = zoneTop + Math.max(0, Math.round((availH - chosen.totalH) / 2)) + Math.round(chosen.fontSize * 0.85);
+    const dotR = Math.max(4, Math.round(chosen.fontSize * 0.17));
+    chosen.laidOut.forEach(entry => {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(116, hy - Math.round(chosen.fontSize * 0.32), dotR, 0, Math.PI * 2);
+      ctx.fill();
+      if (entry.prefix) {
+        ctx.font = `700 ${chosen.fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(entry.prefix, startX, hy);
+      }
+      ctx.font = `400 ${chosen.fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+      ctx.fillStyle = "#334155";
+      entry.lines.forEach((ln, idx) => {
+        if (hy <= zoneBottom + 8) {
+          ctx.fillText(ln.text, startX + ln.xOffset, hy);
+        }
+        if (idx < entry.lines.length - 1) hy += chosen.lineH;
+      });
+      hy += chosen.lineH + chosen.itemGap;
+    });
+
+    const img2 = await loadImage(getPhoto(2));
+    const img3 = await loadImage(getPhoto(3));
+    [img2, img3].forEach((im, idx) => {
+      const bx = 52 + idx * 556, by = 1228, bw = 540, bh = 352;
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.20)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, bx, by, bw, bh, 32);
+      ctx.fillStyle = "#e2e8f0"; ctx.fill();
+      ctx.clip();
+      if (im) drawCoverImage(ctx, im, bx, by, bw, bh, "");
+      else drawBlankPhotoFrame(bx, by, bw, bh, 32);
+      ctx.restore();
+    });
   } else if (state.brochurePage === 3) {
-    ctx.fillStyle = accent; ctx.font = "900 48px -apple-system, sans-serif";
-    ctx.fillText("INTERIOR GALLERY · 室内实景图集", 60, 110);
-    for (let i = 0; i < 4; i++) {
-      const col = i % 2, row = Math.floor(i / 2);
-      const img = await loadImage((listing.photos && (listing.photos[i] || listing.photos[0])) || "");
-      drawCoverImage(ctx, img, 60 + col * 550, 170 + row * 640, 530, 600, `照片 ${i + 1}`);
+    drawBottomWaves();
+    ctx.save();
+    const bandGrad = ctx.createLinearGradient(0, 380, W, 1180);
+    bandGrad.addColorStop(0, "#5f7088");
+    bandGrad.addColorStop(0.5, "#7e8ea5");
+    bandGrad.addColorStop(1, "#5b6c84");
+    ctx.fillStyle = bandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 360); ctx.lineTo(W, 640); ctx.lineTo(W, 1210); ctx.lineTo(0, 960);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillRect(46, 820, 6, 210);
+    ctx.fillRect(46, 1044, 6, 10);
+    ctx.fillRect(46, 1064, 6, 10);
+    drawBrochureChevrons(ctx, W - 56, 260, 4, "down", 48, "#94a3b8");
+
+    const colW = 516, colH = 340, gapY = 28;
+    for (let i = 0; i < 8; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const px = col === 0 ? 64 : 620;
+      const py = (col === 0 ? 48 : 142) + row * (colH + gapY);
+      const im = await loadImage(getPhoto(4 + i));
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.24)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, px, py, colW, colH, 32);
+      ctx.fillStyle = "#e2e8f0"; ctx.fill();
+      ctx.clip();
+      if (im) drawCoverImage(ctx, im, px, py, colW, colH, "");
+      else drawBlankPhotoFrame(px, py, colW, colH, 32);
+      ctx.restore();
     }
   } else {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, H);
-    const logo = getTintedLogo("#ffffff");
-    if (logo) { const lh = 160, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 220, lw, lh); }
-    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
-    ctx.font = "900 54px -apple-system, sans-serif";
-    ctx.fillText(agent.name, W / 2, 540);
-    ctx.font = "700 30px -apple-system, sans-serif"; ctx.fillStyle = "#facc15";
-    ctx.fillText(`${agent.title} · ${agent.phone}`, W / 2, 600);
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "500 28px -apple-system, sans-serif";
-    ctx.fillText(`${agent.email}  |  WeChat: ${agent.wechat || "-"}`, W / 2, 660);
-    ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, W / 2, 1380);
+    ctx.save();
+    ctx.fillStyle = "rgba(203, 213, 225, 0.35)";
+    ctx.beginPath(); ctx.moveTo(960, 0); ctx.lineTo(1000, 0); ctx.lineTo(900, 180); ctx.lineTo(860, 180); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(140, 1220); ctx.lineTo(185, 1220); ctx.lineTo(90, 1384); ctx.lineTo(45, 1384); ctx.closePath(); ctx.fill();
+    const bandGrad = ctx.createLinearGradient(0, 460, W, 1180);
+    bandGrad.addColorStop(0, "#5f7088");
+    bandGrad.addColorStop(0.5, "#7e8ea5");
+    bandGrad.addColorStop(1, "#5b6c84");
+    ctx.fillStyle = bandGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 440); ctx.lineTo(W, 710); ctx.lineTo(W, 1240); ctx.lineTo(0, 990);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.16)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "rgba(255,255,255,0.97)";
+    roundRectPath(ctx, 84, 214, W - 84, 492, { tl: 28, tr: 0, br: 0, bl: 28 });
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "italic 900 50px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText("WHY US?", 136, 294);
+    ctx.restore();
+
+    const whyEn = [
+      ["10+ Years of Experience:", "Extensive expertise in the field"],
+      ["Broad Network and Database:", "Accurate market analysis and wide property exposure"],
+      ["Multimedia Promotion:", "High-quality photos, videos, and virtual tours"],
+      ["Customized Sales Plans:", "Personalized strategies for quick, competitive sales"],
+      ["Exceptional Service:", "Insightful, effective, and client-focused"]
+    ];
+    whyEn.forEach(([b, r], idx) => {
+      const y = 342 + idx * 34;
+      ctx.font = "700 22px -apple-system, sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText(b, 166, y);
+      const bw = ctx.measureText(b).width;
+      ctx.font = "400 22px -apple-system, sans-serif"; ctx.fillStyle = "#334155";
+      ctx.fillText(" " + r, 166 + bw, y);
+    });
+
+    ctx.fillStyle = "#112041";
+    ctx.font = "800 23px 'PingFang SC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("精通", 214, 540);
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.24)"; ctx.shadowBlur = 12;
+    roundRectPath(ctx, 174, 554, 80, 108, 16);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = "#112041"; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#112041"; ctx.font = "600 22px 'PingFang SC', sans-serif";
+    ["国语", "粤语", "英语"].forEach((langTxt, idx) => ctx.fillText(langTxt, 214, 588 + idx * 30));
     ctx.textAlign = "left";
-    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", (W - 240) / 2, 780, 240);
+
+    const whyZh = [
+      ["十多年经验：", "丰富的行业专业知识"],
+      ["广泛的网络和数据库：", "精准的市场分析和广泛的房产曝光"],
+      ["多媒体推广：", "高质量的照片、视频和虚拟现实展示"],
+      ["量身定制的销售方案：", "个性化策略，确保快速且具有竞争力的成交"],
+      ["卓越服务：", "洞察力强，推广效果佳，客户需求至上。"]
+    ];
+    whyZh.forEach(([b, r], idx) => {
+      const y = 540 + idx * 33;
+      ctx.font = "700 21px 'PingFang SC', sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText(b, 336, y);
+      const bw = ctx.measureText(b).width;
+      ctx.font = "400 21px 'PingFang SC', sans-serif"; ctx.fillStyle = "#334155";
+      ctx.fillText(r, 336 + bw, y);
+    });
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.16)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "rgba(255,255,255,0.97)";
+    roundRectPath(ctx, 0, 792, 1020, 434, { tl: 0, tr: 28, br: 28, bl: 0 });
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15,23,42,0.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "italic 900 46px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText("OUR SERVICES", 140, 868);
+    ctx.restore();
+
+    const services = [
+      ["eval", "Evaluation", "房屋估价"], ["reloc", "Relocation", "家具搬运"], ["staging", "Staging", "房屋装饰"],
+      ["inspect", "Inspection", "验房服务"], ["ad", "Advertising", "网络广告"], ["photo", "Photographic", "专业拍照"],
+      ["touch", "Touch Up", "房屋维护"], ["brochure", "Brochure", "精美房册"], ["clean", "Clean Up", "清洁服务"]
+    ];
+    services.forEach(([kind, en, zh], idx) => {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const sx = 54 + col * 316, sy = 908 + row * 98;
+      drawBrochureServiceIcon(ctx, kind, sx, sy, 56);
+      ctx.fillStyle = "#1e293b"; ctx.font = "500 25px -apple-system, sans-serif";
+      ctx.fillText(en, sx + 74, sy + 24);
+      ctx.fillStyle = "#475569"; ctx.font = "500 21px 'PingFang SC', sans-serif";
+      ctx.fillText(zh, sx + 74, sy + 56);
+    });
+
+    const footY = 1384, footH = H - footY;
+    drawBrochureHalftoneFooter(ctx, W, H, footY, footH);
+    const logoMark = getTintedLogoMark("#ffffff");
+    if (logoMark) {
+      const lh = 76, lw = Math.round((logoMark.width / logoMark.height) * lh);
+      ctx.drawImage(logoMark, 108, footY + 94, lw, lh);
+      ctx.fillStyle = "#ffffff"; ctx.font = "400 26px -apple-system, sans-serif";
+      let cx = 108 + lw + 18;
+      for (const ch of "AVISION") { ctx.fillText(ch, cx, footY + 126); cx += ctx.measureText(ch).width + 8; }
+      ctx.font = "400 20px -apple-system, sans-serif";
+      cx = 108 + lw + 18;
+      for (const ch of "HOME") { ctx.fillText(ch, cx, footY + 158); cx += ctx.measureText(ch).width + 8; }
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 32px Impact, 'Arial Narrow', -apple-system, sans-serif";
+    ctx.fillText(OFFICE.company, 756, footY + 70);
+    drawIcon(ctx, "phone", 752, footY + 92, 30, "#ffffff");
+    ctx.font = "500 24px -apple-system, sans-serif";
+    ctx.fillText("(905)531-3388", 810, footY + 116);
+    ctx.save();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2;
+    ctx.strokeRect(756, footY + 146, 22, 14);
+    ctx.strokeRect(760, footY + 140, 14, 6);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(760, footY + 154, 14, 10);
+    ctx.restore();
+    ctx.fillText("(905)531-0608", 810, footY + 162);
+    drawIcon(ctx, "pin", 752, footY + 188, 30, "#ffffff");
+    ctx.font = "400 20px -apple-system, sans-serif";
+    ctx.fillText("7100 Warden Ave #1A", 810, footY + 204);
+    ctx.fillText("Markham, Ontario L3R 8B5", 810, footY + 230);
   }
 }
 
-// 7. Farming Flyer (Front & Back)
+async function renderSoldDoorHanger(canvas, listing, agent, cw, side) {
+  const isFront = (side || "front") === "front";
+
+      const W = 765, H = 1980;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const slateDark = state.posterColorway === "darkGreen" ? "#1e3a2f" : (state.posterColorway === "green" ? "#2f403b" : "#4b586e");
+      const slateMid = state.posterColorway === "darkGreen" ? "#2d5243" : (state.posterColorway === "green" ? "#455952" : "#64748b");
+      const slateBg = state.posterColorway === "darkGreen" ? "#244739" : (state.posterColorway === "green" ? "#3b4d47" : "#5e7087");
+
+      // Soft light background + subtle diagonal architectural rays
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#eef2f6");
+      bgGrad.addColorStop(0.35, "#ffffff");
+      bgGrad.addColorStop(1, "#f1f5f9");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(148,163,184,0.11)";
+      for (let rx = 380; rx < W + 240; rx += 95) {
+        ctx.beginPath();
+        ctx.moveTo(rx, 0);
+        ctx.lineTo(rx + 46, 0);
+        ctx.lineTo(rx - 220, 560);
+        ctx.lineTo(rx - 266, 560);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const drawHorizontalLogo = (lx, ly, lh, col) => {
+        const lg = getTintedLogo(col);
+        if (!lg) return;
+        const lw = (lg.width / lg.height) * lh;
+        ctx.drawImage(lg, lx, ly, lw, lh);
+        ctx.fillStyle = col;
+        ctx.font = `500 ${Math.round(lh * 0.42)}px 'Montserrat', -apple-system, sans-serif`;
+        ctx.fillText("A V I S I O N", lx + lw + Math.round(lh * 0.25), ly + Math.round(lh * 0.48));
+        ctx.font = `500 ${Math.round(lh * 0.30)}px 'Montserrat', -apple-system, sans-serif`;
+        ctx.fillText("H O M E", lx + lw + Math.round(lh * 0.27), ly + Math.round(lh * 0.88));
+      };
+
+      const drawHole = () => {
+        ctx.save();
+        ctx.fillStyle = "#595959";
+        ctx.beginPath();
+        ctx.arc(W / 2, 316, 158, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      if (isFront) {
+        drawHorizontalLogo(54, 44, 62, "#111827");
+        drawHole();
+
+        // Mid-section slate-blue angled backdrop behind 4 interior photos
+        ctx.save();
+        ctx.fillStyle = slateBg;
+        ctx.beginPath();
+        ctx.moveTo(0, 1140);
+        ctx.lineTo(W, 1185);
+        ctx.lineTo(W, 1755);
+        ctx.lineTo(0, 1650);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Tiny downward chevrons on left edge below main photo
+        drawBrochureChevrons(ctx, 32, 1188, 6, "down", 18, "#475569");
+
+        // Main Property Photo Card
+        const mx = 46, my = 502, mw = W - 92, mh = 682;
+        ctx.save();
+        ctx.shadowColor = "rgba(15,23,42,0.28)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        roundRectPath(ctx, mx, my, mw, mh, 20);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        roundRectPath(ctx, mx, my, mw, mh, 20);
+        ctx.clip();
+        const photos = listing.photos || [];
+        const mainImg = photos[0] ? await loadImage(photos[0]) : null;
+        if (mainImg) {
+          drawCoverImage(ctx, mainImg, mx, my, mw, mh);
+        } else {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(mx, my, mw, mh);
+        }
+
+        // Bottom dark scrim for address readability
+        const botScrim = ctx.createLinearGradient(0, my + mh - 135, 0, my + mh);
+        botScrim.addColorStop(0, "rgba(15,23,42,0)");
+        botScrim.addColorStop(1, "rgba(15,23,42,0.68)");
+        ctx.fillStyle = botScrim;
+        ctx.fillRect(mx, my + mh - 135, mw, 135);
+
+        // Top-right price stack (crossed-out list price + white ribbon sold price)
+        const listP = (state.dhListPrice || listing.price || "$1,288,000").trim();
+        const soldP = (state.dhSoldPrice || "$1,400,000").trim();
+        const daysTxt = (state.dhWithinDays || "9").trim();
+
+        ctx.save();
+        ctx.textAlign = "right";
+        ctx.font = "800 32px 'Montserrat', -apple-system, sans-serif";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(listP, mx + mw - 24, my + 78);
+        const listW = ctx.measureText(listP).width;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(mx + mw - 24 - listW - 6, my + 67);
+        ctx.lineTo(mx + mw - 18, my + 67);
+        ctx.stroke();
+
+        // White gradient ribbon for sold price
+        const ribGrad = ctx.createLinearGradient(mx + mw - 380, 0, mx + mw, 0);
+        ribGrad.addColorStop(0, "rgba(255,255,255,0)");
+        ribGrad.addColorStop(0.28, "rgba(255,255,255,0.92)");
+        ribGrad.addColorStop(1, "rgba(255,255,255,0.98)");
+        ctx.fillStyle = ribGrad;
+        ctx.fillRect(mx + mw - 380, my + 98, 380, 50);
+
+        ctx.font = "900 40px 'Montserrat', -apple-system, sans-serif";
+        ctx.fillStyle = "#d97706";
+        ctx.fillText(soldP, mx + mw - 22, my + 137);
+        ctx.restore();
+
+        // Gold 3D Metallic "SOLD / OVER ASKING / WITHIN X DAYS"
+        ctx.save();
+        ctx.translate(mx + mw / 2, my + 390);
+        ctx.rotate(-0.105);
+        ctx.textAlign = "center";
+
+        const drawGoldText = (txt, yOff, fontStr) => {
+          ctx.font = fontStr;
+          ctx.shadowColor = "rgba(0,0,0,0.65)";
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 5;
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = "#451a03";
+          ctx.strokeText(txt, 0, yOff);
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          const g = ctx.createLinearGradient(0, yOff - 90, 0, yOff + 10);
+          g.addColorStop(0, "#fef08a");
+          g.addColorStop(0.45, "#facc15");
+          g.addColorStop(0.8, "#ca8a04");
+          g.addColorStop(1, "#fde047");
+          ctx.fillStyle = g;
+          ctx.fillText(txt, 0, yOff);
+        };
+
+        drawGoldText("SOLD", -32, "900 132px 'Montserrat', Impact, sans-serif");
+        drawGoldText("OVER ASKING", 56, "900 72px 'Montserrat', Impact, sans-serif");
+
+        ctx.save();
+        ctx.shadowColor = "rgba(185,28,28,0.92)";
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#fef08a";
+        ctx.strokeStyle = "#7f1d1d";
+        ctx.lineWidth = 5;
+        ctx.textAlign = "left";
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        const w1 = "WITHIN ";
+        const w3 = " DAYS";
+        const w1W = ctx.measureText(w1).width;
+        const w3W = ctx.measureText(w3).width;
+        ctx.font = "900 58px 'Montserrat', Impact, sans-serif";
+        const w2W = ctx.measureText(daysTxt).width;
+        const totW = w1W + w2W + w3W;
+        let wx = -totW / 2;
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(w1, wx, 114); ctx.fillText(w1, wx, 114);
+        wx += w1W;
+        ctx.font = "900 58px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(daysTxt, wx, 118); ctx.fillText(daysTxt, wx, 118);
+        wx += w2W;
+        ctx.font = "900 38px 'Montserrat', Impact, sans-serif";
+        ctx.strokeText(w3, wx, 114); ctx.fillText(w3, wx, 114);
+        ctx.restore();
+
+        // Sparkle star flares
+        const drawSparkle = (sx, sy, r) => {
+          ctx.save();
+          ctx.translate(sx, sy);
+          const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4);
+          rg.addColorStop(0, "rgba(254,249,195,0.95)");
+          rg.addColorStop(0.4, "rgba(250,204,21,0.5)");
+          rg.addColorStop(1, "rgba(250,204,21,0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(0, -r); ctx.quadraticCurveTo(2, -2, r, 0);
+          ctx.quadraticCurveTo(2, 2, 0, r); ctx.quadraticCurveTo(-2, 2, -r, 0);
+          ctx.quadraticCurveTo(-2, -2, 0, -r);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawSparkle(-142, -92, 24);
+        drawSparkle(155, -75, 22);
+        drawSparkle(-198, 42, 20);
+        drawSparkle(190, 26, 22);
+        drawSparkle(-55, 118, 22);
+        ctx.restore();
+
+        // Bottom-left pin + address
+        drawIcon(ctx, "pin", mx + 36, my + mh - 66, 34, "#ffffff");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 28px -apple-system, sans-serif";
+        ctx.fillText(listing.address || "25 William Grant Rd, Markham", mx + 82, my + mh - 38);
+        ctx.restore();
+
+        // 2x2 Asymmetric Leaf-Rounded Interior Photo Grid
+        const asymRect = (x, y, w, h, tl, tr, br, bl) => {
+          ctx.beginPath();
+          ctx.moveTo(x + tl, y);
+          ctx.lineTo(x + w - tr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+          ctx.lineTo(x + w, y + h - br); ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+          ctx.lineTo(x + bl, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+          ctx.lineTo(x, y + tl); ctx.quadraticCurveTo(x, y, x + tl, y);
+          ctx.closePath();
+        };
+        const gridY = 1218, gap = 18;
+        const cw2 = (W - 92 - gap) / 2, ch2 = 226;
+        for (let idx = 0; idx < 4; idx++) {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const gx = 46 + col * (cw2 + gap);
+          const gy = gridY + row * (ch2 + gap);
+          const rA = 46, rB = 14;
+          const radii = col === 0 ? [rA, rB, rA, rB] : [rB, rA, rB, rA];
+          ctx.save();
+          ctx.shadowColor = "rgba(15,23,42,0.22)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          asymRect(gx, gy, cw2, ch2, ...radii);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          asymRect(gx, gy, cw2, ch2, ...radii);
+          ctx.clip();
+          const pUrl = photos[idx + 1] || photos[0] || "";
+          const pImg = pUrl ? await loadImage(pUrl) : null;
+          if (pImg) drawCoverImage(ctx, pImg, gx, gy, cw2, ch2);
+          ctx.restore();
+        }
+
+        // Bottom Agent Footer Bar
+        const footY = 1756, footH = H - footY;
+        ctx.fillStyle = slateDark;
+        ctx.fillRect(0, footY, W, footH);
+        ctx.save();
+        ctx.fillStyle = slateMid;
+        ctx.beginPath();
+        ctx.moveTo(150, footY);
+        ctx.lineTo(545, footY);
+        ctx.lineTo(445, H);
+        ctx.lineTo(150, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Agent Circular Portrait on bottom-left
+        const avSrc = agent.avatar_data || agent.avatar || "";
+        const avImg = avSrc ? await loadImage(avSrc) : null;
+        if (avImg) {
+          const acx = 114, acy = footY + footH / 2, ar = 88;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(acx, acy, ar, 0, Math.PI * 2);
+          ctx.clip();
+          drawCoverImage(ctx, avImg, acx - ar, acy - ar, ar * 2, ar * 2, true);
+          ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(acx, acy, ar, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.75)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Agent Name, Title & Phone (Center)
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 42px Impact, 'Arial Narrow', sans-serif";
+        ctx.fillText(agent.name || "Kenny Liu", 226, footY + 66, 275);
+        ctx.font = "700 18px -apple-system, sans-serif";
+        ctx.fillText(agent.title || "Broker of Record", 226, footY + 96, 275);
+        drawIcon(ctx, "phone", 224, footY + 124, 28, "#cbd5e1");
+        ctx.font = "700 31px -apple-system, sans-serif";
+        ctx.fillText(agent.phone || "416-856-1997", 260, footY + 150, 240);
+
+        // Right column: Email, IG, WeChat + mini white logo
+        const rx = 516;
+        const maxInfoW = W - rx - 38;
+        ctx.font = "600 16.5px -apple-system, sans-serif";
+        if (agent.email) {
+          drawIcon(ctx, "email", rx, footY + 34, 20, "#cbd5e1");
+          ctx.fillText(agent.email, rx + 26, footY + 50, maxInfoW);
+        }
+        if (agent.instagram) {
+          drawIcon(ctx, "ig", rx, footY + 72, 20, "#cbd5e1");
+          ctx.fillText(agent.instagram, rx + 26, footY + 88, maxInfoW);
+        }
+        if (agent.wechat) {
+          drawIcon(ctx, "wechat", rx, footY + 110, 20, "#cbd5e1");
+          ctx.fillText(agent.wechat, rx + 26, footY + 126, maxInfoW);
+        }
+        drawHorizontalLogo(rx, footY + 148, 38, "#ffffff");
+        return;
+      }
+
+      // === BACK SIDE: WHY US? + OUR SERVICES ===
+      drawHorizontalLogo(W - 310, 44, 62, "#111827");
+      drawHole();
+
+      // Middle slate-blue angled band behind card transition
+      ctx.save();
+      ctx.fillStyle = slateBg;
+      ctx.beginPath();
+      ctx.moveTo(0, 1080);
+      ctx.lineTo(W, 1165);
+      ctx.lineTo(W, 1520);
+      ctx.lineTo(0, 1410);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Card 1: WHY US?
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, 44, 492, W - 88, 680, 30);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "italic 900 54px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("WHY US?", 92, 578);
+
+      const enPoints = [
+        ["10+ Years of Experience:", "Extensive expertise in the field"],
+        ["Broad Network and Database:", "Accurate market analysis and wide property exposure"],
+        ["Multimedia Promotion:", "High-quality photos, videos, and virtual tours"],
+        ["Customized Sales Plans:", "Personalized strategies for quick, competitive sales"],
+        ["Exceptional Service:", "Insightful, effective, and client-focused"]
+      ];
+      let py = 626;
+      enPoints.forEach(([title, desc]) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 20px -apple-system, sans-serif";
+        ctx.fillText(title, 92, py, W - 160);
+        ctx.fillStyle = "#475569";
+        ctx.font = "500 18.5px -apple-system, sans-serif";
+        ctx.fillText(desc, 92, py + 28, W - 160);
+        py += 62;
+      });
+
+      const zhPoints = [
+        ["十多年经验：", "丰富的行业专业知识"],
+        ["广泛的网络和数据库：", "精准的市场分析和广泛的房产曝光"],
+        ["多媒体推广：", "高质量的照片、视频和虚拟现实展示"],
+        ["定制销售方案：", "个性化策略，实现快速、竞争力成交"],
+        ["卓越服务：", "洞察力强，推广效果佳，客户需求至上"]
+      ];
+      py += 8;
+      zhPoints.forEach(([title, desc]) => {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(title, 92, py);
+        const tw = ctx.measureText(title).width;
+        ctx.fillStyle = "#475569";
+        ctx.font = "400 18px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(desc, 92 + tw, py, W - 160 - tw);
+        py += 40;
+      });
+
+      // Card 2: OUR SERVICES
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRectPath(ctx, 44, 1196, W - 88, 608, 30);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.textAlign = "center";
+      ctx.font = "italic 900 50px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("OUR SERVICES", W / 2, 1266);
+      ctx.textAlign = "left";
+
+      const leftSvcs = [
+        ["eval", "Evaluation", "房屋估价"],
+        ["inspect", "Inspection", "验房服务"],
+        ["touch", "Touch Up", "房屋维护"],
+        ["staging", "Staging", "房屋装饰"],
+        ["clean", "Clean Up", "清洁服务"]
+      ];
+      const rightSvcs = [
+        ["reloc", "Relocation", "家具搬运"],
+        ["ad", "Advertising", "网络广告"],
+        ["brochure", "Brochure", "精美房册"],
+        ["photo", "Photographic", "专业拍照"]
+      ];
+
+      const drawSvcList = (items, sx) => {
+        items.forEach(([kind, en, zh], i) => {
+          const sy = 1300 + i * 94;
+          drawBrochureServiceIcon(ctx, kind, sx, sy, 56);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 22px -apple-system, sans-serif";
+          ctx.fillText(en, sx + 80, sy + 24);
+          ctx.fillStyle = "#475569";
+          ctx.font = "500 20px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(zh, sx + 80, sy + 54);
+        });
+      };
+      drawSvcList(leftSvcs, 120);
+      drawSvcList(rightSvcs, 408);
+
+      // Language pill at bottom-right of OUR SERVICES card
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText("精  通", 520, 1705);
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.22)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      roundRectPath(ctx, 418, 1718, 204, 44, 10);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRectPath(ctx, 418, 1718, 204, 44, 10);
+      ctx.strokeStyle = "#112041";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 20px -apple-system, 'PingFang SC', sans-serif";
+      ctx.fillText("国语 粤语 英语", 520, 1747);
+      ctx.textAlign = "left";
+
+      // Back Bottom Brokerage Footer
+      const bFootY = 1824;
+      ctx.fillStyle = slateDark;
+      ctx.fillRect(0, bFootY, W, H - bFootY);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 24px -apple-system, sans-serif";
+      ctx.fillText("AVISION HOME REALTY INC.", 34, bFootY + 34);
+      const compW = ctx.measureText("AVISION HOME REALTY INC.").width;
+      ctx.font = "italic 500 18px -apple-system, sans-serif";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("BROKERAGE", 34 + compW + 10, bFootY + 34);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(222, bFootY + 52); ctx.lineTo(222, H - 18);
+      ctx.moveTo(490, bFootY + 52); ctx.lineTo(490, H - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 17px -apple-system, sans-serif";
+      drawIcon(ctx, "phone", 52, bFootY + 54, 18, "#ffffff");
+      ctx.fillText("905-531-3388", 78, bFootY + 69);
+      drawIcon(ctx, "ig", 52, bFootY + 86, 18, "#ffffff");
+      ctx.fillText("Avision Home", 78, bFootY + 101);
+      drawIcon(ctx, "wechat", 52, bFootY + 118, 18, "#ffffff");
+      ctx.fillText("Avision Home", 78, bFootY + 133);
+
+      drawIcon(ctx, "globe", 236, bFootY + 54, 18, "#ffffff");
+      ctx.fillText("www.avisionhome.com", 262, bFootY + 69);
+      drawIcon(ctx, "pin", 236, bFootY + 90, 18, "#ffffff");
+      ctx.font = "500 15px -apple-system, sans-serif";
+      ctx.fillText("1A-7100 Warden Ave", 262, bFootY + 102);
+      ctx.fillText("Markham, ON L3R 8B5", 262, bFootY + 123);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "500 14.5px -apple-system, sans-serif";
+      ctx.fillText("Not Intend to Solicit Properties", 506, bFootY + 72);
+      ctx.fillText("Currently for Sale or Buyers", 506, bFootY + 94);
+      ctx.fillText("Under Contract.", 506, bFootY + 116);
+      return;
+    
+}
+
+// 7. Farming Flyer & Door Hanger (Front & Back)
 async function renderFarmingFlyer(canvas, listing, agent, cw) {
+  if (state.farmingFormat === "door_hanger") {
+    return renderSoldDoorHanger(canvas, listing, agent, cw, state.farmingSide);
+  }
   const W = 1200, H = 1600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -5003,26 +6229,154 @@ async function renderSellerReport(canvas, listing, agent, cw) {
   ctx.fillText(`${OFFICE.company} · ${OFFICE.address}`, 54, 1530);
 }
 
-// 9. Official Business Card Front & Back (exact name_card_01..04)
+// 9. Official Business Card Front & Back (1:1 exact 4 colorways)
 async function renderBusinessCard(canvas, agent) {
   const W = 1050, H = 600;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
-  const cw = COLORWAYS[state.cardColorway] || COLORWAYS.blue;
+  const key = state.cardColorway || "blue";
+
+  // Exact 4 official card themes matching the 4 company templates
+  const CARD_THEMES = {
+    white: {
+      bg: "#ffffff",
+      isDark: false,
+      wave: "rgba(148, 163, 184, 0.34)",
+      halftone: "#94a3b8",
+      photoBg: "#e5e7eb",
+      logoColor: "#111111",
+      nameColor: "#323232",
+      subColor: "#323232",
+      phoneColor: "#1e293b",
+      metaColor: "#475569",
+      iconColor: "#94a3b8",
+      backText: "#475569"
+    },
+    blue: {
+      bg: "#112041",
+      isDark: true,
+      wave: "rgba(147, 159, 177, 0.24)",
+      halftone: "#64748b",
+      photoBg: "#e5e7eb",
+      logoColor: "#ffffff",
+      nameColor: "#ffffff",
+      subColor: "#e2e8f0",
+      phoneColor: "#ffffff",
+      metaColor: "#e2e8f0",
+      iconColor: "#94a3b8",
+      backText: "#e2e8f0"
+    },
+    green: {
+      bg: "#ffffff",
+      isDark: false,
+      wave: "rgba(148, 163, 184, 0.34)",
+      halftone: "#94a3b8",
+      photoBg: "#8c9e9b",
+      logoColor: "#111111",
+      nameColor: "#323232",
+      subColor: "#323232",
+      phoneColor: "#1e293b",
+      metaColor: "#475569",
+      iconColor: "#94a3b8",
+      backText: "#475569"
+    },
+    darkGreen: {
+      bg: "#0e241f",
+      isDark: true,
+      wave: "rgba(148, 176, 168, 0.22)",
+      halftone: "#415A55",
+      photoBg: "#e5e7eb",
+      logoColor: "#ffffff",
+      nameColor: "#ffffff",
+      subColor: "#dce7e4",
+      phoneColor: "#ffffff",
+      metaColor: "#dce7e4",
+      iconColor: "#8fa8a1",
+      backText: "#dce7e4"
+    }
+  };
+  const ct = CARD_THEMES[key] || CARD_THEMES.blue;
+
+  if (state.cardSide === "email_sign") {
+    const W = 1600, H = 626;
+    canvas.width = W; canvas.height = H;
+    const isWhite = key === "white";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    const bandY = 230;
+    ctx.fillStyle = ct.bg;
+    ctx.fillRect(0, bandY, W, H - bandY);
+    if (isWhite) {
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, bandY); ctx.lineTo(W, bandY); ctx.stroke();
+    }
+
+    drawHalftoneWave(ctx, 410, 405, W - 410, 221, ct.halftone, ct.isDark ? 0.28 : 0.18);
+
+    ctx.save();
+    roundRectPath(ctx, 0, 145, 418, H - 145, { tl: 0, tr: 195, br: 0, bl: 0 });
+    ctx.fillStyle = ct.isDark ? "#8a95a6" : ct.photoBg;
+    ctx.fill();
+    ctx.clip();
+
+    const avatar = await loadImage(agent.avatar_data || "");
+    if (avatar) {
+      drawCoverImage(ctx, avatar, 0, 145, 418, H - 145);
+    }
+    ctx.restore();
+
+    const rx = 460;
+    ctx.fillStyle = ct.nameColor;
+    ctx.font = "900 102px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.name || "Kenny Liu", rx, 355, 620);
+    ctx.fillStyle = ct.subColor;
+    ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.title || "Sales Representative", rx, 420, 520);
+
+    ctx.fillStyle = ct.phoneColor;
+    ctx.textAlign = "right";
+    ctx.font = "900 84px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.phone || "", W - 52, 424, 520);
+    ctx.textAlign = "left";
+
+    const logo = getTintedLogo(ct.logoColor);
+    let curX = rx;
+    if (logo) {
+      const lh = 64, lw = (logo.width / logo.height) * lh;
+      ctx.drawImage(logo, curX, 514, lw, lh);
+      curX += lw + 36;
+    }
+    const items = [
+      { icon: "email", val: agent.email },
+      { icon: "ig", val: agent.instagram },
+      { icon: "wechat", val: agent.wechat }
+    ].filter(x => x.val);
+    const availW = W - 40 - curX;
+    const stepW = items.length ? Math.floor(availW / items.length) : 260;
+    items.forEach((it, idx) => {
+      const ix = curX + idx * stepW;
+      drawIcon(ctx, it.icon, ix, 530, 32, ct.iconColor);
+      ctx.fillStyle = ct.metaColor;
+      ctx.font = "700 22px -apple-system, sans-serif";
+      ctx.fillText(it.val, ix + 40, 554, stepW - 50);
+    });
+    return;
+  }
 
   if (state.cardSide === "front") {
-    ctx.fillStyle = cw.primary; ctx.fillRect(0, 0, W, H);
-    drawHalftoneWave(ctx, 0, 350, W, 220, cw.secondary, 0.25);
-    const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : "#ffffff");
+    ctx.fillStyle = ct.bg; ctx.fillRect(0, 0, W, H);
+    drawHalftoneWave(ctx, 0, 350, W, 220, ct.halftone, ct.isDark ? 0.28 : 0.22);
+    const logo = getTintedLogo(ct.logoColor);
     if (logo) { const lh = 220, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 145, lw, lh); }
-    ctx.fillStyle = cw.textOnPrimary; ctx.font = "500 22px -apple-system, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = ct.backText; ctx.font = "500 22px -apple-system, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(`${OFFICE.address}  |  Tel: ${OFFICE.tel}`, W / 2, H - 36);
     ctx.textAlign = "left";
     return;
   }
 
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+  ctx.fillStyle = ct.bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = ct.wave; ctx.lineWidth = 1.6;
   for (let i = 0; i < 6; i++) {
     ctx.beginPath(); ctx.moveTo(0, 500 + i * 16);
     ctx.bezierCurveTo(350, 450 + i * 14, 700, 580 + i * 10, W, 480 + i * 14); ctx.stroke();
@@ -5030,28 +6384,44 @@ async function renderBusinessCard(canvas, agent) {
   ctx.restore();
 
   const avatar = await loadImage(agent.avatar_data || "");
-  ctx.save(); roundRectPath(ctx, 56, 72, 315, 392, { tl: 0, tr: 120, br: 0, bl: 0 });
-  ctx.fillStyle = "#e5e7eb"; ctx.fill(); ctx.clip();
-  drawCoverImage(ctx, avatar, 56, 72, 315, 392); ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, 56, 72, 315, 392, { tl: 0, tr: 120, br: 0, bl: 0 });
+  ctx.fillStyle = ct.photoBg;
+  ctx.fill();
+  ctx.clip();
+  if (avatar) {
+    const ir = avatar.width / avatar.height;
+    const rr = 315 / 392;
+    let sx = 0, sy = 0, sw = avatar.width, sh = avatar.height;
+    if (ir > rr) { sw = avatar.height * rr; sx = (avatar.width - sw) / 2; }
+    else { sh = avatar.width / rr; sy = Math.round((avatar.height - sh) * 0.08); }
+    ctx.drawImage(avatar, sx, sy, sw, sh, 56, 72, 315, 392);
+  }
+  ctx.restore();
 
-  const logo = getTintedLogo(cw.primary === "#ffffff" ? "#112041" : cw.primary);
+  const logo = getTintedLogo(ct.logoColor);
   if (logo) { const lh = 76, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 495, lw, lh); }
 
   const rx = 470;
-  ctx.fillStyle = "#323232"; ctx.font = "900 72px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText(agent.name || "Kenny Liu", rx, 165);
+  ctx.fillStyle = ct.nameColor;
+  ctx.font = "900 72px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(agent.name || "Kenny Liu", rx, 165, 520);
+  ctx.fillStyle = ct.subColor;
   ctx.font = "800 22px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, 204);
-  drawIcon(ctx, "phone", rx - 6, 250, 48, "#7B838F");
-  ctx.fillStyle = "#1e293b"; ctx.font = "500 50px -apple-system, sans-serif";
-  ctx.fillText(agent.phone || "", rx + 50, 294);
+  ctx.fillText(agent.title || "Sales Representative", rx, 204, 520);
+
+  drawIcon(ctx, "phone", rx - 4, 254, 42, ct.iconColor);
+  ctx.fillStyle = ct.phoneColor;
+  ctx.font = "500 50px -apple-system, sans-serif";
+  ctx.fillText(agent.phone || "", rx + 50, 294, 480);
 
   [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
     .filter(x => x.val).forEach((it, idx) => {
       const iy = 352 + idx * 52;
-      drawIcon(ctx, it.icon, rx + 46, iy, 32, "#7B838F");
-      ctx.fillStyle = "#323232"; ctx.font = "500 26px -apple-system, sans-serif";
-      ctx.fillText(it.val, rx + 90, iy + 25);
+      drawIcon(ctx, it.icon, rx + 46, iy, 32, ct.iconColor);
+      ctx.fillStyle = ct.metaColor;
+      ctx.font = "500 26px -apple-system, sans-serif";
+      ctx.fillText(it.val, rx + 90, iy + 25, 440);
     });
 }
 
@@ -5061,21 +6431,928 @@ async function renderSign(canvas, agent, listing) {
   const type = state.signType;
 
   if (type === "rider") {
-    const W = 1600, H = 450;
+    const rStyle = state.riderStyle || "branded";
+    const rPreset = state.riderPreset || "open_house";
+    const rSub = (state.riderSubline !== undefined ? state.riderSubline : "Sat & Sun 2-4PM").trim();
+    const rHead = (state.signHeadline || "OPEN HOUSE").toUpperCase().trim();
+
+    if (rStyle === "red_open_house") {
+      const W = 1600, H = 400;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#be1920";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "900 175px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rHead || "OPEN HOUSE", W / 2, 206);
+      ctx.font = "800 94px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rSub || "Sat & Sun 2PM-4PM", W / 2, 332);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    if (rStyle === "red_sold_diamond") {
+      const W = 1600, H = 560;
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#d91b24";
+      ctx.fillRect(0, 0, W, H);
+      // Bottom diamond lattice pattern
+      ctx.save();
+      for (let gx = 40; gx < W; gx += 76) {
+        for (let row = 0; row < 4; row++) {
+          const gy = 345 + row * 56;
+          const r = 18;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - r); ctx.lineTo(gx + r, gy); ctx.lineTo(gx, gy + r); ctx.lineTo(gx - r, gy);
+          ctx.closePath();
+          if (row % 2 === 1) {
+            ctx.fillStyle = "rgba(155, 12, 20, 0.55)";
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = "rgba(155, 12, 20, 0.65)";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        }
+      }
+      // Gold/cream corner curves
+      ctx.strokeStyle = "rgba(255, 224, 178, 0.72)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 210); ctx.quadraticCurveTo(95, 420, 225, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 275); ctx.quadraticCurveTo(135, 420, 315, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W, 210); ctx.quadraticCurveTo(W - 95, 420, W - 225, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W, 275); ctx.quadraticCurveTo(W - 135, 420, W - 315, H); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "900 310px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("SOLD", W / 2, 388);
+      ctx.textAlign = "left";
+      return;
+    }
+
+    // Official Branded Bordered Rider (white / blue / green / darkGreen / red)
+    const W = 1600, H = 720;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const bg = cw.primary === "#ffffff" ? "#ffffff" : cw.primary;
-    const fg = bg === "#ffffff" ? "#112041" : "#ffffff";
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    drawHalftoneWave(ctx, 0, 260, W, 190, cw.secondary, 0.18);
-    const logo = getTintedLogo(fg);
-    if (logo) { const lh = 210, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 56, 120, lw, lh); }
-    ctx.fillStyle = fg; ctx.textAlign = "center";
-    ctx.font = "900 120px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText((state.signHeadline || "OPEN HOUSE").toUpperCase(), W / 2 + 60, 200);
-    ctx.font = "700 44px -apple-system, sans-serif";
-    ctx.fillText(`${agent.name}  ·  ${agent.phone}`, W / 2 + 60, 300);
+    const rColorMap = {
+      white: { bg: "#ffffff", fg: "#0f172a" },
+      blue: { bg: "#112041", fg: "#ffffff" },
+      green: { bg: "#323a38", fg: "#ffffff" },
+      darkGreen: { bg: "#0e241f", fg: "#ffffff" },
+      red: { bg: "#c80000", fg: "#ffffff" }
+    };
+    const rc = rColorMap[state.riderColorway] || rColorMap.blue;
+    ctx.fillStyle = rc.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const bx = 58, by = 195, bw = W - 116, bh = H - 245;
+    ctx.strokeStyle = rc.fg;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    const mark = getTintedLogoMark(rc.fg) || getTintedLogo(rc.fg);
+    if (mark) {
+      const lh = 235;
+      const lw = (mark.width / mark.height) * lh;
+      const lx = (W - lw) / 2;
+      const ly = 36;
+      ctx.fillStyle = rc.bg;
+      ctx.fillRect(lx - 14, by - 10, lw + 28, 20);
+      ctx.drawImage(mark, lx, ly, lw, lh);
+    }
+
+    ctx.fillStyle = rc.fg;
+    ctx.textAlign = "center";
+    if (rPreset === "sold_over_asking" || (rPreset === "custom" && rHead.includes("OVER ASKING"))) {
+      ctx.font = "italic 900 172px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("SOLD", W / 2 - 15, 515);
+      ctx.textAlign = "left";
+      ctx.font = "italic 900 72px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("OVER", W / 2 + 25, 435);
+      ctx.fillText("ASKING", W / 2 + 125, 515);
+    } else if (rPreset === "open_house" || (rPreset === "custom" && rSub)) {
+      ctx.font = "italic 900 128px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText(rPreset === "open_house" ? "OPEN HOUSE" : rHead, W / 2, 425);
+      ctx.font = "700 66px 'Montserrat', 'Arial', sans-serif";
+      ctx.fillText(rSub || "Sat & Sun 2-4PM", W / 2, 520);
+    } else {
+      const txt = rPreset === "coming_soon" ? "COMING SOON" : (rPreset === "sold_firm" ? "SOLD FIRM" : rHead);
+      let fs = 148;
+      ctx.font = `italic 900 ${fs}px 'Montserrat', 'Arial Black', sans-serif`;
+      while (ctx.measureText(txt).width > bw - 120 && fs > 64) {
+        fs -= 6;
+        ctx.font = `italic 900 ${fs}px 'Montserrat', 'Arial Black', sans-serif`;
+      }
+      ctx.fillText(txt, W / 2, 475);
+    }
     ctx.textAlign = "left";
+    return;
+  }
+
+  if (type === "feather_flag" || type === "vvip_flag") {
+    const W = 720, H = 2160;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const isWhite = state.signColorway === "white";
+    const bg = isWhite ? "#ffffff" : cw.primary;
+    const fg = isWhite ? "#112041" : "#ffffff";
+    const muted = isWhite ? "#64748b" : "#cbd5e1";
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 760);
+    ctx.quadraticCurveTo(30, 80, W, 0);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fillStyle = bg;
+    ctx.fill();
+    if (isWhite) { ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 4; ctx.stroke(); }
+    ctx.clip();
+
+    ctx.fillStyle = fg;
+    if (type === "vvip_flag") {
+      ctx.textAlign = "right";
+      ctx.font = "900 135px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("VVIP", W - 46, 225);
+      ctx.fillText("SALES", W - 46, 360);
+      ctx.fillText("EVENT", W - 46, 495);
+      ctx.font = "700 84px 'Songti SC', 'Noto Serif SC', serif";
+      ctx.fillText("楼花销售会", W - 46, 610);
+      ctx.textAlign = "left";
+    } else {
+      ctx.textAlign = "right";
+      ctx.font = "900 146px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN", W - 54, 345);
+      ctx.fillText("HOUSE", W - 54, 490);
+      ctx.textAlign = "left";
+    }
+
+    const chevY = type === "vvip_flag" ? 690 : 562;
+    for (let i = 0; i < 6; i++) {
+      const cx = 65 + i * 102;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, chevY - 58); ctx.lineTo(cx + 50, chevY - 58); ctx.lineTo(cx + 102, chevY);
+      ctx.lineTo(cx + 50, chevY + 58); ctx.lineTo(cx, chevY + 58); ctx.lineTo(cx + 52, chevY);
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const infoY = type === "vvip_flag" ? 865 : 730;
+    ctx.fillStyle = fg;
+    ctx.textAlign = "right";
+    ctx.font = "900 82px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.name || "Kenny Liu", W - 44, infoY, W - 90);
+    ctx.font = "800 28px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText((agent.title || "SALES REPRESENTATIVE").toUpperCase(), W - 44, infoY + 46, W - 90);
+
+    const phoneStr = agent.phone || "";
+    ctx.font = "900 66px Impact, 'Arial Narrow', sans-serif";
+    const phoneW = Math.min(ctx.measureText(phoneStr).width, 390);
+    drawIcon(ctx, "phone", W - 44 - phoneW - 56, infoY + 86, 48, muted);
+    ctx.fillText(phoneStr, W - 44, infoY + 135, 390);
+
+    const emailStr = agent.email || "";
+    ctx.font = "700 26px -apple-system, sans-serif";
+    const emailW = Math.min(ctx.measureText(emailStr).width, 400);
+    drawIcon(ctx, "email", W - 44 - emailW - 42, infoY + 180, 32, muted);
+    ctx.fillText(emailStr, W - 44, infoY + 206, 400);
+    ctx.textAlign = "left";
+
+    const bandY = H - 280;
+    const portY = infoY + 250;
+    ctx.save();
+    roundRectPath(ctx, 0, portY, 495, bandY - portY, { tl: 0, tr: 165, br: 0, bl: 0 });
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
+    const avatar = await loadImage(agent.avatar_data || "");
+    if (avatar) { drawCoverImage(ctx, avatar, 0, portY - 10, 495, bandY - portY + 10); }
+    ctx.restore();
+
+    const qrSize = 135, qrX = W - qrSize - 42, qrY = infoY + 245;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
+    if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
+    else drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
+
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
+    ctx.fillRect(0, bandY, W, H - bandY);
+    drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, "#ffffff", 0.14);
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 110, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 32, bandY + 52, lw, lh); }
+    drawIcon(ctx, "phone", 285, bandY + 44, 30, "#ffffff");
+    drawIcon(ctx, "email", 285, bandY + 94, 30, "#ffffff");
+    drawIcon(ctx, "pin", 285, bandY + 144, 30, "#ffffff");
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 26px -apple-system, sans-serif";
+    ctx.fillText("(905) 531-3388", 328, bandY + 68);
+    ctx.fillText(OFFICE.fax, 328, bandY + 118);
+    ctx.font = "700 20px -apple-system, sans-serif";
+    ctx.fillText("7100 WARDEN AVE #1A", 328, bandY + 162);
+    ctx.fillText("MARKHAM, ON L3R 8B5", 328, bandY + 188);
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 13px -apple-system, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 18); ctx.textAlign = "left";
+    ctx.restore();
+    return;
+  }
+
+  if (type === "vvip_banner") {
+    const W = 900, H = 2100;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const isWhite = state.signColorway === "white";
+    const bg = isWhite ? "#ffffff" : cw.primary;
+    const fg = isWhite ? "#112041" : "#ffffff";
+    const muted = isWhite ? "#64748b" : "#cbd5e1";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = fg; ctx.textAlign = "center";
+    ctx.font = "900 142px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText("VVIP", W / 2, 185);
+    ctx.fillText("SALES EVENT", W / 2, 330);
+    ctx.font = "700 92px 'Songti SC', 'Noto Serif SC', serif";
+    ctx.fillText("楼花销售会", W / 2, 455);
+    ctx.textAlign = "left";
+
+    for (let i = 0; i < 6; i++) {
+      const cx = 65 + i * 130, cy = 555;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 72); ctx.lineTo(cx + 62, cy - 72); ctx.lineTo(cx + 126, cy);
+      ctx.lineTo(cx + 62, cy + 72); ctx.lineTo(cx, cy + 72); ctx.lineTo(cx + 64, cy);
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = fg; ctx.textAlign = "right";
+    ctx.font = "900 105px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.name || "Kenny Liu", W - 46, 775, 580);
+    ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText((agent.title || "BROKER OF RECORD").toUpperCase(), W - 46, 828, 580);
+    const bPhoneStr = agent.phone || "";
+    ctx.font = "900 84px Impact, 'Arial Narrow', sans-serif";
+    const bPhoneW = Math.min(ctx.measureText(bPhoneStr).width, 460);
+    drawIcon(ctx, "phone", W - 46 - bPhoneW - 64, 868, 54, muted);
+    ctx.fillText(bPhoneStr, W - 46, 922, 460);
+    ctx.textAlign = "left";
+
+    const bandY = H - 250;
+    ctx.save();
+    roundRectPath(ctx, 0, 1020, 505, bandY - 1020, { tl: 0, tr: 185, br: 0, bl: 0 });
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
+    const avatar = await loadImage(agent.avatar_data || "");
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 1005, 505, bandY - 1005); }
+    ctx.restore();
+
+    const mx = 542;
+    [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
+      .filter(x => x.val).forEach((it, idx) => {
+        const iy = 1235 + idx * 78;
+        drawIcon(ctx, it.icon, mx, iy, 40, muted);
+        ctx.fillStyle = fg; ctx.font = "700 28px Impact, 'Arial Narrow', sans-serif";
+        ctx.fillText(it.val, mx + 52, iy + 32, W - mx - 70);
+      });
+
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
+    ctx.fillRect(0, bandY, W, H - bandY);
+    drawHalftoneWave(ctx, 0, bandY + 35, W, H - bandY - 35, "#ffffff", 0.14);
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 105, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 36, bandY + 52, lw, lh); }
+    drawIcon(ctx, "phone", 310, bandY + 42, 32, "#ffffff");
+    drawIcon(ctx, "email", 310, bandY + 92, 32, "#ffffff");
+    drawIcon(ctx, "pin", 310, bandY + 142, 32, "#ffffff");
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 26px -apple-system, sans-serif";
+    ctx.fillText("(905) 531-3388", 354, bandY + 66);
+    ctx.fillText(OFFICE.fax, 354, bandY + 116);
+    ctx.font = "700 21px -apple-system, sans-serif";
+    ctx.fillText("7100 WARDEN AVE #1A", 354, bandY + 162);
+    ctx.fillText("MARKHAM, Ontario L3R8B5", 354, bandY + 190);
+    const qrSize = 148, qrX = W - qrSize - 38, qrY = bandY + 38;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+    if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
+    else drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 15px -apple-system, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 16); ctx.textAlign = "left";
+    return;
+  }
+
+  if (type === "vvip_sandwich") {
+    const W = 1200, H = 1800;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const isWhite = state.signColorway === "white";
+    const bg = isWhite ? "#ffffff" : cw.primary;
+    const fg = isWhite ? "#112041" : "#ffffff";
+    const muted = isWhite ? "#64748b" : "#cbd5e1";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = fg; ctx.textAlign = "center";
+    ctx.font = "900 148px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText("VVIP", W / 2, 185);
+    ctx.fillText("SALES EVENT", W / 2, 335);
+    ctx.font = "700 94px 'Songti SC', 'Noto Serif SC', serif";
+    ctx.fillText("楼花销售会", W / 2, 465);
+    ctx.textAlign = "left";
+
+    for (let i = 0; i < 6; i++) {
+      const cx = 125 + i * 160, cy = 565;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 84); ctx.lineTo(cx + 72, cy - 84); ctx.lineTo(cx + 148, cy);
+      ctx.lineTo(cx + 72, cy + 84); ctx.lineTo(cx, cy + 84); ctx.lineTo(cx + 76, cy);
+      ctx.closePath();
+      if (i === 0) {
+        ctx.strokeStyle = isWhite ? "rgba(17,32,65,0.42)" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isWhite ? `rgba(17,32,65,${0.08 + i * 0.095})` : `rgba(255,255,255,${0.08 + i * 0.085})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const bandY = H - 300;
+    ctx.save();
+    roundRectPath(ctx, 0, 860, 470, bandY - 860, { tl: 0, tr: 195, br: 0, bl: 0 });
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(148,163,184,0.34)";
+    ctx.fill();
+    ctx.clip();
+    const avatar = await loadImage(agent.avatar_data || "");
+    if (avatar) { drawCoverImage(ctx, avatar, 0, 845, 470, bandY - 845); }
+    ctx.restore();
+
+    const rx = 515;
+    ctx.fillStyle = fg;
+    ctx.font = "900 112px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.name || "Kenny Liu", rx, 780, 660);
+    ctx.font = "800 34px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText((agent.title || "BROKER OF RECORD").toUpperCase(), rx, 835, 660);
+    drawIcon(ctx, "phone", rx, 892, 62, muted);
+    ctx.font = "900 94px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(agent.phone || "", rx + 72, 958, 590);
+
+    [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
+      .filter(x => x.val).forEach((it, idx) => {
+        const iy = 1095 + idx * 88;
+        drawIcon(ctx, it.icon, rx + 110, iy, 46, muted);
+        ctx.fillStyle = fg; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
+        ctx.fillText(it.val, rx + 170, iy + 38, 490);
+      });
+
+    ctx.fillStyle = isWhite ? "#112041" : "rgba(148,163,184,0.34)";
+    ctx.fillRect(0, bandY, W, H - bandY);
+    drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, "#ffffff", 0.14);
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 48, bandY + 54, lw, lh); }
+    drawIcon(ctx, "phone", 400, bandY + 50, 38, "#ffffff");
+    drawIcon(ctx, "email", 400, bandY + 106, 38, "#ffffff");
+    drawIcon(ctx, "pin", 400, bandY + 162, 38, "#ffffff");
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 30px -apple-system, sans-serif";
+    ctx.fillText("(905) 531-3388", 452, bandY + 78);
+    ctx.fillText(OFFICE.fax, 452, bandY + 134);
+    ctx.font = "700 24px -apple-system, sans-serif";
+    ctx.fillText("7100 WARDEN AVE #1A", 452, bandY + 186);
+    ctx.fillText("MARKHAM, Ontario L3R8B5", 452, bandY + 218);
+    const qrSize = 180, qrX = W - qrSize - 46, qrY = bandY + 42;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8);
+    if (agent.qr_data) { const qImg = await loadImage(agent.qr_data); if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize); }
+    else drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 18px -apple-system, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 20); ctx.textAlign = "left";
+    return;
+  }
+
+  if (type === "remove_shoes") {
+    const W = 900, H = 1800;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const isWhite = state.signColorway === "white";
+    const bg = isWhite ? "#ffffff" : cw.primary;
+    const fg = isWhite ? "#112041" : "#ffffff";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const logo = getTintedLogo(fg);
+    if (logo) { const lh = 165, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, (W - lw) / 2, 130, lw, lh); }
+
+    ctx.strokeStyle = fg; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(205, 515); ctx.lineTo(80, 515); ctx.lineTo(80, 1580); ctx.lineTo(W - 80, 1580);
+    ctx.lineTo(W - 80, 515); ctx.lineTo(W - 205, 515);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.fillStyle = isWhite ? "rgba(17,32,65,0.06)" : "rgba(255,255,255,0.08)";
+    ctx.beginPath(); ctx.moveTo(0, 1340); ctx.quadraticCurveTo(260, 1490, 410, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    drawHalftoneWave(ctx, 0, 1520, W, 280, cw.secondary, 0.16);
+
+    ctx.fillStyle = fg; ctx.textAlign = "center";
+    ctx.font = "700 128px 'Georgia', 'Times New Roman', serif";
+    ["PLEASE", "REMOVE", "YOUR", "SHOES"].forEach((word, i) => {
+      ctx.fillText(word, W / 2, 765 + i * 200);
+    });
+    ctx.textAlign = "left";
+    return;
+  }
+
+  if (type === "no_toilet") {
+    const W = 1200, H = 1552;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const isWhite = state.signColorway === "white";
+    const bg = isWhite ? "#ffffff" : cw.primary;
+    const fg = isWhite ? "#112041" : "#ffffff";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const logo = getTintedLogo(fg);
+    if (logo) { const lh = 92, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, W - lw - 54, 48, lw, lh); }
+
+    const cx = W / 2, cy = 675, cr = 460;
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+    ctx.fillStyle = isWhite ? "#e2e8f0" : "rgba(255,255,255,0.16)";
+    ctx.fill();
+
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.fillStyle = isWhite ? "#112041" : "#ffffff";
+    ctx.beginPath(); ctx.arc(0, -295, 70, 0, Math.PI * 2); ctx.fill();
+    roundRectPath(ctx, -225, -135, 130, 320, 24); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-225, 65); ctx.lineTo(145, 65); ctx.quadraticCurveTo(145, 195, 25, 215);
+    ctx.lineTo(0, 265); ctx.lineTo(-200, 265); ctx.lineTo(-225, 185); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = isWhite ? "#112041" : "#ffffff"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.lineWidth = 42;
+    ctx.beginPath(); ctx.moveTo(-12, -175); ctx.lineTo(-12, 18); ctx.lineTo(145, 18); ctx.lineTo(185, 220); ctx.stroke();
+    ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(-12, -135); ctx.lineTo(195, -5); ctx.stroke();
+    ctx.strokeStyle = bg; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(-285, -285); ctx.lineTo(285, 225); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = fg; ctx.textAlign = "center";
+    ctx.font = "900 94px 'Montserrat', 'Arial Black', sans-serif";
+    ctx.fillText("PLEASE DO NOT", W / 2, 1320);
+    ctx.fillText("USE TOILET", W / 2, 1435);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  if (type === "lights_on") {
+    const W = 1200, H = 928;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    const bg = state.signColorway === "white" ? "#112041" : cw.primary;
+    roundRectPath(ctx, 28, 28, W - 56, H - 56, 72);
+    ctx.fillStyle = bg; ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 92px 'Montserrat', 'Arial Black', sans-serif";
+    ["PLEASE", "LEAVE", "LIGHTS", "ON"].forEach((w, i) => ctx.fillText(w, 125, 200 + i * 112));
+
+    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(295, 535); ctx.lineTo(665, 535); ctx.stroke();
+
+    const bx = 845, by = 535;
+    for (let r = 210; r >= 120; r -= 45) {
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fill();
+    }
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    for (let a = -125; a <= 125; a += 25) {
+      const rad = (a * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(bx + Math.cos(rad) * 128, by + Math.sin(rad) * 128);
+      ctx.lineTo(bx + Math.cos(rad) * 155, by + Math.sin(rad) * 155);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#1e293b";
+    roundRectPath(ctx, bx - 165, by - 36, 48, 72, 12); ctx.fill();
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath(); ctx.arc(bx, by, 96, -Math.PI * 0.72, Math.PI * 0.72); ctx.lineTo(bx - 118, by + 44); ctx.lineTo(bx - 118, by - 44); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(bx + 4, by, 68, -Math.PI * 0.42, -Math.PI * 0.08); ctx.stroke();
+
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 90, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 125, H - 185, lw, lh); }
+    return;
+  }
+
+  if (type === "oh_signin") {
+    const W = 1650, H = 1275;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+    const hdrBg = state.signColorway === "white" ? "#112041" : cw.primary;
+    ctx.fillStyle = hdrBg; ctx.fillRect(0, 0, W, 245);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, 245); ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,0.11)";
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 24; i++) {
+      ctx.beginPath();
+      ctx.moveTo(580 + i * 26, 260);
+      ctx.bezierCurveTo(850 + i * 18, 90, 1280 + i * 24, 210, W + 60, -10 + i * 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const logo = getTintedLogo("#ffffff");
+    if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 76, 54, lw, lh); }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(615, 76, 4, 94);
+
+    ctx.font = "900 72px 'Montserrat', 'Arial Black', sans-serif";
+    ctx.fillText("OPEN HOUSE", 705, 118);
+    ctx.fillText("SIGN IN", 705, 198);
+
+    const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+    barGrad.addColorStop(0, "#2f3d56");
+    barGrad.addColorStop(0.82, "#4d5768");
+    barGrad.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = barGrad; ctx.fillRect(0, 245, W, 22);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "italic 700 40px -apple-system, sans-serif";
+    ctx.fillText("Address:", 76, 336);
+    ctx.fillText("Date:", 1090, 336);
+    if (listing.address) {
+      ctx.font = "600 32px -apple-system, sans-serif";
+      ctx.fillText(listing.address, 268, 334, 720);
+    }
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(256, 342); ctx.lineTo(990, 342); ctx.moveTo(1216, 342); ctx.lineTo(W - 76, 342); ctx.stroke();
+
+    const tx = 76, ty = 382, tw = W - 152, headH = 74, rowH = 78, rows = 9;
+    const cols = [0, 298, 596, 956, 1200, tw];
+    const headers = ["FIRST NAME", "LAST NAME", "EMAIL", "PHONE", "WITH AGENT?"];
+
+    ctx.fillStyle = "#4d5768"; ctx.fillRect(tx, ty, tw, headH);
+    for (let r = 0; r < rows; r++) {
+      const ry = ty + headH + r * rowH;
+      ctx.fillStyle = r % 2 === 1 ? "#d5d8de" : "#ffffff";
+      ctx.fillRect(tx, ry, tw, rowH);
+    }
+
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2.2;
+    ctx.strokeRect(tx, ty, tw, headH + rows * rowH);
+    for (let c = 1; c < cols.length - 1; c++) {
+      ctx.beginPath(); ctx.moveTo(tx + cols[c], ty); ctx.lineTo(tx + cols[c], ty + headH + rows * rowH); ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ffffff"; ctx.font = "900 28px 'Montserrat', 'Arial Black', sans-serif"; ctx.textAlign = "center";
+    headers.forEach((h, i) => ctx.fillText(h, tx + (cols[i] + cols[i + 1]) / 2, ty + 47));
+    ctx.textAlign = "left";
+
+    for (let r = 0; r < rows; r++) {
+      const ry = ty + headH + r * rowH;
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(tx, ry); ctx.lineTo(tx + tw, ry); ctx.stroke();
+      const ax = tx + cols[4];
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(ax + 30, ry + 20, 38, 38);
+      ctx.strokeRect(ax + 168, ry + 20, 38, 38);
+      ctx.font = "700 22px -apple-system, sans-serif"; ctx.fillStyle = "#0f172a";
+      ctx.fillText("YES", ax + 84, ry + 47);
+      ctx.fillText("NO", ax + 222, ry + 47);
+    }
+    return;
+  }
+
+  if (type === "door_hanger") {
+    const isFront = (state.doorHangerSide || "front") === "front";
+    const W = 750, H = 1800;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const bandBg = state.signColorway === "white" ? "#112041" : cw.primary;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 635);
+    ctx.quadraticCurveTo(W / 2, 815, 0, 635);
+    ctx.closePath();
+    ctx.fillStyle = bandBg;
+    ctx.fill();
+    ctx.clip();
+
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath(); ctx.arc(40, 150, 420, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#525252";
+    ctx.beginPath(); ctx.arc(W / 2, 290, 148, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 4; ctx.stroke();
+
+    const logoTop = getTintedLogo("#ffffff");
+    if (logoTop) { const lh = 104, lw = (logoTop.width / logoTop.height) * lh; ctx.drawImage(logoTop, (W - lw) / 2, 515, lw, lh); }
+    ctx.restore();
+
+    const drawDoubleLinesAmp = (cy) => {
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(125, cy - 10); ctx.lineTo(325, cy - 10);
+      ctx.moveTo(125, cy + 8); ctx.lineTo(325, cy + 8);
+      ctx.moveTo(425, cy - 10); ctx.lineTo(625, cy - 10);
+      ctx.moveTo(425, cy + 8); ctx.lineTo(625, cy + 8);
+      ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.textAlign = "center";
+      ctx.font = "900 54px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("&", W / 2, cy + 18);
+    };
+
+    ctx.fillStyle = "#1e293b"; ctx.textAlign = "center";
+    if (isFront) {
+      ctx.font = "italic 900 94px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("PLEASE", W / 2, 920);
+      ctx.font = "900 165px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("COME IN!", W / 2, 1082);
+      drawDoubleLinesAmp(1132);
+      ctx.font = "900 84px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("ENJOY THE", W / 2, 1245);
+      ctx.font = "900 128px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN HOUSE", W / 2, 1380);
+    } else {
+      ctx.font = "900 128px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("OPEN HOUSE", W / 2, 935);
+      ctx.font = "900 82px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("IN PROGRESS", W / 2, 1042);
+      drawDoubleLinesAmp(1115);
+      ctx.font = "900 72px 'Montserrat', 'Arial Black', sans-serif";
+      ctx.fillText("PLEASE COME", W / 2, 1230);
+      ctx.font = "900 148px Impact, 'Arial Narrow', sans-serif";
+      ctx.fillText("RIGHT IN!", W / 2, 1378);
+    }
+    ctx.textAlign = "left";
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 1565);
+    ctx.quadraticCurveTo(W / 2, 1385, W, 1565);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = bandBg; ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath(); ctx.arc(W - 80, H - 10, 340, 0, Math.PI * 2); ctx.fill();
+
+    const logoBot = getTintedLogo("#ffffff");
+    if (logoBot) { const lh = 132, lw = (logoBot.width / logoBot.height) * lh; ctx.drawImage(logoBot, 76, 1575, lw, lh); }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 32px -apple-system, sans-serif";
+    ctx.fillText("Avision Home Realty Inc.", 268, 1575);
+    ctx.fillText("Tel: 905-531-3388", 268, 1625);
+    ctx.fillText("1A-7100 Warden Ave", 268, 1675);
+    ctx.fillText("Markham, ON L3R 8B5", 268, 1725);
+    ctx.restore();
+    return;
+  }
+
+  if (type === "presentation_folder") {
+    const W = 2400, H = 1600;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const halfW = W / 2;
+
+    // Respect official colorways (default Navy Blue)
+    const darkBase = state.signColorway === "darkGreen" ? "#0b241c" : (state.signColorway === "green" ? "#1e2e2a" : "#0a152e");
+    const darkMid = state.signColorway === "darkGreen" ? "#12382b" : (state.signColorway === "green" ? "#2c403b" : "#162a4f");
+    const darkLight = state.signColorway === "darkGreen" ? "#265947" : (state.signColorway === "green" ? "#47615a" : "#344c75");
+
+    // === LEFT PANEL: BACK COVER (0 .. 1200) ===
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, halfW, H);
+    ctx.clip();
+
+    const backGrad = ctx.createLinearGradient(0, 0, halfW, H);
+    backGrad.addColorStop(0, darkMid);
+    backGrad.addColorStop(0.55, darkBase);
+    backGrad.addColorStop(1, darkMid);
+    ctx.fillStyle = backGrad;
+    ctx.fillRect(0, 0, halfW, H);
+
+    // Soft metallic radial highlights on back cover
+    const glowTopRight = ctx.createRadialGradient(halfW * 0.92, H * 0.06, 20, halfW * 0.92, H * 0.06, 520);
+    glowTopRight.addColorStop(0, "rgba(255,255,255,0.22)");
+    glowTopRight.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glowTopRight;
+    ctx.fillRect(0, 0, halfW, H);
+
+    const glowCenter = ctx.createRadialGradient(halfW * 0.44, H * 0.44, 10, halfW * 0.44, H * 0.44, 340);
+    glowCenter.addColorStop(0, "rgba(255,255,255,0.16)");
+    glowCenter.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glowCenter;
+    ctx.fillRect(0, 0, halfW, H);
+
+    // Flowing contour wave mesh in lower half of back cover
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.11)";
+    ctx.lineWidth = 1.35;
+    for (let i = 0; i < 20; i++) {
+      const t = i / 19;
+      ctx.beginPath();
+      const y0 = 1020 + t * 230;
+      const y1 = 1360 - t * 180;
+      const y2 = 1060 + t * 340;
+      const y3 = 1480 - t * 220;
+      ctx.moveTo(-20, y0);
+      ctx.bezierCurveTo(340 + t * 60, y1, 760 - t * 80, y2, halfW + 20, y3);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Centered white Avision Home horizontal logo on back cover
+    const logoBack = getTintedLogo("#ffffff");
+    if (logoBack) {
+      const lh = 138;
+      const lw = (logoBack.width / logoBack.height) * lh;
+      const textStartX = halfW * 0.46;
+      const iconX = textStartX - lw - 28;
+      ctx.drawImage(logoBack, iconX, 650, lw, lh);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "400 48px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("A V I S I O N", textStartX, 706);
+      ctx.font = "400 34px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("H O M E", textStartX + 2, 766);
+    }
+
+    // Bottom-left brokerage address on back cover
+    ctx.fillStyle = "rgba(255,255,255,0.84)";
+    ctx.font = "500 18px -apple-system, sans-serif";
+    ctx.fillText("AVISION HOME REALTY INC. Brokerage", 136, 1465);
+    ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5", 136, 1495);
+    ctx.restore();
+
+    // === RIGHT PANEL: FRONT COVER (1200 .. 2400) ===
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(halfW, 0, halfW, H);
+    ctx.clip();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(halfW, 0, halfW, H);
+
+    // Top-left slate-navy angled wash behind photo diamond
+    const topLeftWash = ctx.createLinearGradient(halfW, 0, halfW + 460, 460);
+    topLeftWash.addColorStop(0, darkLight);
+    topLeftWash.addColorStop(1, darkMid);
+    ctx.fillStyle = topLeftWash;
+    ctx.beginPath();
+    ctx.moveTo(halfW, 0);
+    ctx.lineTo(halfW + 460, 0);
+    ctx.lineTo(halfW, 460);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top-right dark navy rounded diamond with stacked white Avision Home logo
+    ctx.save();
+    ctx.translate(W - 135, 110);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -340, -340, 680, 680, 44);
+    const trGrad = ctx.createLinearGradient(-300, -300, 300, 300);
+    trGrad.addColorStop(0, darkMid);
+    trGrad.addColorStop(0.5, darkBase);
+    trGrad.addColorStop(1, "#070e20");
+    ctx.fillStyle = trGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Stacked white logo in top-right corner
+    const logoTR = getTintedLogo("#ffffff");
+    if (logoTR) {
+      const lh = 96;
+      const lw = (logoTR.width / logoTR.height) * lh;
+      const lx = W - 210 - lw / 2;
+      ctx.drawImage(logoTR, lx, 86, lw, lh);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "500 20px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("A V I S I O N", W - 210, 212);
+      ctx.font = "500 13px 'Montserrat', -apple-system, sans-serif";
+      ctx.fillText("H O M E", W - 210, 234);
+      ctx.textAlign = "left";
+    }
+
+    // Secondary tilted metallic-bordered dark diamond peeking behind right side
+    ctx.save();
+    ctx.translate(halfW + 520, 680);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -320, -320, 640, 640, 42);
+    const secGrad = ctx.createLinearGradient(-320, -320, 320, 320);
+    secGrad.addColorStop(0, "#64748b");
+    secGrad.addColorStop(0.35, darkMid);
+    secGrad.addColorStop(1, darkBase);
+    ctx.fillStyle = secGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Main Photo Diamond (Toronto CN Tower flanked by dark glass skyscrapers)
+    const dCx = halfW + 305, dCy = 685, dSize = 720;
+    ctx.save();
+    ctx.translate(dCx, dCy);
+    ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -dSize / 2, -dSize / 2, dSize, dSize, 42);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 28;
+    ctx.stroke();
+    ctx.clip();
+
+    // Un-rotate and draw the real official CN Tower & glass skyscrapers photograph
+    ctx.rotate(-Math.PI / 4);
+    const span = dSize * 0.72;
+    const cnImg = await loadImage("cn_tower_official.jpg");
+    if (cnImg) {
+      drawCoverImage(ctx, cnImg, -span, -span, span * 2, span * 2);
+    } else {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-span, -span, span * 2, span * 2);
+    }
+    ctx.restore();
+
+    // === BOTTOM-RIGHT BRANDING PILL & CONTACT GRID ===
+    const pillX = halfW + 422, pillY = 1270, pillW = W - pillX, pillH = 74;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pillX + 18, pillY);
+    ctx.lineTo(W, pillY);
+    ctx.lineTo(W, pillY + pillH);
+    ctx.lineTo(pillX + 18, pillY + pillH);
+    ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - 18);
+    ctx.lineTo(pillX, pillY + 18);
+    ctx.quadraticCurveTo(pillX, pillY, pillX + 18, pillY);
+    ctx.closePath();
+    const pillGrad = ctx.createLinearGradient(pillX, 0, W, 0);
+    pillGrad.addColorStop(0, darkBase);
+    pillGrad.addColorStop(0.75, darkMid);
+    pillGrad.addColorStop(0.93, "#64748b");
+    pillGrad.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = pillGrad;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "400 46px Georgia, 'Times New Roman', serif";
+    ctx.fillText("A V I S I O N   H O M E", pillX + 42, pillY + 53);
+
+    // Thin divider rule below pill
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pillX, pillY + pillH + 16);
+    ctx.lineTo(W, pillY + pillH + 16);
+    ctx.stroke();
+
+    // 2x2 Contact Grid
+    const cY1 = 1412, cY2 = 1478;
+    const cCol1 = pillX + 38, cCol2 = pillX + 365;
+    const iconCol = "#1e293b";
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 22px -apple-system, sans-serif";
+
+    drawIcon(ctx, "phone", cCol1, cY1 - 22, 28, iconCol);
+    ctx.fillText("905-531-3388", cCol1 + 44, cY1);
+
+    drawIcon(ctx, "globe", cCol2, cY1 - 22, 28, iconCol);
+    ctx.fillText("www.avisionhome.com", cCol2 + 44, cY1);
+
+    drawIcon(ctx, "ig", cCol1, cY2 - 22, 28, iconCol);
+    ctx.fillText("Avision Home", cCol1 + 44, cY2);
+
+    drawIcon(ctx, "wechat", cCol2, cY2 - 22, 28, iconCol);
+    ctx.fillText("Avision Home", cCol2 + 44, cY2);
+
+    ctx.restore();
     return;
   }
 
@@ -5085,7 +7362,7 @@ async function renderSign(canvas, agent, listing) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  const topDark = (cw.primary !== "#ffffff" && state.signColorway !== "blue") ? cw.primary : "#ffffff";
+  const topDark = (state.signColorway === "green" || state.signColorway === "darkGreen") ? cw.primary : "#ffffff";
   const isDarkTop = topDark !== "#ffffff";
   ctx.fillStyle = topDark; ctx.fillRect(0, 0, W, H);
   const headColor = isDarkTop ? "#ffffff" : "#112041";
@@ -5094,73 +7371,91 @@ async function renderSign(canvas, agent, listing) {
 
   ctx.fillStyle = headColor;
   if (type === "oh_a_frame" || type === "oh_lawn") {
-    ctx.font = "900 175px Impact, 'Arial Narrow', sans-serif";
-    ctx.fillText("OPEN", 68, 210); ctx.fillText("HOUSE", 68, 385);
+    const ohFont = isLawn ? 155 : 175;
+    const ohY1 = isLawn ? 175 : 210;
+    const ohY2 = isLawn ? 325 : 385;
+    ctx.font = `900 ${ohFont}px Impact, 'Arial Narrow', sans-serif`;
+    ctx.fillText("OPEN", 68, ohY1); ctx.fillText("HOUSE", 68, ohY2);
     const dir = state.ohDirection === "left" ? -1 : 1;
     for (let i = 0; i < 3; i++) {
-      const cx = 620 + i * 160, cy = 225;
+      const cx = (isLawn ? 640 : 620) + i * 160, cy = isLawn ? 205 : 225;
       ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.28)" : `rgba(17, 32, 65, ${0.15 + i * 0.12})`;
       ctx.beginPath();
       if (dir === 1) { ctx.moveTo(cx, cy - 110); ctx.lineTo(cx + 85, cy - 110); ctx.lineTo(cx + 175, cy); ctx.lineTo(cx + 85, cy + 110); ctx.lineTo(cx, cy + 110); ctx.lineTo(cx + 90, cy); }
       else { ctx.moveTo(cx + 175, cy - 110); ctx.lineTo(cx + 90, cy - 110); ctx.lineTo(cx, cy); ctx.lineTo(cx + 90, cy + 110); ctx.lineTo(cx + 175, cy + 110); ctx.lineTo(cx + 85, cy); }
       ctx.closePath(); ctx.fill(); ctx.restore();
     }
-    if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, 445); }
+    if (listing.open_house_time) { ctx.font = "700 32px -apple-system, sans-serif"; ctx.fillText(listing.open_house_time, 68, isLawn ? 385 : 445); }
   } else {
-    ctx.font = `900 ${isSquare ? 185 : 230}px Impact, 'Arial Narrow', sans-serif`;
+    ctx.font = `900 ${isSquare ? 265 : 295}px Impact, 'Arial Narrow', sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText((state.signHeadline || "FOR SALE").toUpperCase(), W / 2, isSquare ? 225 : 275);
+    ctx.fillText((state.signHeadline || "FOR SALE").toUpperCase(), W / 2, isSquare ? 248 : 295, W - 120);
     ctx.textAlign = "left";
   }
 
   const bandY = H - (isSquare ? 260 : 310);
-  const midY = type === "oh_a_frame" ? 470 : (isSquare ? 270 : 340);
+  const midY = type === "oh_a_frame" ? 470 : (isLawn ? 430 : (isSquare ? 295 : 355));
+  const avRight = isSquare ? 450 : (isLawn ? 460 : 480);
 
-  ctx.save(); ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.12)" : "#8c96a4";
-  ctx.beginPath(); ctx.arc(160, bandY, bandY - midY + 40, -Math.PI * 0.55, 0.15);
-  ctx.lineTo(0, bandY); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.save();
+  roundRectPath(ctx, 0, midY + (isLawn ? 25 : 45), avRight, bandY - (midY + (isLawn ? 25 : 45)), { tl: 0, tr: isSquare ? 225 : (isLawn ? 210 : 250), br: 0, bl: 0 });
+  ctx.fillStyle = isDarkTop ? "rgba(255,255,255,0.14)" : "#7c8798";
+  ctx.fill();
+  ctx.restore();
 
   const avatar = await loadImage(agent.avatar_data || "");
-  const avW = isSquare ? 410 : 470, avH = bandY - midY;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, midY, avW + 40, avH); ctx.clip();
-  drawCoverImage(ctx, avatar, 20, midY + 10, avW, avH - 10); ctx.restore();
+  if (avatar) {
+    ctx.save();
+    roundRectPath(ctx, 0, midY, avRight, bandY - midY, { tl: 0, tr: isSquare ? 225 : (isLawn ? 210 : 250), br: 0, bl: 0 });
+    ctx.clip();
+    drawCoverImage(ctx, avatar, 0, midY, avRight, bandY - midY);
+    ctx.restore();
+  }
 
-  const rx = isLawn ? 640 : 510;
-  ctx.fillStyle = bodyColor; ctx.font = `900 ${isSquare ? 88 : 104}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.name || "Kenny Liu", rx, midY + 125);
-  ctx.font = "800 32px Impact, 'Arial Narrow', sans-serif";
-  ctx.fillText((agent.title || "BROKER").toUpperCase(), rx, midY + 175);
-  drawIcon(ctx, "phone", rx - 10, midY + 225, 64, mutedColor);
-  ctx.font = `900 ${isSquare ? 78 : 92}px Impact, 'Arial Narrow', sans-serif`;
-  ctx.fillText(agent.phone || "", rx + 58, midY + 292);
+  const rx = isLawn ? 620 : (isSquare ? 510 : 540);
+  const maxRW = W - rx - 48;
+  ctx.fillStyle = bodyColor;
+  ctx.font = `900 ${isSquare ? 124 : (isLawn ? 114 : 134)}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.name || "Kenny Liu", rx, midY + (isLawn ? 115 : 135), maxRW);
+  ctx.font = "800 36px Impact, 'Arial Narrow', sans-serif";
+  ctx.fillText(agent.title || "Sales Representative", rx, midY + (isLawn ? 165 : 188), maxRW);
 
-  [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }]
-    .filter(x => x.val).forEach((c, idx) => {
-      const cy = midY + 365 + idx * 72;
-      drawIcon(ctx, c.icon, rx + 70, cy, 44, mutedColor);
-      ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
-      ctx.fillText(c.val, rx + 130, cy + 36);
-    });
+  const phoneY = midY + (isSquare ? 315 : (isLawn ? 280 : 335));
+  drawIcon(ctx, "phone", rx, phoneY - 64, 62, mutedColor);
+  ctx.font = `900 ${isSquare ? 94 : (isLawn ? 92 : 104)}px Impact, 'Arial Narrow', sans-serif`;
+  ctx.fillText(agent.phone || "", rx + 70, phoneY, maxRW - 70);
 
-  const bandBg = cw.primary === "#ffffff" ? "#112041" : cw.primary;
+  const contactItems = (isSquare || isLawn)
+    ? [{ icon: "email", val: agent.email }].filter(x => x.val)
+    : [{ icon: "email", val: agent.email }, { icon: "ig", val: agent.instagram }, { icon: "wechat", val: agent.wechat }].filter(x => x.val);
+  contactItems.forEach((c, idx) => {
+    const cy = phoneY + (isLawn ? 76 : 86) + idx * 72;
+    if (cy + 36 > bandY - 18) return;
+    drawIcon(ctx, c.icon, rx + 70, cy - 32, 42, mutedColor);
+    ctx.fillStyle = bodyColor; ctx.font = "700 38px Impact, 'Arial Narrow', sans-serif";
+    ctx.fillText(c.val, rx + 124, cy + 4, maxRW - 124);
+  });
+
+  const bandBg = isDarkTop ? "rgba(148,163,184,0.34)" : "#112041";
   ctx.fillStyle = bandBg; ctx.fillRect(0, bandY, W, H - bandY);
   drawHalftoneWave(ctx, 0, bandY + 40, W, H - bandY - 40, cw.secondary, 0.22);
 
   const logo = getTintedLogo("#ffffff");
-  if (logo) { const lh = 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, bandY + 54, lw, lh); }
+  if (logo) { const lh = isSquare ? 122 : 135, lw = (logo.width / logo.height) * lh; ctx.drawImage(logo, 54, bandY + 54, lw, lh); }
 
-  const ox = isLawn ? 520 : 395;
-  drawIcon(ctx, "phone", ox, bandY + 50, 38, "#ffffff");
-  drawIcon(ctx, "email", ox, bandY + 106, 38, "#ffffff");
-  drawIcon(ctx, "pin", ox, bandY + 162, 38, "#ffffff");
+  const ox = isLawn ? 540 : (isSquare ? 445 : 445);
+  drawIcon(ctx, "phone", ox, bandY + 34, 36, "#ffffff");
+  drawIcon(ctx, "email", ox, bandY + 88, 36, "#ffffff");
+  drawIcon(ctx, "pin", ox, bandY + 144, 36, "#ffffff");
   ctx.fillStyle = "#ffffff"; ctx.font = "700 28px -apple-system, sans-serif";
-  ctx.fillText(OFFICE.officeTel, ox + 52, bandY + 78);
-  ctx.fillText(OFFICE.fax, ox + 52, bandY + 134);
+  ctx.fillText("(905) 531-3388", ox + 52, bandY + 62);
+  ctx.fillText(OFFICE.fax, ox + 52, bandY + 116);
   ctx.font = "700 24px -apple-system, sans-serif";
-  ctx.fillText("7100 WARDEN AVE #1A", ox + 52, bandY + 186);
-  ctx.fillText("MARKHAM, Ontario L3R8B5", ox + 52, bandY + 218);
+  ctx.fillText("7100 WARDEN AVE #1A", ox + 52, bandY + 168);
+  ctx.fillText("MARKHAM, Ontario L3R8B5", ox + 52, bandY + 198);
 
-  const qrSize = 180, qrX = W - qrSize - 46, qrY = bandY + 42;
+  const qrSize = isSquare ? 155 : 180, qrX = W - qrSize - 46, qrY = bandY + 36;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
   if (agent.qr_data) {
     const qImg = await loadImage(agent.qr_data);
     if (qImg) ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize);
@@ -5169,7 +7464,7 @@ async function renderSign(canvas, agent, listing) {
     drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", qrX, qrY, qrSize);
   }
   ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "500 18px -apple-system, sans-serif";
-  ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 22); ctx.textAlign = "left";
+  ctx.textAlign = "center"; ctx.fillText(OFFICE.disclaimer, W / 2, H - 16); ctx.textAlign = "left";
 }
 
 // =====================================================================
@@ -5558,18 +7853,571 @@ window.saveAgentProfile = function (asNew) {
   renderApp();
 };
 
+const PRINT_SPECS = {
+  business_card: { name: "官方名片 (Business Card)", widthIn: 3.5, heightIn: 2.0, bleedIn: 0.125, material: "16pt / 350gsm 哑膜或触感膜铜版纸 (双面)" },
+  for_sale_sign: { name: "For Sale 竖版主牌", widthIn: 24, heightIn: 32, bleedIn: 0.125, material: "4mm Coroplast 户外防晒中空板 / 铝塑板" },
+  for_sale_square: { name: "For Sale 方版挂牌", widthIn: 24, heightIn: 24, bleedIn: 0.125, material: "4mm / 6mm Coroplast 户外中空板" },
+  oh_a_frame: { name: "Open House A-Frame 展板", widthIn: 18, heightIn: 24, bleedIn: 0.125, material: "4mm Coroplast 插入式展板" },
+  oh_lawn: { name: "Open House 草地方向牌", widthIn: 24, heightIn: 18, bleedIn: 0.125, material: "4mm Coroplast 配 H 型铁支架" },
+  rider: { name: "Rider 顶部挂牌", widthIn: 24, heightIn: 6, bleedIn: 0.125, material: "4mm Coroplast 顶部插牌 (双面)" },
+  feather_flag: { name: "Open House 刀旗", widthIn: 30, heightIn: 108, bleedIn: 0.5, material: "110g 户外防风经编旗帜布 (热升华)" },
+  vvip_flag: { name: "VVIP 楼花刀旗", widthIn: 30, heightIn: 108, bleedIn: 0.5, material: "110g 户外防风经编旗帜布 (热升华)" },
+  vvip_banner: { name: "VVIP 易拉宝展架", widthIn: 33, heightIn: 80, bleedIn: 0.25, material: "240g 防卷曲哑光 PP 合成纸 / PET 灰背" },
+  vvip_sandwich: { name: "VVIP A-Frame 展板", widthIn: 24, heightIn: 36, bleedIn: 0.125, material: "4mm Coroplast 户外防晒展板" },
+  remove_shoes: { name: "请脱鞋提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  no_toilet: { name: "勿用洗手间提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  lights_on: { name: "请保持开灯提示牌", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "300gsm 哑光铜版纸 + 覆膜 / 亚克力台牌" },
+  oh_signin: { name: "访客签到表", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "120gsm 易书写双胶纸 (US Letter)" },
+  door_hanger: { name: "门挂 Door Hanger", widthIn: 4.25, heightIn: 11, bleedIn: 0.125, material: "14pt / 300gsm 铜版纸 + 模切门孔" },
+  presentation_folder: { name: "展示文件夹 (展开双面)", widthIn: 18, heightIn: 12, bleedIn: 0.125, material: "14pt / 350gsm 哑膜铜版纸 (18\"×12\" 展开 + 内袋模切)" }
+};
+
+PRINT_SPECS.farming_flyer = { name: "Farming 社区传单", widthIn: 8.5, heightIn: 11, bleedIn: 0.125, material: "100lb / 150gsm 铜版纸 (双面)" };
+PRINT_SPECS.farming_door_hanger = { name: "Farming 门挂 (Door Hanger)", widthIn: 4.25, heightIn: 11, bleedIn: 0.125, material: "14pt / 300gsm 铜版纸 + 模切门孔" };
+
+function getActivePrintSpec() {
+  if (state.mktSub === "cards") return PRINT_SPECS.business_card;
+  if (state.mktSub === "signs") return PRINT_SPECS[state.signType] || null;
+  if (state.mktSub === "farming") return state.farmingFormat === "door_hanger" ? PRINT_SPECS.farming_door_hanger : PRINT_SPECS.farming_flyer;
+  return null;
+}
+
+function buildPrintReadyCanvas(srcCanvas, spec, includeBleedAndMarks) {
+  const maxDim = Math.max(srcCanvas.width, srcCanvas.height);
+  const scale = maxDim <= 2000 ? 2 : Math.max(1, Math.min(2, Math.floor(4000 / maxDim)));
+  const trimW = Math.round(srcCanvas.width * scale);
+  const trimH = Math.round(srcCanvas.height * scale);
+
+  if (!includeBleedAndMarks || !spec) {
+    const out = document.createElement("canvas");
+    out.width = trimW;
+    out.height = trimH;
+    const ctx = out.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(srcCanvas, 0, 0, trimW, trimH);
+    return {
+      canvas: out,
+      widthIn: spec ? spec.widthIn : +(srcCanvas.width / 150).toFixed(2),
+      heightIn: spec ? spec.heightIn : +(srcCanvas.height / 150).toFixed(2)
+    };
+  }
+
+  const pxPerInX = trimW / spec.widthIn;
+  const pxPerInY = trimH / spec.heightIn;
+  const bleedPxX = Math.max(4, Math.round(spec.bleedIn * pxPerInX));
+  const bleedPxY = Math.max(4, Math.round(spec.bleedIn * pxPerInY));
+  const marginPx = Math.max(18, Math.round(0.25 * Math.min(pxPerInX, pxPerInY)));
+
+  const outW = trimW + 2 * (bleedPxX + marginPx);
+  const outH = trimH + 2 * (bleedPxY + marginPx);
+  const out = document.createElement("canvas");
+  out.width = outW;
+  out.height = outH;
+  const ctx = out.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, outW, outH);
+
+  const tx = marginPx + bleedPxX;
+  const ty = marginPx + bleedPxY;
+
+  // Extend artwork edges into bleed zone so trimming never leaves white hairlines
+  ctx.drawImage(srcCanvas, 0, 0, 1, 1, marginPx, marginPx, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, 0, 1, 1, tx + trimW, marginPx, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, srcCanvas.height - 1, 1, 1, marginPx, ty + trimH, bleedPxX, bleedPxY);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, srcCanvas.height - 1, 1, 1, tx + trimW, ty + trimH, bleedPxX, bleedPxY);
+
+  ctx.drawImage(srcCanvas, 0, 0, srcCanvas.width, 1, tx, marginPx, trimW, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, srcCanvas.height - 1, srcCanvas.width, 1, tx, ty + trimH, trimW, bleedPxY);
+  ctx.drawImage(srcCanvas, 0, 0, 1, srcCanvas.height, marginPx, ty, bleedPxX, trimH);
+  ctx.drawImage(srcCanvas, srcCanvas.width - 1, 0, 1, srcCanvas.height, tx + trimW, ty, bleedPxX, trimH);
+
+  // Main artwork
+  ctx.drawImage(srcCanvas, tx, ty, trimW, trimH);
+
+  // Corner crop / trim marks outside bleed
+  const markLen = Math.max(12, Math.round(marginPx * 0.72));
+  const markGap = Math.max(3, Math.round(marginPx * 0.15));
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = Math.max(1.5, Math.round(scale));
+  const x0 = tx, y0 = ty, x1 = tx + trimW, y1 = ty + trimH;
+  const bx0 = marginPx, by0 = marginPx, bx1 = outW - marginPx, by1 = outH - marginPx;
+
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(x0, by0 - markGap); ctx.lineTo(x0, by0 - markGap - markLen);
+  ctx.moveTo(bx0 - markGap, y0); ctx.lineTo(bx0 - markGap - markLen, y0);
+  // Top-right
+  ctx.moveTo(x1, by0 - markGap); ctx.lineTo(x1, by0 - markGap - markLen);
+  ctx.moveTo(bx1 + markGap, y0); ctx.lineTo(bx1 + markGap + markLen, y0);
+  // Bottom-left
+  ctx.moveTo(x0, by1 + markGap); ctx.lineTo(x0, by1 + markGap + markLen);
+  ctx.moveTo(bx0 - markGap, y1); ctx.lineTo(bx0 - markGap - markLen, y1);
+  // Bottom-right
+  ctx.moveTo(x1, by1 + markGap); ctx.lineTo(x1, by1 + markGap + markLen);
+  ctx.moveTo(bx1 + markGap, y1); ctx.lineTo(bx1 + markGap + markLen, y1);
+  ctx.stroke();
+
+  return {
+    canvas: out,
+    widthIn: outW / pxPerInX,
+    heightIn: outH / pxPerInY
+  };
+}
+
+function buildPdfFromJpeg(jpegBytes, pxW, pxH, widthIn, heightIn) {
+  const enc = new TextEncoder();
+  const ptW = +(widthIn * 72).toFixed(2);
+  const ptH = +(heightIn * 72).toFixed(2);
+  const contentStr = "q\n" + ptW + " 0 0 " + ptH + " 0 0 cm\n/Im0 Do\nQ\n";
+
+  const chunks = [];
+  const offsets = [0];
+  let pos = 0;
+  const pushBytes = (u8) => { chunks.push(u8); pos += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushStr("%PDF-1.4\n");
+  pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  offsets.push(pos);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + ptW + " " + ptH + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+  offsets.push(pos);
+  pushStr("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + pxW + " /Height " + pxH + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegBytes.length + " >>\nstream\n");
+  pushBytes(jpegBytes);
+  pushStr("\nendstream\nendobj\n");
+  offsets.push(pos);
+  pushStr("5 0 obj\n<< /Length " + contentStr.length + " >>\nstream\n" + contentStr + "endstream\nendobj\n");
+
+  const xrefPos = pos;
+  pushStr("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+window.downloadPrintPDF = function () {
+  const canvas = document.getElementById("studioCanvas");
+  if (!canvas) return;
+  const spec = getActivePrintSpec();
+  const l = getCurrentListing();
+  const agent = getCurrentAgent();
+  const useBleed = !!spec && !!state.printBleed;
+  const ready = buildPrintReadyCanvas(canvas, spec, useBleed);
+  const dataUrl = ready.canvas.toDataURL("image/jpeg", 0.96);
+  const b64 = dataUrl.split(",")[1];
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+
+  const blob = buildPdfFromJpeg(bytes, ready.canvas.width, ready.canvas.height, ready.widthIn, ready.heightIn);
+  const url = URL.createObjectURL(blob);
+  const tag = state.mktSub === "cards" ? `Card_${(agent.name || "Agent").replace(/\s+/g, "_")}` : `${state.signType}_${(l.address || "design").replace(/\s+/g, "_")}`;
+  const fname = `Avision_Print_${tag}${useBleed ? "_Bleed" : ""}.pdf`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  if (spec) {
+    toast(`已导出印厂 PDF（${spec.widthIn}" × ${spec.heightIn}"${useBleed ? `，含 ${spec.bleedIn}" 出血与裁切线` : ""}）：${fname}`);
+  } else {
+    toast(`已导出高清 PDF：${fname}`);
+  }
+};
+
 window.downloadStudioCanvas = function () {
   const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
+  const spec = getActivePrintSpec();
   const ext = (state.mktSub === "posters" && state.socialExportFormat === "jpg") ? "jpg" : "png";
   const mime = ext === "jpg" ? "image/jpeg" : "image/png";
+  const outCanvas = spec ? buildPrintReadyCanvas(canvas, spec, false).canvas : canvas;
   const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.${ext}`;
   const a = document.createElement("a");
   a.download = fname;
-  a.href = canvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
+  a.href = outCanvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
   a.click();
-  toast(`已导出高清 ${ext.toUpperCase()}：` + fname);
+  toast(`已导出${spec ? " 2x 超清 " : "高清 "}${ext.toUpperCase()}：` + fname);
+};
+
+const PACKAGE_ITEMS = [
+  { id: "pkg_cover", label: "📘 物料合集封面 (Cover Sheet)", category: "封面", widthIn: 8.5, heightIn: 11, bleedIn: 0.125 },
+  { id: "card_front", label: "🪪 名片正面 (Business Card Front)", category: "名片与签名", specKey: "business_card" },
+  { id: "card_back", label: "🪪 名片背面 (Business Card Back)", category: "名片与签名", specKey: "business_card" },
+  { id: "email_sign", label: "✉️ 邮件签名 (Email Signature)", category: "名片与签名", widthIn: 8.5, heightIn: 3.33, bleedIn: 0 },
+  { id: "for_sale_sign", label: "🪧 For Sale 竖版主牌 (24×32\")", category: "路牌与挂牌", specKey: "for_sale_sign" },
+  { id: "for_sale_square", label: "🪧 For Sale 方版挂牌 (24×24\")", category: "路牌与挂牌", specKey: "for_sale_square" },
+  { id: "oh_a_frame", label: "🏡 Open House A-Frame (18×24\")", category: "路牌与挂牌", specKey: "oh_a_frame" },
+  { id: "oh_lawn", label: "🏡 Open House 草地方向牌 (24×18\")", category: "路牌与挂牌", specKey: "oh_lawn" },
+  { id: "rider", label: "🏷️ Rider 顶部挂牌 (24×6\")", category: "路牌与挂牌", specKey: "rider" },
+  { id: "feather_flag", label: "🚩 Open House 刀旗 (30×108\")", category: "刀旗与展架", specKey: "feather_flag" },
+  { id: "vvip_flag", label: "🚩 VVIP 楼花刀旗 (30×108\")", category: "刀旗与展架", specKey: "vvip_flag" },
+  { id: "vvip_banner", label: "🖼️ VVIP 易拉宝展架 (33×80\")", category: "刀旗与展架", specKey: "vvip_banner" },
+  { id: "vvip_sandwich", label: "🪧 VVIP A-Frame 展板 (24×36\")", category: "刀旗与展架", specKey: "vvip_sandwich" },
+  { id: "remove_shoes", label: "👟 请脱鞋提示牌 (8.5×11\")", category: "Open House 现场", specKey: "remove_shoes" },
+  { id: "no_toilet", label: "🚫 勿用洗手间提示牌 (8.5×11\")", category: "Open House 现场", specKey: "no_toilet" },
+  { id: "lights_on", label: "💡 请保持开灯提示牌 (8.5×11\")", category: "Open House 现场", specKey: "lights_on" },
+  { id: "oh_signin", label: "📋 访客签到表 (8.5×11\")", category: "Open House 现场", specKey: "oh_signin" },
+  { id: "oh_door_hanger_front", label: "🚪 Open House 门挂正面 (4.25×11\")", category: "门挂与文件夹", specKey: "door_hanger" },
+  { id: "oh_door_hanger_back", label: "🚪 Open House 门挂背面 (4.25×11\")", category: "门挂与文件夹", specKey: "door_hanger" },
+  { id: "sold_door_hanger_front", label: "🏆 Farming Sold 门挂正面 (4.25×11\")", category: "门挂与文件夹", specKey: "farming_door_hanger" },
+  { id: "sold_door_hanger_back", label: "🏆 Farming Sold 门挂背面 (4.25×11\")", category: "门挂与文件夹", specKey: "farming_door_hanger" },
+  { id: "presentation_folder", label: "📁 官方展示文件夹 (18×12\")", category: "门挂与文件夹", specKey: "presentation_folder" }
+];
+
+function getPackageItemSpec(itemId) {
+  const item = PACKAGE_ITEMS.find(x => x.id === itemId);
+  if (!item) return null;
+  if (item.specKey && PRINT_SPECS[item.specKey]) return PRINT_SPECS[item.specKey];
+  return { name: item.label, widthIn: item.widthIn || 8.5, heightIn: item.heightIn || 11, bleedIn: item.bleedIn || 0 };
+}
+
+function buildMultiPagePdfFromJpegs(pages) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let pos = 0;
+  const pushBytes = (u8) => { chunks.push(u8); pos += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushStr("%PDF-1.4\n");
+  pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+  // 1: Catalog
+  offsets.push(pos);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  // 2: Pages
+  const kidsRefs = pages.map((_, idx) => `${3 + idx * 3} 0 R`).join(" ");
+  offsets.push(pos);
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs}] /Count ${pages.length} >>\nendobj\n`);
+
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    const pageObj = 3 + i * 3;
+    const imgObj = 4 + i * 3;
+    const contentObj = 5 + i * 3;
+    const ptW = +(p.widthIn * 72).toFixed(2);
+    const ptH = +(p.heightIn * 72).toFixed(2);
+    const contentStr = "q\n" + ptW + " 0 0 " + ptH + " 0 0 cm\n/Im0 Do\nQ\n";
+
+    offsets.push(pos);
+    pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
+
+    offsets.push(pos);
+    pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.pxW} /Height ${p.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);
+    pushBytes(p.bytes);
+    pushStr("\nendstream\nendobj\n");
+
+    offsets.push(pos);
+    pushStr(`${contentObj} 0 obj\n<< /Length ${contentStr.length} >>\nstream\n${contentStr}endstream\nendobj\n`);
+  }
+
+  const xrefPos = pos;
+  pushStr("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+async function renderPackageCoverPage(canvas, agent, cw) {
+  const W = 1275, H = 1650;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const isWhite = (state.packageColorway || "blue") === "white";
+  const primary = isWhite ? "#112041" : cw.primary;
+  const accent = "#b8964e";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Top hero band
+  const heroH = 540;
+  const grad = ctx.createLinearGradient(0, 0, W, heroH);
+  grad.addColorStop(0, primary);
+  grad.addColorStop(1, isWhite ? "#1e3a6e" : (cw.secondary || primary));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, heroH);
+
+  // Subtle decorative diagonal stripes
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 2;
+  for (let x = -200; x < W + 400; x += 48) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 220, heroH); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Official Logo
+  await drawLogo(ctx, 84, 68, 280, "#ffffff");
+
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.font = "700 22px 'Montserrat', sans-serif";
+  ctx.fillText("AGENT MARKETING PACKAGE BROCHURE", 84, 210);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 56px 'Montserrat', 'Arial Black', sans-serif";
+  ctx.fillText("BRAND & PRINT", 84, 285);
+  ctx.fillText("COMPLETE KIT", 84, 348);
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(84, 382, 110, 6);
+
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.font = "500 24px 'Montserrat', sans-serif";
+  ctx.fillText(`Prepared Exclusively for ${agent.name}`, 84, 434);
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = "400 20px 'Montserrat', sans-serif";
+  ctx.fillText(`${agent.title || "Sales Representative"}  ·  AVISION HOME REALTY INC., Brokerage`, 84, 472);
+
+  // Agent Avatar on top-right
+  const avX = 955, avY = 120, avR = 135;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avX + avR, avY + avR, avR + 8, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(avX + avR, avY + avR, avR, 0, Math.PI * 2);
+  ctx.clip();
+  if (agent.avatar_data) {
+    try {
+      const avImg = await loadImg(agent.avatar_data);
+      const s = Math.max((avR * 2) / avImg.width, (avR * 2) / avImg.height);
+      const dw = avImg.width * s, dh = avImg.height * s;
+      ctx.drawImage(avImg, avX + avR - dw / 2, avY + avR - dh * 0.42, dw, dh);
+    } catch (e) {
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(avX, avY, avR * 2, avR * 2);
+    }
+  } else {
+    ctx.fillStyle = "#334155"; ctx.fillRect(avX, avY, avR * 2, avR * 2);
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 72px 'Montserrat', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText((agent.name || "AH").slice(0, 2).toUpperCase(), avX + avR, avY + avR + 24);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+
+  // Contact Card Strip
+  const cardY = 585;
+  ctx.fillStyle = "#f8fafc";
+  roundRect(ctx, 84, cardY, W - 168, 195, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = primary;
+  ctx.font = "800 32px 'Montserrat', sans-serif";
+  ctx.fillText(agent.name, 120, cardY + 56);
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 20px 'Montserrat', sans-serif";
+  ctx.fillText(agent.title || "Sales Representative", 120, cardY + 90);
+
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "600 21px 'Montserrat', sans-serif";
+  ctx.fillText(`Tel: ${agent.phone || "-"}`, 120, cardY + 132);
+  ctx.fillText(`Email: ${agent.email || "-"}`, 120, cardY + 166);
+
+  const col2X = 580;
+  ctx.fillText(`WeChat: ${agent.wechat || "-"}`, col2X, cardY + 132);
+  if (agent.instagram) ctx.fillText(`Instagram: @${agent.instagram}`, col2X, cardY + 166);
+
+  // WeChat QR on right of contact strip if available
+  if (agent.qr_data) {
+    try {
+      const qrImg = await loadImg(agent.qr_data);
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, W - 265, cardY + 18, 156, 156, 10);
+      ctx.fill();
+      ctx.drawImage(qrImg, W - 257, cardY + 26, 140, 140);
+    } catch (e) {}
+  }
+
+  // Included Materials Index
+  const idxY = 830;
+  ctx.fillStyle = primary;
+  ctx.font = "800 26px 'Montserrat', sans-serif";
+  ctx.fillText("INCLUDED MARKETING MATERIALS", 84, idxY);
+  ctx.fillStyle = accent;
+  ctx.fillRect(84, idxY + 14, 72, 4);
+
+  const selected = (state.packageSelectedIds || []).filter(id => id !== "pkg_cover");
+  const listItems = PACKAGE_ITEMS.filter(it => selected.includes(it.id));
+  const rowH = 44;
+  const colW = (W - 196) / 2;
+  listItems.slice(0, 22).forEach((it, idx) => {
+    const col = Math.floor(idx / 11);
+    const row = idx % 11;
+    const ix = 84 + col * (colW + 28);
+    const iy = idxY + 56 + row * rowH;
+    ctx.fillStyle = primary;
+    ctx.beginPath(); ctx.arc(ix + 10, iy - 7, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "600 19px 'Montserrat', sans-serif";
+    ctx.fillText(it.label.replace(/^[^\s]+\s*/, ""), ix + 26, iy);
+  });
+
+  // Footer
+  ctx.fillStyle = primary;
+  ctx.fillRect(0, H - 110, W, 110);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px 'Montserrat', sans-serif";
+  ctx.fillText("AVISION HOME REALTY INC., Brokerage", 84, H - 62);
+  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  ctx.font = "500 17px 'Montserrat', sans-serif";
+  ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5  ·  905-531-3388  ·  www.avisionhome.com", 84, H - 30);
+}
+
+async function renderPackagePage(itemId, agent, listing, canvas) {
+  const pkgCwKey = state.packageColorway || "blue";
+  const cw = COLORWAYS[pkgCwKey] || COLORWAYS.blue;
+
+  if (itemId === "pkg_cover") {
+    return await renderPackageCoverPage(canvas, agent, cw);
+  }
+
+  const prev = {
+    cardSide: state.cardSide,
+    cardColorway: state.cardColorway,
+    signType: state.signType,
+    signColorway: state.signColorway,
+    posterColorway: state.posterColorway,
+    doorHangerSide: state.doorHangerSide,
+    signHeadline: state.signHeadline,
+    riderColorway: state.riderColorway
+  };
+
+  try {
+    state.cardColorway = pkgCwKey;
+    state.signColorway = pkgCwKey;
+    state.posterColorway = pkgCwKey;
+    if (pkgCwKey !== "white") state.riderColorway = pkgCwKey;
+
+    if (itemId === "card_front") {
+      state.cardSide = "front";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "card_back") {
+      state.cardSide = "back";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "email_sign") {
+      state.cardSide = "email_sign";
+      return await renderBusinessCard(canvas, agent);
+    }
+    if (itemId === "sold_door_hanger_front") {
+      return await renderSoldDoorHanger(canvas, listing, agent, cw, "front");
+    }
+    if (itemId === "sold_door_hanger_back") {
+      return await renderSoldDoorHanger(canvas, listing, agent, cw, "back");
+    }
+    if (itemId === "oh_door_hanger_front") {
+      state.signType = "door_hanger";
+      state.doorHangerSide = "front";
+      return await renderSign(canvas, agent, listing);
+    }
+    if (itemId === "oh_door_hanger_back") {
+      state.signType = "door_hanger";
+      state.doorHangerSide = "back";
+      return await renderSign(canvas, agent, listing);
+    }
+
+    state.signType = itemId;
+    if (itemId === "vvip_flag" || itemId === "vvip_banner" || itemId === "vvip_sandwich") {
+      state.signHeadline = "VVIP SALES EVENT";
+    } else if (itemId === "oh_a_frame" || itemId === "oh_lawn" || itemId === "feather_flag") {
+      state.signHeadline = "OPEN HOUSE";
+    } else if (itemId === "for_sale_sign" || itemId === "for_sale_square") {
+      state.signHeadline = "FOR SALE";
+    }
+    return await renderSign(canvas, agent, listing);
+  } finally {
+    Object.assign(state, prev);
+  }
+}
+
+window.togglePackageItem = function (id) {
+  const arr = state.packageSelectedIds || [];
+  if (arr.includes(id)) {
+    state.packageSelectedIds = arr.filter(x => x !== id);
+  } else {
+    state.packageSelectedIds = [...arr, id];
+  }
+  renderApp();
+};
+
+window.setPackagePreset = function (mode) {
+  if (mode === "all") {
+    state.packageSelectedIds = PACKAGE_ITEMS.map(x => x.id);
+  } else if (mode === "none") {
+    state.packageSelectedIds = [];
+  } else if (mode === "essential") {
+    state.packageSelectedIds = [
+      "pkg_cover", "card_front", "card_back", "email_sign",
+      "for_sale_sign", "oh_a_frame", "oh_lawn", "feather_flag",
+      "oh_door_hanger_front", "oh_door_hanger_back", "presentation_folder"
+    ];
+  }
+  renderApp();
+};
+
+window.downloadAgentMarketingPackagePDF = async function () {
+  const selectedIds = PACKAGE_ITEMS.map(x => x.id).filter(id => (state.packageSelectedIds || []).includes(id));
+  if (selectedIds.length === 0) {
+    toast("请至少勾选 1 项物料后再生成 PDF");
+    return;
+  }
+  const agent = getCurrentAgent();
+  const listing = getCurrentListing();
+  const offCanvas = document.createElement("canvas");
+  const pages = [];
+
+  for (let i = 0; i < selectedIds.length; i++) {
+    const id = selectedIds[i];
+    state.packageProgress = `正在生成第 ${i + 1} / ${selectedIds.length} 页...`;
+    const progEl = document.getElementById("pkgProgressText");
+    if (progEl) progEl.textContent = state.packageProgress;
+
+    await renderPackagePage(id, agent, listing, offCanvas);
+    const spec = getPackageItemSpec(id);
+    const ready = buildPrintReadyCanvas(offCanvas, spec, !!state.packageBleed);
+    const dataUrl = ready.canvas.toDataURL("image/jpeg", 0.92);
+    const b64 = dataUrl.split(",")[1];
+    const binStr = atob(b64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let j = 0; j < binStr.length; j++) bytes[j] = binStr.charCodeAt(j);
+    pages.push({
+      bytes,
+      pxW: ready.canvas.width,
+      pxH: ready.canvas.height,
+      widthIn: ready.widthIn,
+      heightIn: ready.heightIn
+    });
+  }
+
+  const blob = buildMultiPagePdfFromJpegs(pages);
+  const url = URL.createObjectURL(blob);
+  const fname = `Avision_${(agent.name || "Agent").replace(/\s+/g, "_")}_Marketing_Package.pdf`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  state.packageProgress = "";
+  const progEl = document.getElementById("pkgProgressText");
+  if (progEl) progEl.textContent = "";
+  toast(`已生成 ${pages.length} 页经纪人全套物料合集 PDF：${fname}`);
 };
 
 window.copyStudioCanvasToClipboard = async function () {
@@ -5666,6 +8514,9 @@ function renderDrawerContent() {
   const a = getCurrentAgent();
   const copy = generateSocialCopy(l, a);
 
+  if ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy")) {
+    state.railTab = "edit";
+  }
   if (state.railTab === "sync") {
     return `
       <div class="drawer-heading">🔄 同步公司房源与经纪</div>
@@ -5853,26 +8704,77 @@ function renderDrawerContent() {
   if (state.mktSub === "brochure") {
     return `
       <div class="drawer-heading">🏡 Open House 册 (第 ${state.brochurePage}/4 页)</div>
-      <div class="fg"><label>切换页面</label>
+      <div class="fg"><label>切换页面（1:1 官方四页版式）</label>
         <div class="colorway-pills">
           ${[1, 2, 3, 4].map(n => `<button class="color-pill ${state.brochurePage === n ? "active" : ""}" onclick="state.brochurePage=${n}; renderApp();">第 ${n} 页</button>`).join("")}
         </div>
       </div>
-      <div class="fg"><label>开放屋时间</label><input class="inp" value="${l.open_house_time || ""}" oninput="getCurrentListing().open_house_time=this.value; renderActiveStudioCanvas();" /></div>
-      <div class="fg"><label>上传多张房源照片</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
+      <div class="fg"><label>主经纪人（封面左侧透明底人像）</label>
+        <select class="inp" onchange="state.selectedAgentId=Number(this.value); renderApp();">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>联合经纪人 Co-list（可选加第二位经纪）</label>
+        <select class="inp" onchange="state.brochureAgent2Id=this.value; renderApp();">
+          <option value="none" ${state.brochureAgent2Id === "none" ? "selected" : ""}>仅单人经纪（默认）</option>
+          ${state.agents.filter(x => x.id !== a.id).map(x => `<option value="${x.id}" ${String(state.brochureAgent2Id) === String(x.id) ? "selected" : ""}>Co-list: ${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>House Tour 二维码框（默认空白相框，可上传新二维码）</label>
+        <input type="file" accept="image/*" class="inp" onchange="const f=this.files&&this.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{state.brochureCustomQrData=ev.target.result; renderApp();}; r.readAsDataURL(f);" />
+        ${state.brochureCustomQrData ? `<button class="btn btn-sm" style="margin-top:6px;" onclick="state.brochureCustomQrData=''; renderApp();">清空恢复空白相框</button>` : ""}
+      </div>
+      <div class="fg"><label>房源亮点文案（每行一条，冒号前自动加粗）</label><textarea class="inp" style="min-height:110px;" oninput="getCurrentListing().highlights=this.value; saveStore('${STORAGE_LISTINGS_KEY}', state.listings); renderActiveStudioCanvas();">${l.highlights || ""}</textarea></div>
+            <div class="fg"><label>房源照片框显示模式</label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+          <input type="checkbox" ${state.brochureBlankFrames ? "checked" : ""} onchange="state.brochureBlankFrames=this.checked; renderApp();" />
+          <span>保留为空白相框（方便后期放新照片）</span>
+        </label>
+      </div>
+<div class="fg"><label>上传多张房源照片（当前 ${(l.photos || []).length} 张，建议上传 10+ 张填满第 3 页 8 宫格）</label><input type="file" accept="image/*" multiple class="inp" onchange="onUploadStudioPhoto(this)" /></div>
     `;
   }
   if (state.mktSub === "farming") {
+    const fSpec = getActivePrintSpec();
     return `
-      <div class="drawer-heading">📬 Farming 社区传单</div>
-      <div class="fg"><label>正反面切换</label>
+      <div class="drawer-heading">📬 Farming 社区营销物料</div>
+      <div class="fg"><label>物料形式（非单一传单）</label>
         <div class="colorway-pills">
-          <button class="color-pill ${state.farmingSide === "front" ? "active" : ""}" onclick="state.farmingSide='front'; renderApp();">正面（房源主打）</button>
-          <button class="color-pill ${state.farmingSide === "back" ? "active" : ""}" onclick="state.farmingSide='back'; renderApp();">背面（免费估价 CTA）</button>
+          <button class="color-pill ${state.farmingFormat === "flyer" ? "active" : ""}" onclick="state.farmingFormat='flyer'; renderApp();">📬 社区传单 (Flyer)</button>
+          <button class="color-pill ${state.farmingFormat === "door_hanger" ? "active" : ""}" onclick="state.farmingFormat='door_hanger'; renderApp();">🚪 门挂 (Door Hanger)</button>
         </div>
       </div>
-      <div class="fg"><label>目标派发社区</label><input class="inp" value="${state.farmingArea}" oninput="state.farmingArea=this.value; renderActiveStudioCanvas();" /></div>
-      <div class="fg"><label>区域成交战绩</label><textarea class="inp" oninput="state.farmingStats=this.value; renderActiveStudioCanvas();">${state.farmingStats}</textarea></div>
+      <div class="fg"><label>正反面切换</label>
+        <div class="colorway-pills">
+          <button class="color-pill ${state.farmingSide === "front" ? "active" : ""}" onclick="state.farmingSide='front'; renderApp();">${state.farmingFormat === "door_hanger" ? "正面 (SOLD 战报)" : "正面（房源主打）"}</button>
+          <button class="color-pill ${state.farmingSide === "back" ? "active" : ""}" onclick="state.farmingSide='back'; renderApp();">${state.farmingFormat === "door_hanger" ? "背面 (WHY US & 服务)" : "背面（免费估价 CTA）"}</button>
+        </div>
+      </div>
+      ${state.farmingFormat === "door_hanger" ? `
+        <div class="fg"><label>原挂牌价（划线价）</label><input class="inp" value="${state.dhListPrice}" onfocus="pushUndo()" oninput="state.dhListPrice=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>高价成交价</label><input class="inp" value="${state.dhSoldPrice}" onfocus="pushUndo()" oninput="state.dhSoldPrice=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>成交天数 (WITHIN X DAYS)</label><input class="inp" value="${state.dhWithinDays}" onfocus="pushUndo()" oninput="state.dhWithinDays=this.value; renderActiveStudioCanvas();" /></div>
+      ` : `
+        <div class="fg"><label>目标派发社区</label><input class="inp" value="${state.farmingArea}" oninput="state.farmingArea=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>区域成交战绩</label><textarea class="inp" oninput="state.farmingStats=this.value; renderActiveStudioCanvas();">${state.farmingStats}</textarea></div>
+      `}
+      ${fSpec ? `
+        <div class="fg" style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <div style="font-weight:800;font-size:0.82rem;color:#0f172a;margin-bottom:8px;">🖨️ 印刷落地规格（可直接送印）</div>
+          <div style="font-size:0.78rem;color:#334155;line-height:1.55;margin-bottom:8px;">
+            <div><strong>成品尺寸：</strong>${fSpec.widthIn}" × ${fSpec.heightIn}"</div>
+            <div><strong>推荐材质：</strong>${fSpec.material}</div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#1e293b;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" ${state.printBleed ? "checked" : ""} onchange="state.printBleed=this.checked; renderApp();" />
+            <span>导出含 ${fSpec.bleedIn}" 出血位与裁切线 (Crop Marks)</span>
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" style="flex:1;" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+            <button class="btn btn-sm btn-outline" style="flex:1;" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+          </div>
+        </div>
+      ` : ``}
     `;
   }
   if (state.mktSub === "report") {
@@ -5889,13 +8791,66 @@ function renderDrawerContent() {
       <div class="fg"><label>本周反馈总结</label><textarea class="inp" style="min-height:110px;" oninput="state.reportNotes=this.value; renderActiveStudioCanvas();">${state.reportNotes}</textarea></div>
     `;
   }
+  if (state.mktSub === "package") {
+    const cats = [...new Set(PACKAGE_ITEMS.map(x => x.category))];
+    const selCount = (state.packageSelectedIds || []).length;
+    return `
+      <div class="drawer-heading">📦 经纪人全套物料包 PDF</div>
+      <div class="fg"><label>出图经纪人</label>
+        <select class="inp" onchange="switchActiveAgent(this.value)">
+          ${state.agents.map(x => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.name} (${x.title})</option>`).join("")}
+        </select>
+      </div>
+      <div class="fg"><label>统一品牌配色</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.packageColorway === k ? "active" : ""}" onclick="state.packageColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        </div>
+      </div>
+      <div class="fg"><label>快捷预设</label>
+        <div class="colorway-pills">
+          <button class="color-pill" onclick="setPackagePreset('all')">全选 (${PACKAGE_ITEMS.length})</button>
+          <button class="color-pill" onclick="setPackagePreset('essential')">个人基础包 (11)</button>
+          <button class="color-pill" onclick="setPackagePreset('none')">清空</button>
+        </div>
+      </div>
+      <div class="fg" style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+        <input type="checkbox" id="pkgBleedChk" ${state.packageBleed ? "checked" : ""} onchange="state.packageBleed=this.checked; renderApp();" />
+        <label for="pkgBleedChk" style="margin:0;font-size:0.78rem;cursor:pointer;">含印厂出血位与裁切线 (Bleed & Crop Marks)</label>
+      </div>
+      ${cats.map(cat => `
+        <div class="fg">
+          <label>${cat}</label>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${PACKAGE_ITEMS.filter(it => it.category === cat).map(it => {
+              const checked = (state.packageSelectedIds || []).includes(it.id);
+              const isPrev = (state.packagePreviewId || "pkg_cover") === it.id;
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid ${isPrev ? "#112041" : "#e2e8f0"};background:${isPrev ? "#eff6ff" : "#ffffff"};">
+                  <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:0.77rem;font-weight:600;cursor:pointer;flex:1;">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePackageItem('${it.id}')" />
+                    <span>${it.label}</span>
+                  </label>
+                  <button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px;font-size:0.7rem;" onclick="state.packagePreviewId='${it.id}'; renderApp();">预览</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("")}
+      <div style="position:sticky;bottom:0;background:#ffffff;padding-top:10px;border-top:1px solid #e2e8f0;">
+        <button class="btn btn-primary" style="width:100%;" onclick="downloadAgentMarketingPackagePDF()">📄 生成并下载合集 PDF (${selCount} 页)</button>
+        <div id="pkgProgressText" style="font-size:0.75rem;color:#0f172a;text-align:center;margin-top:6px;font-weight:600;">${state.packageProgress || ""}</div>
+      </div>
+    `;
+  }
   if (state.mktSub === "cards") {
     return `
-      <div class="drawer-heading">🪪 官方原版名片 (3.5" × 2")</div>
-      <div class="fg"><label>名片面</label>
+      <div class="drawer-heading">🪪 官方原版名片 & 邮件签名</div>
+      <div class="fg"><label>设计类型</label>
         <div class="colorway-pills">
-          <button class="color-pill ${state.cardSide === "back" ? "active" : ""}" onclick="state.cardSide='back'; renderApp();">背面（经纪信息）</button>
-          <button class="color-pill ${state.cardSide === "front" ? "active" : ""}" onclick="state.cardSide='front'; renderApp();">正面（公司 Logo）</button>
+          <button class="color-pill ${state.cardSide === "back" ? "active" : ""}" onclick="state.cardSide='back'; renderApp();">名片背面</button>
+          <button class="color-pill ${state.cardSide === "front" ? "active" : ""}" onclick="state.cardSide='front'; renderApp();">名片正面</button>
+          <button class="color-pill ${state.cardSide === "email_sign" ? "active" : ""}" onclick="state.cardSide='email_sign'; renderApp();">邮件签名</button>
         </div>
       </div>
       <div class="fg"><label>官方 4 色配色</label>
@@ -5911,31 +8866,142 @@ function renderDrawerContent() {
     `;
   }
   if (state.mktSub === "signs") {
+    const signGroups = [
+      ["路牌 & 挂牌", [
+        ["for_sale_sign", "For Sale 竖版"],
+        ["for_sale_square", "For Sale 方版"],
+        ["oh_a_frame", "Open House A-Frame"],
+        ["oh_lawn", "Open House 草地牌"],
+        ["rider", "Rider 顶部挂牌"]
+      ]],
+      ["刀旗 & VVIP 展架", [
+        ["feather_flag", "Open House 刀旗"],
+        ["vvip_flag", "VVIP 楼花刀旗"],
+        ["vvip_banner", "VVIP 展架易拉宝"],
+        ["vvip_sandwich", "VVIP A-Frame"]
+      ]],
+      ["Open House 现场 & 文件夹", [
+        ["remove_shoes", "请脱鞋提示牌"],
+        ["no_toilet", "勿用洗手间"],
+        ["lights_on", "请保持开灯"],
+        ["oh_signin", "访客签到表"],
+        ["door_hanger", "门挂 Door Hanger"],
+        ["presentation_folder", "展示文件夹"]
+      ]]
+    ];
     return `
-      <div class="drawer-heading">🪧 官方原版路牌 & A-Frame</div>
-      <div class="fg"><label>路牌版式（100% 还原原稿）</label>
-        <select class="inp" onchange="state.signType=this.value; renderApp();">
-          <option value="for_sale_sign" ${state.signType === "for_sale_sign" ? "selected" : ""}>For Sale Sign 竖版 (3:4)</option>
-          <option value="for_sale_square" ${state.signType === "for_sale_square" ? "selected" : ""}>For Sale Square 方版 (1:1)</option>
-          <option value="oh_a_frame" ${state.signType === "oh_a_frame" ? "selected" : ""}>Open House A-Frame (2:3)</option>
-          <option value="oh_lawn" ${state.signType === "oh_lawn" ? "selected" : ""}>Open House Lawn 草地横牌</option>
-          <option value="rider" ${state.signType === "rider" ? "selected" : ""}>Rider 顶部挂牌</option>
-        </select>
-      </div>
-      ${(state.signType === "oh_a_frame" || state.signType === "oh_lawn") ? `
+      <div class="drawer-heading">🪧 官方原版路牌、旗帜 & 现场物料</div>
+      ${signGroups.map(([grp, items]) => `
+        <div class="fg"><label>${grp}</label>
+          <div class="colorway-pills">
+            ${items.map(([k, lbl]) => `<button class="color-pill ${state.signType === k ? "active" : ""}" onclick="state.signType='${k}'; if('${k}'==='vvip_flag'||'${k}'==='vvip_banner'||'${k}'==='vvip_sandwich'){state.signHeadline='VVIP SALES EVENT';} else if('${k}'==='oh_a_frame'||'${k}'==='oh_lawn'||'${k}'==='feather_flag'){state.signHeadline='OPEN HOUSE';} else if('${k}'==='for_sale_sign'||'${k}'==='for_sale_square'){state.signHeadline='FOR SALE';} renderApp();">${lbl}</button>`).join("")}
+          </div>
+        </div>
+      `).join("")}
+      ${state.signType === "rider" ? `
+        <div class="fg"><label>Rider 设计款式</label>
+          <div class="colorway-pills">
+            ${[
+              ["branded", "官方镶框 Logo 版 (5色)"],
+              ["red_open_house", "大红 Open House 横条"],
+              ["red_sold_diamond", "菱格金线大红 SOLD"]
+            ].map(([k, lbl]) => `<button class="color-pill ${state.riderStyle === k ? "active" : ""}" onclick="state.riderStyle='${k}'; if('${k}'==='red_open_house'){state.signHeadline='OPEN HOUSE'; state.riderSubline='Sat & Sun 2PM-4PM';} else if('${k}'==='red_sold_diamond'){state.signHeadline='SOLD';} renderApp();">${lbl}</button>`).join("")}
+          </div>
+        </div>
+        ${state.riderStyle === "branded" ? `
+          <div class="fg"><label>Rider 文案预设</label>
+            <div class="colorway-pills">
+              ${[
+                ["open_house", "OPEN HOUSE", "OPEN HOUSE", "Sat & Sun 2-4PM"],
+                ["coming_soon", "COMING SOON", "COMING SOON", ""],
+                ["sold_firm", "SOLD FIRM", "SOLD FIRM", ""],
+                ["sold_over_asking", "SOLD OVER ASKING", "SOLD OVER ASKING", ""],
+                ["custom", "自定义", "", ""]
+              ].map(([k, lbl, hl, sl]) => `<button class="color-pill ${state.riderPreset === k ? "active" : ""}" onclick="state.riderPreset='${k}'; if('${hl}'){state.signHeadline='${hl}';} if('${k}'==='open_house'){state.riderSubline='${sl}';} renderApp();">${lbl}</button>`).join("")}
+            </div>
+          </div>
+          ${(state.riderPreset === "open_house" || state.riderPreset === "custom") ? `
+            ${state.riderPreset === "custom" ? `<div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>` : ""}
+            <div class="fg"><label>副标题 / 看房时间</label><input class="inp" value="${state.riderSubline}" onfocus="pushUndo()" oninput="state.riderSubline=this.value; renderActiveStudioCanvas();" /></div>
+          ` : ""}
+          <div class="fg"><label>官方 5 色配色</label>
+            <div class="colorway-pills">
+              ${[
+                ["white", "Pure White", "#ffffff"],
+                ["blue", "Navy Blue", "#112041"],
+                ["green", "Charcoal Green", "#323a38"],
+                ["darkGreen", "Deep Forest", "#0e241f"],
+                ["red", "Classic Red", "#c80000"]
+              ].map(([k, n, hex]) => `<button class="color-pill ${state.riderColorway === k ? "active" : ""}" onclick="state.riderColorway='${k}'; renderApp();"><span class="swatch" style="background:${hex};"></span>${n}</button>`).join("")}
+            </div>
+          </div>
+        ` : state.riderStyle === "red_open_house" ? `
+          <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
+          <div class="fg"><label>看房时间预设</label>
+            <div class="colorway-pills">
+              ${["Sat & Sun 2PM-4PM", "Sat & Sun 2PM-5PM", "Sat & Sun 1PM-5PM"].map(t => `<button class="color-pill ${state.riderSubline === t ? "active" : ""}" onclick="state.riderSubline='${t}'; renderApp();">${t.replace("Sat & Sun ", "")}</button>`).join("")}
+            </div>
+          </div>
+          <div class="fg"><label>自定义时间</label><input class="inp" value="${state.riderSubline}" onfocus="pushUndo()" oninput="state.riderSubline=this.value; renderActiveStudioCanvas();" /></div>
+        ` : ``}
+      ` : state.signType === "door_hanger" ? `
+        <div class="fg"><label>门挂正反面</label>
+          <div class="colorway-pills">
+            <button class="color-pill ${state.doorHangerSide === "front" ? "active" : ""}" onclick="state.doorHangerSide='front'; renderApp();">正面 (COME IN!)</button>
+            <button class="color-pill ${state.doorHangerSide === "back" ? "active" : ""}" onclick="state.doorHangerSide='back'; renderApp();">背面 (IN PROGRESS)</button>
+          </div>
+        </div>
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
+        </div>
+      ` : (state.signType === "oh_a_frame" || state.signType === "oh_lawn") ? `
         <div class="fg"><label>箭头方向</label>
           <div class="colorway-pills">
             <button class="color-pill ${state.ohDirection === "right" ? "active" : ""}" onclick="state.ohDirection='right'; renderApp();">向右 &gt;&gt;&gt;</button>
             <button class="color-pill ${state.ohDirection === "left" ? "active" : ""}" onclick="state.ohDirection='left'; renderApp();">向左 &lt;&lt;&lt;</button>
           </div>
         </div>
-      ` : `
-        <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
-      `}
-      <div class="fg"><label>官方 4 色配色</label>
-        <div class="colorway-pills">
-          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
         </div>
+      ` : (state.signType === "for_sale_sign" || state.signType === "for_sale_square") ? `
+        <div class="fg"><label>大标题</label><input class="inp" value="${state.signHeadline}" onfocus="pushUndo()" oninput="state.signHeadline=this.value; renderActiveStudioCanvas();" /></div>
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
+        </div>
+      ` : `
+        <div class="fg"><label>官方 4 色配色</label>
+          <div class="colorway-pills">
+            ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.signColorway === k ? "active" : ""}" onclick="state.signColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+          </div>
+        </div>
+      `}
+      <div class="fg" style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <div style="font-weight:800;font-size:0.82rem;color:#0f172a;margin-bottom:8px;">🖨️ 印刷落地规格（可直接送印）</div>
+        ${(() => {
+          const ps = PRINT_SPECS[state.signType];
+          if (!ps) return "";
+          return `
+            <div style="font-size:0.78rem;color:#334155;line-height:1.55;margin-bottom:8px;">
+              <div><strong>成品尺寸：</strong>${ps.widthIn}" × ${ps.heightIn}"</div>
+              <div><strong>推荐材质：</strong>${ps.material}</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:#1e293b;cursor:pointer;margin-bottom:10px;">
+              <input type="checkbox" ${state.printBleed ? "checked" : ""} onchange="state.printBleed=this.checked; renderApp();" />
+              <span>导出含 ${ps.bleedIn}" 出血位与裁切线 (Crop Marks)</span>
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" style="flex:1;" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>
+              <button class="btn btn-sm btn-outline" style="flex:1;" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }
@@ -6521,7 +9587,7 @@ function renderMarketingSection() {
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else state.farmingSide='front'; renderApp();">‹ 上一页</button>
               <span style="font-size:0.84rem;color:#475569;">${pageLabel}</span>
               <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else state.farmingSide='back'; renderApp();">下一页 ›</button>
-            ` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`}
+            ` : (state.mktSub === "cards" ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">3.5" × 2" 官方名片 · ${curAgent.name}</span>` : (state.mktSub === "signs" && PRINT_SPECS[state.signType] ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">${PRINT_SPECS[state.signType].widthIn}" × ${PRINT_SPECS[state.signType].heightIn}" 印厂规格 · ${curListing.address}</span>` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`))}
           </div>
           <div class="studio-actions">
             <div class="ctrl-group" style="margin-right:4px;">
@@ -6532,16 +9598,21 @@ function renderMarketingSection() {
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
-            <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming" || state.mktSub === "package") ? `
+              ${state.mktSub === "package" ? `<button class="btn btn-sm btn-primary" onclick="downloadAgentMarketingPackagePDF()">📄 一键导出全套物料包 PDF (${(state.packageSelectedIds || []).length} 页)</button>` : `<button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>`}
+              <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
+            ` : `
+              <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
+              <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 导出高清 PNG</button>
+            `}
           </div>
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
-            <button class="rail-btn ${state.railTab === "edit" ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
-            <button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>
+            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
             <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
-            <button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
           </div>
           <div class="studio-drawer no-print">
             ${renderDrawerContent()}
@@ -7124,10 +10195,61 @@ function renderApp() {
 (async function init() {
   state.logoImg = await loadImage(window.AVISION_LOGO_DATA_URL || "../design_assets/logo/avision_logo_transparent.png");
   state.agents = loadStore(STORAGE_AGENTS_KEY, DEFAULT_AGENTS);
-  const kenny = state.agents.find(a => a.id === 1);
-  if (kenny && !kenny.avatar_data && window.KENNY_AVATAR_DATA_URL) {
-    kenny.avatar_data = window.KENNY_AVATAR_DATA_URL;
-    saveStore(STORAGE_AGENTS_KEY, state.agents);
+  const needOrigSync = !localStorage.getItem("avision_orig_avatar_hd_v4");
+  let agentsUpdated = false;
+  state.agents.forEach(ag => {
+    if (ag.id === 1 && window.KENNY_AVATAR_DATA_URL && (needOrigSync || !ag.avatar_data)) {
+      ag.avatar_data = window.KENNY_AVATAR_DATA_URL;
+      agentsUpdated = true;
+    } else if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name] && (needOrigSync || !ag.avatar_data)) {
+      ag.avatar_data = window.AGENT_AVATARS_DATA[ag.name];
+      agentsUpdated = true;
+    }
+  });
+  if (agentsUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
+  if (needOrigSync) localStorage.setItem("avision_orig_avatar_hd_v4", "1");
+  if (!localStorage.getItem("avision_drive_agents_v2")) {
+    const driveProfiles = {
+      "Aaron Jiang": { title: "Sales Representative", phone: "226-239-0815", email: "aaronj.realtor@gmail.com", instagram: "aaron_b_jiang", wechat: "Aaron_yyxwz" },
+      "Joanne Chen": { title: "Sales Representative", phone: "647-983-6323", email: "joannechen668@gmail.com", instagram: "", wechat: "A6479836323" },
+      "Eddie Lin": { title: "Sales Representative", phone: "416-876-6666", email: "eddiezhaolin@gmail.com", instagram: "eddieinrealty", wechat: "edleddie" },
+      "William Huang": { title: "Sales Representative", phone: "647-963-7968", email: "will.toronto.realtor@gmail.com", instagram: "will.toronto.realtor", wechat: "will13" },
+      "Sylvia Xie": { title: "Sales Representative", phone: "647-973-9212", email: "sylvia.xieyiwei@gmail.com", instagram: "sylviaxie.to", wechat: "xiexiaoweiwei" }
+    };
+    let dUpdated = false;
+    state.agents.forEach(ag => {
+      const p = driveProfiles[ag.name];
+      if (p) {
+        Object.assign(ag, p);
+        dUpdated = true;
+      }
+      if (window.AGENT_AVATARS_DATA && window.AGENT_AVATARS_DATA[ag.name]) {
+        ag.avatar_data = window.AGENT_AVATARS_DATA[ag.name];
+        dUpdated = true;
+      }
+    });
+    if (dUpdated) saveStore(STORAGE_AGENTS_KEY, state.agents);
+    localStorage.setItem("avision_drive_agents_v2", "1");
+  }
+  if (!localStorage.getItem("avision_seed_nicole_v2")) {
+    const nicoleDef = DEFAULT_AGENTS.find(ag => ag.name === "Nicole Wang");
+    if (nicoleDef) {
+      const existing = state.agents.find(ag => ag.name === "Nicole Wang");
+      if (existing) {
+        Object.assign(existing, {
+          title: nicoleDef.title,
+          phone: nicoleDef.phone,
+          email: nicoleDef.email,
+          wechat: nicoleDef.wechat,
+          avatar_data: nicoleDef.avatar_data || existing.avatar_data,
+          qr_data: nicoleDef.qr_data || existing.qr_data
+        });
+      } else {
+        state.agents.push({ ...nicoleDef });
+      }
+      saveStore(STORAGE_AGENTS_KEY, state.agents);
+    }
+    localStorage.setItem("avision_seed_nicole_v2", "1");
   }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
