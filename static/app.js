@@ -10084,7 +10084,7 @@ function renderRecruitmentTab() {
                 ${rPrimary.length > 0 ? `
                   <div class="playbook-thumbs">
                     ${rPrimary.slice(0, 4).map(p => `
-                      <img src="assets/recruitment/${p.file}" alt="${p.title}" title="${p.title}" onclick="openRecruitLightbox('${p.id}')" loading="lazy" />
+                      <img src="assets/recruitment/${p.file}?v=20261216j" alt="${p.title}" title="${p.title}" onclick="openRecruitLightbox('${p.id}')" loading="lazy" />
                     `).join("")}
                   </div>
                 ` : ""}
@@ -10149,7 +10149,7 @@ function renderRecruitmentTab() {
               return `
                 <article class="recruit-poster-card">
                   <div class="rpc-img-wrap" onclick="openRecruitLightbox('${p.id}')">
-                    <img src="assets/recruitment/${p.file}" alt="${p.title}" loading="lazy" />
+                    <img src="assets/recruitment/${p.file}?v=20261216j" alt="${p.title}" loading="lazy" />
                     <div class="rpc-badges">
                       <span class="rpc-lang">${p.lang}</span>
                       ${p.isNewMagazine ? `<span class="rpc-new-mag">✨ 新杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`)}
@@ -10190,7 +10190,7 @@ function renderRecruitmentLightbox() {
       <div class="recruit-modal">
         <button class="recruit-modal-close" onclick="closeRecruitLightbox()">✕</button>
         <div class="recruit-modal-img">
-          <img src="assets/recruitment/${p.file}" alt="${p.title}" />
+          <img src="assets/recruitment/${p.file}?v=20261216j" alt="${p.title}" />
         </div>
         <div class="recruit-modal-info">
           <div class="rmi-tags">
