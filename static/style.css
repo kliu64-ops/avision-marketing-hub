@@ -1739,3 +1739,210 @@ textarea { resize: vertical; min-height: 74px; }
     max-height: 42vh;
   }
 }
+
+/* =====================================================================
+   Deals 交单与档案管理中心 (Deal Desk Hub)
+   ===================================================================== */
+.deals-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.deals-hero {
+  background: linear-gradient(135deg, #112041 0%, #1e3a5f 60%, #0b3b35 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: 0 12px 30px rgba(17, 32, 65, 0.16);
+}
+.deals-hero-main { max-width: 760px; }
+.deals-eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+.deals-hero h2 { font-size: 24px; font-weight: 800; margin: 0 0 8px; color: #ffffff; }
+.deals-hero p { font-size: 14px; line-height: 1.65; color: rgba(255, 255, 255, 0.88); margin: 0; }
+.deals-toolbar {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.deals-search { width: 280px; max-width: 100%; }
+.deals-empty-box {
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 18px;
+  padding: 52px 24px;
+  text-align: center;
+  color: #475569;
+}
+.deals-empty-box h3 { color: #0f172a; font-size: 19px; margin-bottom: 8px; }
+.deals-empty-box p { max-width: 580px; margin: 0 auto; font-size: 14px; line-height: 1.65; }
+.deals-workspace {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .deals-workspace { grid-template-columns: 1fr; }
+}
+.deals-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.deals-list-empty {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 28px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13.5px;
+}
+.deal-list-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 13px 15px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.deal-list-card:hover { border-color: #94a3b8; transform: translateY(-1px); }
+.deal-list-card.active {
+  border-color: #112041;
+  background: #f8fafc;
+  box-shadow: 0 6px 18px rgba(17, 32, 65, 0.08);
+}
+.dlc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.dlc-status {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.dlc-date { font-size: 11.5px; color: #64748b; font-weight: 600; }
+.dlc-addr { font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.35; }
+.dlc-meta { font-size: 12px; color: #475569; display: flex; flex-wrap: wrap; gap: 5px; }
+.dlc-prog-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.dlc-prog-bar { flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.dlc-prog-fill { height: 100%; background: #0b3b35; border-radius: 999px; }
+.dlc-prog-txt { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
+
+.deal-detail-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+}
+.dd-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dd-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.dd-header h3 { font-size: 21px; font-weight: 800; color: #112041; margin: 0 0 8px; }
+.dd-city { font-size: 15px; font-weight: 600; color: #64748b; }
+.dd-sub { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: #334155; }
+.dd-status-ctrl { min-width: 170px; }
+.dd-status-ctrl label { display: block; font-size: 11.5px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+.dd-handoff-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.dd-checklist-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+.dd-cl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-bottom: 10px;
+}
+.dd-cl-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.dd-cl-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.dd-cl-pill.ok { background: #dcfce7; color: #166534; }
+.dd-cl-pill.miss { background: #fee2e2; color: #991b1b; }
+
+.dd-dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dd-dropzone:hover, .dd-dropzone.dragover {
+  border-color: #0b3b35;
+  background: #ecfdf5;
+}
+.dd-dropzone strong { font-size: 14px; color: #112041; }
+.dd-dropzone span { font-size: 12px; color: #64748b; }
+
+.dd-files-section h4 { font-size: 14.5px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+.dd-file-list { display: flex; flex-direction: column; gap: 8px; }
+.dd-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  flex-wrap: wrap;
+}
+.dd-file-info { flex: 1; min-width: 180px; }
+.dd-file-name { font-size: 13px; font-weight: 700; color: #0f172a; word-break: break-all; }
+.dd-file-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
+.dd-file-cat { width: auto; min-width: 210px; max-width: 260px; font-size: 12px; padding: 6px 9px; }
+.dd-file-btns { display: flex; gap: 6px; }
+.dd-notes-section {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 14px;
+}

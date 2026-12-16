@@ -10246,6 +10246,7 @@ function renderApp() {
         <button class="nav-tab ${state.mainTab === "listings" ? "active" : ""}" onclick="switchMainTab('listings')">🏠 官网与房源</button>
         <button class="nav-tab ${state.mainTab === "recruitment" ? "active" : ""}" onclick="switchMainTab('recruitment')">🎯 公司招聘</button>
         <button class="nav-tab ${state.mainTab === "marketing" ? "active" : ""}" onclick="switchMainTab('marketing')">📣 营销与设计</button>
+        <button class="nav-tab ${state.mainTab === "deals" ? "active" : ""}" onclick="switchMainTab('deals')">📁 Deals</button>
         <button class="nav-tab ${state.mainTab === "agents" ? "active" : ""}" onclick="switchMainTab('agents')">👤 经纪 Profile</button>
       </nav>
     </header>
@@ -10253,10 +10254,12 @@ function renderApp() {
       ${state.mainTab === "listings" ? renderListingsHomepage() : ""}
       ${state.mainTab === "recruitment" ? renderRecruitmentTab() : ""}
       ${state.mainTab === "marketing" ? renderMarketingSection() : ""}
+      ${state.mainTab === "deals" ? (window.renderDealsTab ? window.renderDealsTab() : "") : ""}
       ${state.mainTab === "agents" ? renderAgentsTab() : ""}
     </main>
     ${renderListingModal()}
     ${renderRecruitmentLightbox()}
+    ${window.renderNewDealModal ? window.renderNewDealModal() : ""}
   `;
 
   if (state.mainTab === "marketing" && state.mktSub !== "vault" && state.mktSub !== "saved") {
@@ -10325,6 +10328,7 @@ function renderApp() {
   }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
+  if (window.initDealsStore) window.initDealsStore();
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
   if (state.listings[0]) state.selectedListingId = state.listings[0].id;
   renderApp();
