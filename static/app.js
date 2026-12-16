@@ -8160,34 +8160,35 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   }
   ctx.restore();
 
-  // Official Logo
+  // Official Logo (sized by height so square/tall logo never overlaps headline)
   const pkgLogo = getTintedLogo("#ffffff");
   if (pkgLogo) {
-    const lw = 280, lh = (pkgLogo.height / pkgLogo.width) * lw;
-    ctx.drawImage(pkgLogo, 84, 68, lw, lh);
+    const lh = 96;
+    const lw = (pkgLogo.width / pkgLogo.height) * lh;
+    ctx.drawImage(pkgLogo, 84, 52, lw, lh);
   }
 
+  const leftMaxW = 810;
+  ctx.textAlign = "left";
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   ctx.font = "700 22px 'Montserrat', sans-serif";
-  ctx.fillText("AGENT MARKETING PACKAGE BROCHURE", 84, 210);
+  ctx.fillText("AGENT MARKETING PACKAGE BROCHURE", 84, 206, leftMaxW);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 56px 'Montserrat', 'Arial Black', sans-serif";
-  ctx.fillText("BRAND & PRINT", 84, 285);
-  ctx.fillText("COMPLETE KIT", 84, 348);
+  ctx.fillText("BRAND & PRINT", 84, 280, leftMaxW);
+  ctx.fillText("COMPLETE KIT", 84, 344, leftMaxW);
 
   ctx.fillStyle = accent;
-  ctx.fillRect(84, 382, 110, 6);
+  ctx.fillRect(84, 378, 110, 6);
 
-  ctx.fillStyle = "rgba(255,255,255,0.9)";
-  ctx.font = "500 24px 'Montserrat', sans-serif";
-  ctx.fillText(`Prepared Exclusively for ${agent.name}`, 84, 434);
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.font = "400 20px 'Montserrat', sans-serif";
-  ctx.fillText(`${agent.title || "Sales Representative"}  ·  AVISION HOME REALTY INC., Brokerage`, 84, 472);
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  drawFittedText(ctx, `Prepared Exclusively for ${agent.name}`, 84, 430, leftMaxW, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 24, 16);
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  drawFittedText(ctx, `${agent.title || "Sales Representative"}  ·  AVISION HOME REALTY INC., Brokerage`, 84, 470, leftMaxW, (sz) => `400 ${sz}px 'Montserrat', sans-serif`, 20, 14);
 
   // Agent Avatar on top-right
-  const avX = 955, avY = 120, avR = 135;
+  const avX = 945, avY = 125, avR = 132;
   ctx.save();
   ctx.beginPath();
   ctx.arc(avX + avR, avY + avR, avR + 8, 0, Math.PI * 2);
@@ -8214,37 +8215,42 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   ctx.restore();
 
   // Contact Card Strip
-  const cardY = 585;
+  const cardY = 580;
   ctx.fillStyle = "#f8fafc";
-  roundRectPath(ctx, 84, cardY, W - 168, 195, 18);
+  roundRectPath(ctx, 84, cardY, W - 168, 200, 18);
   ctx.fill();
   ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2;
   ctx.stroke();
 
+  const hasQr = !!agent.qr_data;
+  const textAreaRight = hasQr ? (W - 290) : (W - 120);
+  const col1MaxW = hasQr ? 440 : 520;
+  const col2X = 120 + col1MaxW + 30;
+  const col2MaxW = Math.max(220, textAreaRight - col2X);
+
   ctx.fillStyle = primary;
-  ctx.font = "800 32px 'Montserrat', sans-serif";
-  ctx.fillText(agent.name, 120, cardY + 56);
+  drawFittedText(ctx, agent.name, 120, cardY + 54, textAreaRight - 120, (sz) => `800 ${sz}px 'Montserrat', sans-serif`, 32, 20);
   ctx.fillStyle = "#64748b";
-  ctx.font = "600 20px 'Montserrat', sans-serif";
-  ctx.fillText(agent.title || "Sales Representative", 120, cardY + 90);
+  drawFittedText(ctx, agent.title || "Sales Representative", 120, cardY + 88, textAreaRight - 120, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 20, 14);
 
   ctx.fillStyle = "#1e293b";
-  ctx.font = "600 21px 'Montserrat', sans-serif";
-  ctx.fillText(`Tel: ${agent.phone || "-"}`, 120, cardY + 132);
-  ctx.fillText(`Email: ${agent.email || "-"}`, 120, cardY + 166);
+  drawFittedText(ctx, `Tel: ${agent.phone || "-"}`, 120, cardY + 132, col1MaxW, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 20, 14);
+  drawFittedText(ctx, `Email: ${agent.email || "-"}`, 120, cardY + 168, col1MaxW, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 20, 13);
 
-  const col2X = 580;
-  ctx.fillText(`WeChat: ${agent.wechat || "-"}`, col2X, cardY + 132);
-  if (agent.instagram) ctx.fillText(`Instagram: @${agent.instagram}`, col2X, cardY + 166);
+  drawFittedText(ctx, `WeChat: ${agent.wechat || "-"}`, col2X, cardY + 132, col2MaxW, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 20, 14);
+  if (agent.instagram) {
+    drawFittedText(ctx, `Instagram: @${agent.instagram}`, col2X, cardY + 168, col2MaxW, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 20, 13);
+  }
 
   // WeChat QR on right of contact strip if available
   if (agent.qr_data) {
     const qrImg = await loadImage(agent.qr_data);
     if (qrImg) {
       ctx.fillStyle = "#ffffff";
-      roundRectPath(ctx, W - 265, cardY + 18, 156, 156, 10);
+      roundRectPath(ctx, W - 265, cardY + 22, 156, 156, 10);
       ctx.fill();
-      ctx.drawImage(qrImg, W - 257, cardY + 26, 140, 140);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.drawImage(qrImg, W - 257, cardY + 30, 140, 140);
     }
   }
 
@@ -8258,18 +8264,18 @@ async function renderPackageCoverPage(canvas, agent, cw) {
 
   const selected = (state.packageSelectedIds || []).filter(id => id !== "pkg_cover");
   const listItems = PACKAGE_ITEMS.filter(it => selected.includes(it.id));
-  const rowH = 44;
+  const rowH = 48;
   const colW = (W - 196) / 2;
   listItems.slice(0, 22).forEach((it, idx) => {
     const col = Math.floor(idx / 11);
     const row = idx % 11;
     const ix = 84 + col * (colW + 28);
-    const iy = idxY + 56 + row * rowH;
+    const iy = idxY + 60 + row * rowH;
     ctx.fillStyle = primary;
     ctx.beginPath(); ctx.arc(ix + 10, iy - 7, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#1e293b";
-    ctx.font = "600 19px 'Montserrat', sans-serif";
-    ctx.fillText(it.label.replace(/^[^\s]+\s*/, ""), ix + 26, iy);
+    const cleanLbl = it.label.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\s]+/u, "");
+    drawFittedText(ctx, cleanLbl, ix + 26, iy, colW - 34, (sz) => `600 ${sz}px 'Montserrat', sans-serif`, 19, 13);
   });
 
   // Footer
@@ -8282,7 +8288,6 @@ async function renderPackageCoverPage(canvas, agent, cw) {
   ctx.font = "500 17px 'Montserrat', sans-serif";
   ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5  ·  905-531-3388  ·  www.avisionhome.com", 84, H - 30);
 }
-
 async function renderPackagePage(itemId, agent, listing, canvas) {
   const pkgCwKey = state.packageColorway || "blue";
   const cw = COLORWAYS[pkgCwKey] || COLORWAYS.blue;
@@ -8818,7 +8823,7 @@ function renderDrawerContent() {
         </div>
       </div>
       <div class="fg" style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
-        <input type="checkbox" id="pkgBleedChk" ${state.packageBleed ? "checked" : ""} onchange="state.packageBleed=this.checked; renderApp();" />
+        <input type="checkbox" id="pkgBleedChk" style="width:auto;flex-shrink:0;margin:0;" ${state.packageBleed ? "checked" : ""} onchange="state.packageBleed=this.checked; renderApp();" />
         <label for="pkgBleedChk" style="margin:0;font-size:0.78rem;cursor:pointer;">含印厂出血位与裁切线 (Bleed & Crop Marks)</label>
       </div>
       ${cats.map(cat => `
@@ -8831,7 +8836,7 @@ function renderDrawerContent() {
               return `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid ${isPrev ? "#112041" : "#e2e8f0"};background:${isPrev ? "#eff6ff" : "#ffffff"};">
                   <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:0.77rem;font-weight:600;cursor:pointer;flex:1;">
-                    <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePackageItem('${it.id}')" />
+                    <input type="checkbox" style="width:auto;flex-shrink:0;margin:0;" ${checked ? "checked" : ""} onchange="togglePackageItem('${it.id}')" />
                     <span>${it.label}</span>
                   </label>
                   <button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px;font-size:0.7rem;" onclick="state.packagePreviewId='${it.id}'; renderApp();">预览</button>
