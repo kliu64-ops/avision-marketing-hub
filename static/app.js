@@ -64,7 +64,8 @@ const MKT_GROUPS = [
       { id: "ppt", label: "📊 Listing PPT" },
       { id: "brochure", label: "🏡 Open House 册" },
       { id: "farming", label: "📬 Farming 传单" },
-      { id: "report", label: "📈 卖家战报" }
+      { id: "report", label: "📈 卖家战报" },
+      { id: "recruiting", label: "🤝 招募与公司简介" }
     ]
   },
   {
@@ -743,6 +744,13 @@ const state = {
     "presentation_folder"
   ],
   packageProgress: "",
+  recruitTplMode: "flyer",
+  recruitFlyerPage: 1,
+  recruitDeckPage: 1,
+  recruitColorway: "blue",
+  recruitCtaText: "Book A Coffee Chat · 预约 1 对 1 职业沟通",
+  recruitCustomHeadline: "",
+  recruitCustomSub: "",
 
   undoStack: [],
   logoImg: null,
@@ -1689,6 +1697,7 @@ async function renderActiveStudioCanvas() {
   if (state.mktSub === "cards") return renderBusinessCard(canvas, agent);
   if (state.mktSub === "signs") return renderSign(canvas, agent, listing);
   if (state.mktSub === "package") return renderPackagePage(state.packagePreviewId || "pkg_cover", agent, listing, canvas);
+  if (state.mktSub === "recruiting") return renderRecruitingStudio(canvas, agent, cw);
 }
 
 // Emily-Style Template 1: 渐变面板 (Gradient Panel)
@@ -8541,12 +8550,474 @@ function getFilteredListings() {
   });
 }
 
+const RECRUIT_FOCUS_ITEMS = [
+  { tag: "01", title: "100% COMMISSION PLAN", sub: "Flexible Plan · 透明高效分佣结构", desc: "告别隐形月费与复杂阶梯扣点，让每一分业绩最大程度留在自己手中。" },
+  { tag: "02", title: "PROFESSIONAL MARKETING", sub: "In-House Design & Campaign Support", desc: "专属内部设计与营销系统支持，社媒海报、路牌、印刷传单与视频模板一键出图。" },
+  { tag: "03", title: "SUCCESS MENTORING", sub: "Structured Bootcamp · 实战训练营", desc: "系统化新人与进阶训练营，覆盖表格法规、谈判技巧与客户开发全流程。" },
+  { tag: "04", title: "1:1 COACHING", sub: "Tailored Breakthrough Plans", desc: "Broker 1 对 1 制定个人突破计划，针对卡点精准拆解，加速开单与业绩跃迁。" },
+  { tag: "05", title: "PLATINUM PRE-CONSTRUCTION", sub: "First-Release Access Across GTA", desc: "大多伦多各大开发商 Platinum VIP 首批内部拿盘通道，抢占楼花先机。" },
+  { tag: "06", title: "OPEN-HOUSE TRAINING", sub: "Real Hosting Reps & Peer Exchange", desc: "真实 Open House 现场带教与同行复盘，快速积累实战接待与转化经验。" }
+];
+
+const RECRUIT_ACHIEVEMENTS = [
+  { num: "01", title: "STEADY REFERRAL-LED GROWTH IN THE GTA", desc: "立足大多伦多市场，凭借长期口碑与专业交付实现稳健的转介绍增长。" },
+  { num: "02", title: "HANDS-ON DEAL DESK", desc: "从下 Offer 到交房 Closing 全程把关：表格合规审查、关键时间节点提醒与高效审批。" },
+  { num: "03", title: "RESPONSIVE LEADERSHIP", desc: "交易节奏紧迫时，管理团队第一时间响应支持，关键问题不隔夜。" },
+  { num: "04", title: "MARKETING THAT SHIPS", desc: "传单、社媒物料与房源视觉均由内部团队标准化快速交付，让经纪人专注服务客户。" },
+  { num: "05", title: "TRAINING THAT STICKS", desc: "每周基于真实交易的案例诊所（Weekly Clinics），搭配首单 1 对 1 实战护航。" }
+];
+
+const COMPANY_2025_CHAPTERS = [
+  {
+    part: "PART 01",
+    title: "公司简介",
+    enTitle: "COMPANY PROFILE",
+    subtitle: "定位与核心价值：「无缝房地产交易体验」",
+    lead: "在买卖与租赁房产的全流程中消除复杂性与障碍，通过专业支持、技术创新与高效协作，为客户打造流畅、高效且无压力的服务体验。",
+    cards: [
+      { head: "01 经验团队与专属支持", body: "经验丰富的经纪人团队、一对一专属支持与高效跨部门协作，确保交易全程专业可靠。" },
+      { head: "02 个性化匹配与 24/7 响应", body: "结合个性化房产搜索与深度市场分析，提供全天候高效沟通与快速响应。" },
+      { head: "03 数字化透明追踪", body: "通过实时进度跟踪、资源整合与数字化文书处理，减少客户协调负担。" },
+      { head: "04 AI 与 VR 技术赋能", body: "运用 AI 精准匹配房源与 VR 虚拟看房，全面简化交易流程，提升安全与效率。" }
+    ]
+  },
+  {
+    part: "PART 02",
+    title: "服务亮点",
+    enTitle: "SERVICE HIGHLIGHTS",
+    subtitle: "覆盖买方、卖方与交易全周期的标准化交付",
+    lead: "以客户目标为导向，将市场研判、视觉营销与交易合规整合为一套可复制的高标准服务体系。",
+    cards: [
+      { head: "买方服务 · BUYER SERVICES", body: "提供定制房产搜索与精准房源匹配；结合专业市场分析把握投资机遇；全程谈判支持争取最优交易条件。" },
+      { head: "卖方服务 · SELLER SERVICES", body: "精准市场评估定位房产价值；量身打造定制化全媒体营销方案提升曝光；专业 Staging 布置建议助力快速高价成交。" },
+      { head: "交易全程跟踪 · DEAL TRACKING", body: "注重每个交易细节，整合律师、贷款与验房资源，确保从签约到交割无缝衔接、省心省力。" }
+    ]
+  },
+  {
+    part: "PART 03",
+    title: "专业优势",
+    enTitle: "PROFESSIONAL ADVANTAGE",
+    subtitle: "专业团队 · 市场洞察 · 创新技术三轮驱动",
+    lead: "把复杂的房地产交易拆解为数据决策、精准执行与透明沟通，帮客户在多变的市场中把握先机。",
+    cards: [
+      { head: "01 专业团队 · Experienced Team", body: "深谙大多伦多市场动态与 TRREB 交易规范，以客户为中心贯穿服务始终，确保每笔交易顺利落地。" },
+      { head: "02 市场洞察与分析 · Market Insights", body: "依托深度市场数据支持与趋势预测能力，为自住与投资客户提供清晰的决策依据。" },
+      { head: "03 创新与技术 · Tech & Social Media", body: "运用 AI 与社交媒体矩阵优化客户触达，搭建高效透明的内部交易系统，大幅提升服务效率。" }
+    ]
+  },
+  {
+    part: "PART 04",
+    title: "团队发展",
+    enTitle: "TEAM DEVELOPMENT",
+    subtitle: "全面培训 · 职业支持 · 协作共赢的团队文化",
+    lead: "Avision Home 不仅是经纪人的执业平台，更是一所注重实战复盘与长期成长的职业学院。",
+    cards: [
+      { head: "全面培训体系 · Training System", body: "系统化培训覆盖市场趋势分析、AI/数字化工具运用与人脉拓展，帮助新人与资深经纪快速突破。" },
+      { head: "职业发展支持 · Career Coaching", body: "通过成功策略指导与 1 对 1 职业规划，全力助力经纪人提升行业竞争力与业绩上限。" },
+      { head: "团队文化 · Collaborative Culture", body: "倡导团结协作、开放复盘与经验分享，营造共同成长的环境，激发每一位成员的潜力。" }
+    ]
+  },
+  {
+    part: "PART 05",
+    title: "市场表现",
+    enTitle: "MARKET PERFORMANCE",
+    subtitle: "真实成交战绩与客户高口碑双轮印证",
+    lead: "覆盖独立屋、镇屋、高层公寓、楼花及商业租赁，以持续稳定的成交案例赢得 GTA 客户信赖。",
+    cards: [
+      { head: "过往成功案例展示", body: "丰富的买卖与租赁成交记录直观展现团队在定价策略、曝光推广与谈判成交上的专业实力。" },
+      { head: "数据化成果与效率", body: "以清晰的成交数据、市场占有率与周转天数验证营销投入产出，奠定行业标杆口碑。" },
+      { head: "客户满意度与转介绍", body: "高度的客户认可与持续转介绍，源于我们对细节把控、快速响应与客户利益至上的坚持。" }
+    ]
+  },
+  {
+    part: "PART 06",
+    title: "差异化优势",
+    enTitle: "DIFFERENTIATION",
+    subtitle: "技术与人性化结合，超越传统中介的服务标准",
+    lead: "拒绝千篇一律的流水线操作，用高效率系统解放经纪人生产力，把更多时间留给高价值客户服务。",
+    cards: [
+      { head: "创新服务模式 · Seamless Experience", body: "从 VR 虚拟看房、在线电子签署合同到实时交易状态跟踪，每一环都以提升客户体验为核心。" },
+      { head: "高效率交付 · Time-Saving System", body: "内部标准化营销与 Deal Desk 协同，为客户与经纪人节省大量沟通与筹备时间，远超传统模式。" },
+      { head: "量身定制方案 · Tailored Solutions", body: "针对每套物业与每位客户的独特需求制定专属策略，真正实现「服务贴心，交易省心」。" }
+    ]
+  },
+  {
+    part: "PART 07",
+    title: "未来愿景",
+    enTitle: "FUTURE VISION",
+    subtitle: "拓展新版图 · 深耕 AI 地产科技 · 打造顶尖团队",
+    lead: "持续投入技术研发与人才梯队建设，引领大多伦多新一代科技赋能型地产经纪公司的发展方向。",
+    cards: [
+      { head: "01 市场扩展计划", body: "稳步进入更多潜力区域与细分蓝海市场，拓展国际买家与多元化高净值客户群体。" },
+      { head: "02 AI 技术发展方向", body: "持续投资 AI 数据分析、智能房源匹配与自动化营销系统，实现更智能、更精准的房产交易。" },
+      { head: "03 团队成长目标", body: "汇聚更多有志向、重专业的优秀经纪人，打造行业内极具口碑与影响力的顶尖房地产团队。" }
+    ]
+  },
+  {
+    part: "PART 08",
+    title: "总结与号召",
+    enTitle: "JOIN AVISION HOME",
+    subtitle: "携手共创辉煌未来 · 欢迎预约咖啡约谈",
+    lead: "无论您是正在考牌/刚入行的新人，还是寻求系统赋能与更好发展空间的资深经纪，Avision Home 都为您提供坚实平台。",
+    cards: [
+      { head: "我们的承诺 · Our Promise", body: "坚持专业、高效、无缝的服务体验，关注每一个交易细节，让客户在置业与售房全程安心无忧。" },
+      { head: "核心竞争优势 · Why Clients Choose Us", body: "专业能力、创新技术与客户至上的服务理念，确保每位客户获得量身定制的卓越交付。" },
+      { head: "加入我们 · Join Our Team", body: "100% 灵活分佣方案 + 1 对 1 导师辅导 + 内部营销团队 + 白金楼花通道，立即联系我们开启新篇章。" }
+    ]
+  }
+];
+
+async function renderRecruitingStudio(canvas, agent, cw) {
+  const rKey = state.recruitColorway || "blue";
+  const rCw = COLORWAYS[rKey] || COLORWAYS.blue;
+  const isWhite = rKey === "white";
+  const primary = isWhite ? "#112041" : rCw.primary;
+  const secondary = isWhite ? "#475569" : (rCw.secondary || "#64748b");
+  const gold = "#b8964e";
+
+  if (state.recruitTplMode === "deck") {
+    // 16:9 2025 Company Introduction & Recruiting Deck (8 Chapters)
+    const W = 1600, H = 900;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const chIdx = Math.max(0, Math.min(7, (state.recruitDeckPage || 1) - 1));
+    const ch = COMPANY_2025_CHAPTERS[chIdx];
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, W, H);
+
+    // Left Brand Sidebar
+    const sideW = 500;
+    const sGrad = ctx.createLinearGradient(0, 0, sideW, H);
+    sGrad.addColorStop(0, primary);
+    sGrad.addColorStop(1, isWhite ? "#1e3a6e" : "#0b1528");
+    ctx.fillStyle = sGrad;
+    ctx.fillRect(0, 0, sideW, H);
+    drawHalftoneWave(ctx, 0, 620, sideW, 260, "#ffffff", 0.12);
+
+    const logo = getTintedLogo("#ffffff");
+    if (logo) {
+      const lh = 76, lw = (logo.width / logo.height) * lh;
+      ctx.drawImage(logo, 48, 44, lw, lh);
+    }
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = "800 22px 'Montserrat', sans-serif";
+    ctx.fillText(`${ch.part}  ·  ${ch.enTitle}`, 48, 176);
+
+    ctx.fillStyle = "#ffffff";
+    const mainTitle = (state.recruitCustomHeadline || "").trim() || ch.title;
+    drawFittedText(ctx, mainTitle, 48, 250, sideW - 96, sz => `900 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 54, 32);
+
+    ctx.fillStyle = gold;
+    ctx.fillRect(48, 276, 86, 5);
+
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    const subTxt = (state.recruitCustomSub || "").trim() || ch.subtitle;
+    drawWrappedLines(ctx, subTxt, 48, 326, sideW - 96, 32, "600 22px -apple-system, 'PingFang SC', sans-serif");
+
+    ctx.fillStyle = "rgba(226,232,240,0.82)";
+    drawWrappedLines(ctx, ch.lead, 48, 430, sideW - 96, 30, "400 18px -apple-system, 'PingFang SC', sans-serif");
+
+    // Progress dots at bottom-left
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i === chIdx ? "#facc15" : "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.arc(58 + i * 24, H - 56, i === chIdx ? 7 : 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "600 16px 'Montserrat', sans-serif";
+    ctx.fillText(`AVISION HOME 2025  ·  ${chIdx + 1} / 8`, 272, H - 50);
+
+    // Right Content Area
+    const rx = sideW + 52;
+    const rw = W - rx - 52;
+    ctx.fillStyle = primary;
+    ctx.font = "800 24px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText(`迈向卓越的房地产服务  ·  ${ch.part} ${ch.title}`, rx, 76);
+
+    const cards = ch.cards;
+    const cols = cards.length === 4 ? 2 : 1;
+    const gap = 24;
+    const cardW = cols === 2 ? (rw - gap) / 2 : rw;
+    const topY = 112;
+    const areaH = H - topY - 126;
+    const rows = Math.ceil(cards.length / cols);
+    const cardH = (areaH - gap * (rows - 1)) / rows;
+
+    cards.forEach((c, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cx = rx + col * (cardW + gap);
+      const cy = topY + row * (cardH + gap);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(15,23,42,0.06)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 4;
+      roundRectPath(ctx, cx, cy, cardW, cardH, 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = primary;
+      ctx.fillRect(cx + 28, cy + 28, 6, 30);
+      drawFittedText(ctx, c.head, cx + 46, cy + 52, cardW - 76, sz => `800 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 24, 16);
+
+      ctx.fillStyle = "#475569";
+      drawWrappedLines(ctx, c.body, cx + 28, cy + 96, cardW - 56, 32, "500 19px -apple-system, 'PingFang SC', sans-serif");
+    });
+
+    // Bottom Agent & Office Bar
+    const footY = H - 94;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sideW, footY, W - sideW, 94);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(sideW, footY); ctx.lineTo(W, footY); ctx.stroke();
+
+    ctx.fillStyle = primary;
+    ctx.font = "800 20px -apple-system, sans-serif";
+    ctx.fillText(`${agent.name} (${agent.title || "Broker"})  ·  ${agent.phone || OFFICE.tel}`, rx, footY + 38);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "500 16px -apple-system, sans-serif";
+    ctx.fillText(`${OFFICE.company}  ·  ${OFFICE.address}  ·  www.avisionhome.com`, rx, footY + 68);
+    return;
+  }
+
+  // 8.5 x 11" Recruiting Flyer (2 Pages, grounded in Avision 合作模式与支持.pdf)
+  const W = 1275, H = 1650;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const isFront = (state.recruitFlyerPage || 1) === 1;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Top Hero Header
+  const heroH = 385;
+  const hGrad = ctx.createLinearGradient(0, 0, W, heroH);
+  hGrad.addColorStop(0, primary);
+  hGrad.addColorStop(1, isWhite ? "#1e3a6e" : "#0b1528");
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(0, 0, W, heroH);
+  drawHalftoneWave(ctx, W - 460, 40, 440, 300, "#ffffff", 0.10);
+
+  const logo = getTintedLogo("#ffffff");
+  if (logo) {
+    const lh = 84, lw = (logo.width / logo.height) * lh;
+    ctx.drawImage(logo, 72, 46, lw, lh);
+  }
+
+  ctx.fillStyle = "#facc15";
+  ctx.font = "800 21px 'Montserrat', sans-serif";
+  ctx.fillText(isFront ? "GROW WITH THE RIGHT SYSTEM · JOIN AVISION HOME REALTY" : "SYSTEM DESIGNED FOR MOMENTUM · OUR ACHIEVEMENTS", 72, 176);
+
+  ctx.fillStyle = "#ffffff";
+  const heroTitle = (state.recruitCustomHeadline || "").trim() || (isFront ? "MEET YOUR NEW TEAM!" : "WHY AVISION HOME?");
+  drawFittedText(ctx, heroTitle, 72, 246, W - 144, sz => `900 ${sz}px 'Montserrat', 'Arial Black', sans-serif`, 64, 34);
+
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  const heroSub = (state.recruitCustomSub || "").trim() || (isFront
+    ? "Avision Home Realty Inc. isn't simply hiring. We provide a proven growth path, practical tools, and a team culture that treats debriefs as a habit — so your effort turns into predictable results."
+    : "Spend time on clients and closings. Everything else is covered by consistent lead routing, CRM milestones, checklists, templates, and hands-on leadership.");
+  drawWrappedLines(ctx, heroSub, 72, 286, W - 144, 30, "400 20px 'Montserrat', 'PingFang SC', sans-serif");
+
+  if (isFront) {
+    // OUR FOCUS (6-Card Grid)
+    ctx.fillStyle = primary;
+    ctx.font = "900 30px 'Montserrat', sans-serif";
+    ctx.fillText("OUR FOCUS · 六大核心赋能支持", 72, 452);
+    ctx.fillStyle = gold;
+    ctx.fillRect(72, 468, 96, 5);
+
+    const cardW = (W - 144 - 28) / 2;
+    const cardH = 222;
+    RECRUIT_FOCUS_ITEMS.forEach((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const cx = 72 + col * (cardW + 28);
+      const cy = 502 + row * (cardH + 24);
+
+      ctx.save();
+      roundRectPath(ctx, cx, cy, cardW, cardH, 16);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = primary;
+      roundRectPath(ctx, cx + 24, cy + 24, 46, 34, 8);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 17px 'Montserrat', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(item.tag, cx + 47, cy + 47);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = primary;
+      drawFittedText(ctx, item.title, cx + 82, cy + 48, cardW - 104, sz => `900 ${sz}px 'Montserrat', sans-serif`, 22, 14);
+      ctx.fillStyle = gold;
+      drawFittedText(ctx, item.sub, cx + 24, cy + 88, cardW - 48, sz => `700 ${sz}px -apple-system, 'PingFang SC', sans-serif`, 17, 13);
+      ctx.fillStyle = "#334155";
+      drawWrappedLines(ctx, item.desc, cx + 24, cy + 122, cardW - 48, 28, "500 18px -apple-system, 'PingFang SC', sans-serif");
+    });
+  } else {
+    // OUR ACHIEVEMENTS (5 Pillars)
+    ctx.fillStyle = primary;
+    ctx.font = "900 30px 'Montserrat', sans-serif";
+    ctx.fillText("OUR ACHIEVEMENTS · 团队交付与实战支持", 72, 452);
+    ctx.fillStyle = gold;
+    ctx.fillRect(72, 468, 96, 5);
+
+    const rowH = 142;
+    RECRUIT_ACHIEVEMENTS.forEach((item, idx) => {
+      const cy = 502 + idx * (rowH + 18);
+      ctx.save();
+      roundRectPath(ctx, 72, cy, W - 144, rowH, 16);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      ctx.arc(124, cy + rowH / 2, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 20px 'Montserrat', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(item.num, 124, cy + rowH / 2 + 7);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = primary;
+      drawFittedText(ctx, item.title, 174, cy + 54, W - 270, sz => `900 ${sz}px 'Montserrat', sans-serif`, 24, 15);
+      ctx.fillStyle = "#334155";
+      drawWrappedLines(ctx, item.desc, 174, cy + 90, W - 270, 28, "500 19px -apple-system, 'PingFang SC', sans-serif");
+    });
+  }
+
+  // Bottom CTA + Agent Contact Card + Brokerage Footer
+  const ctaY = 1280;
+  ctx.fillStyle = "#f1f5f9";
+  roundRectPath(ctx, 72, ctaY, W - 144, 210, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5; ctx.stroke();
+
+  const avImg = await loadImage(agent.avatar_data || "");
+  if (avImg) {
+    drawPortraitInCircle(ctx, avImg, 168, ctaY + 105, 68, 4, "#ffffff");
+  }
+
+  const tx = avImg ? 264 : 108;
+  const maxCtaW = agent.qr_data ? (W - 280 - tx) : (W - 108 - tx);
+  ctx.fillStyle = primary;
+  drawFittedText(ctx, "READY TO START?  " + (state.recruitCtaText || "Book A Coffee Chat"), tx, ctaY + 56, maxCtaW, sz => `900 ${sz}px 'Montserrat', 'PingFang SC', sans-serif`, 25, 15);
+  ctx.fillStyle = "#1e293b";
+  drawFittedText(ctx, `${agent.name}  ·  ${agent.title || "Broker of Record"}`, tx, ctaY + 102, maxCtaW, sz => `800 ${sz}px 'Montserrat', sans-serif`, 24, 15);
+  ctx.fillStyle = "#475569";
+  drawFittedText(ctx, `Tel: ${agent.phone || OFFICE.tel}   ·   Email: ${agent.email || "info@avisionhome.com"}`, tx, ctaY + 140, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 19, 13);
+  if (agent.wechat) {
+    drawFittedText(ctx, `WeChat: ${agent.wechat}   ·   www.avisionhome.com`, tx, ctaY + 174, maxCtaW, sz => `600 ${sz}px 'Montserrat', sans-serif`, 18, 13);
+  }
+
+  if (agent.qr_data) {
+    const qrImg = await loadImage(agent.qr_data);
+    if (qrImg) {
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, W - 252, ctaY + 25, 156, 156, 10);
+      ctx.fill();
+      ctx.drawImage(qrImg, W - 244, ctaY + 33, 140, 140);
+    }
+  } else {
+    drawQR(ctx, agent.qr_url || "https://www.avisionhome.com", W - 252, ctaY + 25, 156);
+  }
+
+  ctx.fillStyle = primary;
+  ctx.fillRect(0, H - 110, W, 110);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 21px 'Montserrat', sans-serif";
+  ctx.fillText("AVISION HOME REALTY INC., Brokerage", 72, H - 62);
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.font = "500 17px 'Montserrat', sans-serif";
+  ctx.fillText("1A-7100 Warden Ave, Markham, ON L3R 8B5  ·  905-531-3388  ·  www.avisionhome.com", 72, H - 30);
+}
+
+function drawWrappedLines(ctx, text, x, y, maxW, lineH, fontStr) {
+  ctx.font = fontStr;
+  const str = String(text || "");
+  if (!str) return;
+  const tokens = /[\u4e00-\u9fff]/.test(str) ? str.split("") : str.split(/(\s+)/);
+  let line = "";
+  let curY = y;
+  for (const tok of tokens) {
+    const test = line + tok;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line.trimEnd(), x, curY);
+      line = tok.trimStart();
+      curY += lineH;
+    } else {
+      line = test;
+    }
+  }
+  if (line.trim()) ctx.fillText(line.trimEnd(), x, curY);
+}
+
+window.downloadRecruitingPDF = async function () {
+  const agent = getCurrentAgent();
+  const cw = COLORWAYS[state.recruitColorway || "blue"] || COLORWAYS.blue;
+  const isDeck = state.recruitTplMode === "deck";
+  const totalPages = isDeck ? 8 : 2;
+  const widthIn = isDeck ? 16 : 8.5;
+  const heightIn = isDeck ? 9 : 11;
+  const offCanvas = document.createElement("canvas");
+  const pages = [];
+  const prevFlyer = state.recruitFlyerPage;
+  const prevDeck = state.recruitDeckPage;
+
+  try {
+    for (let p = 1; p <= totalPages; p++) {
+      if (isDeck) state.recruitDeckPage = p;
+      else state.recruitFlyerPage = p;
+      await renderRecruitingStudio(offCanvas, agent, cw);
+      const dataUrl = offCanvas.toDataURL("image/jpeg", 0.93);
+      const b64 = dataUrl.split(",")[1];
+      const binStr = atob(b64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let j = 0; j < binStr.length; j++) bytes[j] = binStr.charCodeAt(j);
+      pages.push({ bytes, pxW: offCanvas.width, pxH: offCanvas.height, widthIn, heightIn });
+    }
+  } finally {
+    state.recruitFlyerPage = prevFlyer;
+    state.recruitDeckPage = prevDeck;
+  }
+
+  const blob = buildMultiPagePdfFromJpegs(pages);
+  const url = URL.createObjectURL(blob);
+  const fname = isDeck
+    ? `Avision_2025_Company_Brochure_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`
+    : `Avision_Recruiting_Flyer_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`;
+  const a = document.createElement("a");
+  a.download = fname;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`已生成 ${totalPages} 页 PDF：${fname}`);
+};
+
 function renderDrawerContent() {
   const l = getCurrentListing();
   const a = getCurrentAgent();
   const copy = generateSocialCopy(l, a);
 
-  if ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy")) {
+  if ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package" || state.mktSub === "recruiting") && (state.railTab === "sync" || state.railTab === "copy")) {
     state.railTab = "edit";
   }
   if (state.railTab === "sync") {
@@ -8821,6 +9292,47 @@ function renderDrawerContent() {
         <div class="fg"><label>开放屋访客</label><input class="inp" value="${state.reportVisitors}" oninput="state.reportVisitors=this.value; renderActiveStudioCanvas();" /></div>
       </div>
       <div class="fg"><label>本周反馈总结</label><textarea class="inp" style="min-height:110px;" oninput="state.reportNotes=this.value; renderActiveStudioCanvas();">${state.reportNotes}</textarea></div>
+    `;
+  }
+  if (state.mktSub === "recruiting") {
+    const isDeck = state.recruitTplMode === "deck";
+    return `
+      <div class="drawer-heading">🤝 招募传单 & 2025 公司简介册</div>
+      <div class="fg"><label>模板类型</label>
+        <div class="colorway-pills">
+          <button class="color-pill ${!isDeck ? "active" : ""}" onclick="state.recruitTplMode='flyer'; renderApp();">📄 Recruiting 招募传单 (2页)</button>
+          <button class="color-pill ${isDeck ? "active" : ""}" onclick="state.recruitTplMode='deck'; renderApp();">📘 2025 公司简介册 (8页)</button>
+        </div>
+      </div>
+      <div class="fg"><label>${isDeck ? "章节导航 (8 大章节)" : "正反面切换"}</label>
+        <div class="colorway-pills">
+          ${isDeck ? COMPANY_2025_CHAPTERS.map((ch, idx) => `
+            <button class="color-pill ${(state.recruitDeckPage || 1) === idx + 1 ? "active" : ""}" onclick="state.recruitDeckPage=${idx + 1}; renderApp();">${idx + 1}. ${ch.title}</button>
+          `).join("") : `
+            <button class="color-pill ${(state.recruitFlyerPage || 1) === 1 ? "active" : ""}" onclick="state.recruitFlyerPage=1; renderApp();">正面 · 6大核心支持</button>
+            <button class="color-pill ${(state.recruitFlyerPage || 1) === 2 ? "active" : ""}" onclick="state.recruitFlyerPage=2; renderApp();">背面 · 5大系统保障</button>
+          `}
+        </div>
+      </div>
+      <div class="fg"><label>官方 4 色配色</label>
+        <div class="colorway-pills">
+          ${Object.entries(COLORWAYS).map(([k, v]) => `<button class="color-pill ${state.recruitColorway === k ? "active" : ""}" onclick="state.recruitColorway='${k}'; renderApp();"><span class="swatch" style="background:${v.primary};"></span>${v.name}</button>`).join("")}
+        </div>
+      </div>
+      <div class="fg"><label>自定义主标题（留空用默认）</label>
+        <input class="inp" placeholder="${isDeck ? "当前章节标题" : "MEET YOUR NEW TEAM!"}" value="${state.recruitCustomHeadline || ""}" onfocus="pushUndo()" oninput="state.recruitCustomHeadline=this.value; renderActiveStudioCanvas();" />
+      </div>
+      <div class="fg"><label>自定义副标题 / 引言（留空用默认）</label>
+        <textarea class="inp" rows="2" placeholder="留空使用官方原版文案" onfocus="pushUndo()" oninput="state.recruitCustomSub=this.value; renderActiveStudioCanvas();">${state.recruitCustomSub || ""}</textarea>
+      </div>
+      ${!isDeck ? `
+        <div class="fg"><label>底部约谈号召语 (CTA)</label>
+          <input class="inp" value="${state.recruitCtaText || ""}" onfocus="pushUndo()" oninput="state.recruitCtaText=this.value; renderActiveStudioCanvas();" />
+        </div>
+      ` : ""}
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="downloadRecruitingPDF()">📄 一键导出全套 ${isDeck ? "8" : "2"} 页 PDF</button>
+      </div>
     `;
   }
   if (state.mktSub === "package") {
@@ -9440,11 +9952,12 @@ function renderMarketingSection() {
   const curAgent = getCurrentAgent();
   const curListing = getCurrentListing();
 
-  const hasPaging = state.mktSub === "ppt" || state.mktSub === "brochure" || state.mktSub === "farming";
+  const hasPaging = state.mktSub === "ppt" || state.mktSub === "brochure" || state.mktSub === "farming" || state.mktSub === "recruiting";
   let pageLabel = "";
   if (state.mktSub === "ppt") pageLabel = `第 ${state.pptPage} / 8 页`;
   if (state.mktSub === "brochure") pageLabel = `第 ${state.brochurePage} / 4 页`;
   if (state.mktSub === "farming") pageLabel = state.farmingSide === "front" ? "第 1 / 2 页（正面）" : "第 2 / 2 页（背面）";
+  if (state.mktSub === "recruiting") pageLabel = state.recruitTplMode === "deck" ? `第 ${state.recruitDeckPage} / 8 章` : `第 ${state.recruitFlyerPage} / 2 页`;
 
   return `
     <!-- Two-Tier Emily-Style Navigation -->
@@ -9616,9 +10129,9 @@ function renderMarketingSection() {
           <div class="studio-title">
             <span>${activeSub.label}</span>
             ${hasPaging ? `
-              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else state.farmingSide='front'; renderApp();">‹ 上一页</button>
+              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.max(1,state.pptPage-1); else if(state.mktSub==='brochure') state.brochurePage=Math.max(1,state.brochurePage-1); else if(state.mktSub==='recruiting'){if(state.recruitTplMode==='deck') state.recruitDeckPage=Math.max(1,state.recruitDeckPage-1); else state.recruitFlyerPage=1;} else state.farmingSide='front'; renderApp();">‹ 上一页</button>
               <span style="font-size:0.84rem;color:#475569;">${pageLabel}</span>
-              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else state.farmingSide='back'; renderApp();">下一页 ›</button>
+              <button class="btn btn-sm btn-outline" onclick="if(state.mktSub==='ppt') state.pptPage=Math.min(8,state.pptPage+1); else if(state.mktSub==='brochure') state.brochurePage=Math.min(4,state.brochurePage+1); else if(state.mktSub==='recruiting'){if(state.recruitTplMode==='deck') state.recruitDeckPage=Math.min(8,state.recruitDeckPage+1); else state.recruitFlyerPage=2;} else state.farmingSide='back'; renderApp();">下一页 ›</button>
             ` : (state.mktSub === "cards" ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">3.5" × 2" 官方名片 · ${curAgent.name}</span>` : (state.mktSub === "signs" && PRINT_SPECS[state.signType] ? `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">${PRINT_SPECS[state.signType].widthIn}" × ${PRINT_SPECS[state.signType].heightIn}" 印厂规格 · ${curListing.address}</span>` : `<span style="font-size:0.8rem;color:#64748b;font-weight:600;">当前房源：${curListing.address}</span>`))}
           </div>
           <div class="studio-actions">
@@ -9630,8 +10143,8 @@ function renderMarketingSection() {
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
-            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming" || state.mktSub === "package") ? `
-              ${state.mktSub === "package" ? `<button class="btn btn-sm btn-primary" onclick="downloadAgentMarketingPackagePDF()">📄 一键导出全套物料包 PDF (${(state.packageSelectedIds || []).length} 页)</button>` : `<button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>`}
+            ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming" || state.mktSub === "package" || state.mktSub === "recruiting") ? `
+              ${state.mktSub === "package" ? `<button class="btn btn-sm btn-primary" onclick="downloadAgentMarketingPackagePDF()">📄 一键导出全套物料包 PDF (${(state.packageSelectedIds || []).length} 页)</button>` : (state.mktSub === "recruiting" ? `<button class="btn btn-sm btn-primary" onclick="downloadRecruitingPDF()">📄 导出全套多页 PDF</button>` : `<button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>`)}
               <button class="btn btn-sm btn-primary" onclick="downloadStudioCanvas()">⬇️ 2x 超清 PNG</button>
             ` : `
               <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ 打印 / PDF</button>
@@ -9641,10 +10154,10 @@ function renderMarketingSection() {
         </div>
         <div class="studio-body">
           <div class="icon-rail no-print">
-            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
-            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
+            <button class="rail-btn ${(state.railTab === "edit" || ((state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package" || state.mktSub === "recruiting") && (state.railTab === "sync" || state.railTab === "copy"))) ? "active" : ""}" onclick="state.railTab='edit'; renderApp();"><span class="rico">✏️</span><span>编辑改字</span></button>
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package" || state.mktSub === "recruiting") ? "" : `<button class="rail-btn ${state.railTab === "sync" ? "active" : ""}" onclick="state.railTab='sync'; renderApp();"><span class="rico">🔄</span><span>同步数据</span></button>`}
             <button class="rail-btn ${state.railTab === "style" ? "active" : ""}" onclick="state.railTab='style'; renderApp();"><span class="rico">🎨</span><span>排版风格</span></button>
-            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
+            ${(state.mktSub === "cards" || state.mktSub === "signs" || state.mktSub === "package" || state.mktSub === "recruiting") ? "" : `<button class="rail-btn ${state.railTab === "copy" ? "active" : ""}" onclick="state.railTab='copy'; renderApp();"><span class="rico">✍️</span><span>社媒文案</span></button>`}
           </div>
           <div class="studio-drawer no-print">
             ${renderDrawerContent()}
