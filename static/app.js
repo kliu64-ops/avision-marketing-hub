@@ -9929,6 +9929,48 @@ window.closeRecruitLightbox = function () {
   renderApp();
 };
 
+function copyTextWithFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    });
+  }
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      resolve();
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+window.copyRecruitAdCopy = async function (id) {
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const p = posters.find(x => x.id === id);
+  if (!p || !p.adCopy) return toast("该海报暂无广告文案");
+  try {
+    await copyTextWithFallback(p.adCopy);
+    toast("🔥 爆款广告文案已复制！直接粘贴到小红书 / 朋友圈 / IG 即可发布");
+  } catch (e) {
+    toast("复制失败，请点击「看大图与文案」手动选中复制");
+  }
+};
+
 window.copyRecruitPrompt = async function (id) {
   const posters = window.RECRUITMENT_POSTERS || [];
   const routes = window.RECRUITMENT_ROUTES || [];
@@ -9937,7 +9979,7 @@ window.copyRecruitPrompt = async function (id) {
   const route = routes.find(r => r.id === p.routeId);
   const text = `请参考 Avision Home 招聘海报《${p.title}》（文件：${p.file}）\n- 招募路线：${route ? route.code + ' ' + route.name : p.routeId}\n- 选题方向：${p.topic}（${p.lang}）\n- 视觉风格：${p.style}\n- 原海报核心卖点：${p.hook}\n请帮我延展设计 1–3 张同风格的新招聘海报选题，并配小红书 / Instagram 中英双语文案与行动引导（CTA）。`;
   try {
-    await navigator.clipboard.writeText(text);
+    await copyTextWithFallback(text);
     toast("已复制创作参考指令！直接粘贴发给 AI 即可生成同类型新海报与文案");
   } catch (e) {
     toast("复制失败，请手动查看海报详情中的延展建议");
@@ -9956,7 +9998,7 @@ function renderRecruitmentTab() {
     if (state.recruitPrimaryOnly && !p.isPrimary) return false;
     if (q) {
       const r = routeMap[p.routeId];
-      const hay = `${p.title} ${p.topic} ${p.style} ${p.hook} ${p.copyIdea} ${p.file} ${r ? r.name : ""}`.toLowerCase();
+      const hay = `${p.title} ${p.topic} ${p.style} ${p.hook} ${p.copyIdea} ${p.adCopy || ""} ${p.file} ${r ? r.name : ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -9973,7 +10015,7 @@ function renderRecruitmentTab() {
         <div class="recruit-hero-main">
           <div class="recruit-eyebrow">AVISION HOME · AGENT RECRUITMENT HUB</div>
           <h2>公司招聘海报库 & 6 大经纪招募路线</h2>
-          <p>已去重精选公司现有 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（中文 ${cnCount} 张 / 英文 ${enCount} 张），按目标人群与转化阶段拆分为 <strong>6 条清晰招募路线</strong>，方便团队筛选复用及作为后续同款海报与文案的设计参考。</p>
+          <p>收录 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（含 <strong>6 张全新 AVISION 杂志封面</strong> + 35 张去重精选；中文 ${cnCount} 张 / 英文 ${enCount} 张），按 <strong>6 条招募路线</strong> 分类，<strong>每张均已配好博眼球爆款广告文案，一键复制即可直发广告</strong>。</p>
         </div>
         <div class="recruit-hero-actions">
           <div class="recruit-view-switch">
@@ -10079,7 +10121,7 @@ function renderRecruitmentTab() {
                     <img src="assets/recruitment/${p.file}" alt="${p.title}" loading="lazy" />
                     <div class="rpc-badges">
                       <span class="rpc-lang">${p.lang}</span>
-                      ${!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">主版</span>`}
+                      ${p.isNewMagazine ? `<span class="rpc-new-mag">✨ 新杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`)}
                     </div>
                   </div>
                   <div class="rpc-body">
@@ -10091,8 +10133,8 @@ function renderRecruitmentTab() {
                     <div class="rpc-topic-line">🏷️ ${p.topic} · 🎨 ${p.style}</div>
                     <p class="rpc-hook">${p.hook}</p>
                     <div class="rpc-actions">
-                      <button class="btn btn-outline btn-xs" onclick="openRecruitLightbox('${p.id}')">🔍 看大图与文案思路</button>
-                      <button class="btn btn-primary btn-xs" onclick="copyRecruitPrompt('${p.id}')">✨ 复制同款参考指令</button>
+                      <button class="btn btn-outline btn-xs" onclick="openRecruitLightbox('${p.id}')">🔍 看大图与文案</button>
+                      <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">🔥 复制爆款文案</button>
                     </div>
                   </div>
                 </article>
@@ -10126,6 +10168,15 @@ function renderRecruitmentLightbox() {
             <span class="rmi-file">${p.file.replace('.jpg', '.png')}</span>
           </div>
           <h3>${p.title}</h3>
+          ${p.adCopy ? `
+            <div class="rmi-block rmi-adcopy-block">
+              <div class="rmi-adcopy-head">
+                <div class="rmi-label" style="margin-bottom:0;">🔥 可直接 COPY 发布的爆款广告文案</div>
+                <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">📋 一键复制</button>
+              </div>
+              <pre class="rmi-adcopy-box">${p.adCopy.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
+            </div>
+          ` : ""}
           <div class="rmi-block">
             <div class="rmi-label">🏷️ 招聘方向与视觉风格</div>
             <p>${p.topic} ｜ ${p.style}</p>
@@ -10138,14 +10189,9 @@ function renderRecruitmentLightbox() {
             <div class="rmi-label">✍️ 同类延展与配文建议</div>
             <p>${p.copyIdea}</p>
           </div>
-          ${r.ctaDirection ? `
-            <div class="rmi-block">
-              <div class="rmi-label">📩 推荐行动引导（CTA）</div>
-              <p>${r.ctaDirection}</p>
-            </div>
-          ` : ""}
           <div class="rmi-footer">
-            <button class="btn btn-primary" style="flex:1;" onclick="copyRecruitPrompt('${p.id}')">✨ 复制「同款海报+文案」参考指令</button>
+            <button class="btn btn-primary" style="flex:1.2;" onclick="copyRecruitAdCopy('${p.id}')">🔥 一键复制爆款广告文案</button>
+            <button class="btn btn-outline" onclick="copyRecruitPrompt('${p.id}')">✨ 同款参考指令</button>
             <a class="btn btn-outline" href="assets/recruitment/${p.file}" download="Avision_Recruit_${p.file}">⬇️ 下载此图</a>
           </div>
         </div>

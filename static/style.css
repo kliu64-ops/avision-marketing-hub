@@ -1684,9 +1684,45 @@ textarea { resize: vertical; min-height: 74px; }
   color: #334155;
   line-height: 1.6;
 }
+.rpc-new-mag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+}
+.rmi-adcopy-block {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.rmi-adcopy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rmi-adcopy-box {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #1e293b;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #fef3c7;
+  border-radius: 9px;
+  padding: 11px 13px;
+}
 .rmi-footer {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 8px;
 }
