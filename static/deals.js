@@ -877,17 +877,20 @@
     }
     const dealId = "deal_" + Date.now();
     const savedFiles = [];
+    const uploadPairs = [];
     for (const pf of _draftPendingFiles) {
       const fid = dealId + "_f_" + Math.random().toString(36).slice(2, 8);
       await saveBlobToIDB(fid, pf.file);
-      savedFiles.push({
+      const rec = {
         id: fid,
         name: pf.name,
         size: pf.size,
         type: pf.type,
         category: pf.category,
         uploadedAt: new Date().toISOString()
-      });
+      };
+      savedFiles.push(rec);
+      uploadPairs.push({ rec, blob: pf.file });
     }
 
     const dtype = normalizeDealType(d.dealType);
@@ -922,6 +925,9 @@
     _draftPendingFiles = [];
     toast(`✅ 已建立 Deal：${newDeal.address}（已归档 ${savedFiles.length} 份文件）`);
     renderApp();
+    if (uploadPairs.length && window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      syncDealPairsToGoogleDrive(newDeal, uploadPairs);
+    }
   };
 
   window.addFilesToExistingDeal = async function (dealId, fileList, forcedCatId) {
@@ -936,6 +942,7 @@
     let addedTotal = 0;
     let splitDocsTotal = 0;
     let scannedNotice = false;
+    const uploadPairs = [];
     for (const file of Array.from(fileList)) {
       const res = await processUploadedDealFile(file, deal.dealType, allowSplit, deal.side);
       if (res.splitCount > 1) splitDocsTotal += res.splitCount;
@@ -943,14 +950,16 @@
       for (const item of res.items) {
         const fid = dealId + "_f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         await saveBlobToIDB(fid, item.blob);
-        deal.files.push({
+        const rec = {
           id: fid,
           name: item.name,
           size: item.size,
           type: item.type || "application/octet-stream",
           category: forcedCatId || item.category,
           uploadedAt: new Date().toISOString()
-        });
+        };
+        deal.files.push(rec);
+        uploadPairs.push({ rec, blob: item.blob });
         addedTotal++;
       }
     }
@@ -971,6 +980,9 @@
       toast(`📂 已自动识别并入档 ${addedTotal} 份文件（对应清单已变绿通过 ✅）`);
     }
     renderApp();
+    if (uploadPairs.length && window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      syncDealPairsToGoogleDrive(deal, uploadPairs);
+    }
   };
 
   // Manual page-range PDF splitter (works for both text & scanned image PDFs)
@@ -1062,6 +1074,7 @@
 
     const srcPdf = await window.PDFLib.PDFDocument.load(await blob.arrayBuffer(), { ignoreEncryption: true });
     const baseName = (m.fileName || "Deal").replace(/\.pdf$/i, "").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 24);
+    const uploadPairs = [];
     for (const pt of validParts) {
       const newPdf = await window.PDFLib.PDFDocument.create();
       const copied = await newPdf.copyPages(srcPdf, pt.pages);
@@ -1071,14 +1084,16 @@
       const fid = deal.id + "_f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       await saveBlobToIDB(fid, outBlob);
       const tag = CAT_SHORT_TAG[pt.category] || pt.category;
-      deal.files.push({
+      const rec = {
         id: fid,
         name: `${tag}_p${pt.range.replace(/\s+/g, "")}_${baseName}.pdf`,
         size: outBlob.size,
         type: "application/pdf",
         category: pt.category,
         uploadedAt: new Date().toISOString()
-      });
+      };
+      deal.files.push(rec);
+      uploadPairs.push({ rec, blob: outBlob });
     }
     if (m.removeOriginal) {
       deal.files = deal.files.filter(x => x.id !== m.fileId);
@@ -1090,6 +1105,9 @@
     state.dealSplitModal = null;
     toast(`✂️ 已成功拆分为 ${validParts.length} 份独立 PDF 并变绿通过 ✅！`);
     renderApp();
+    if (uploadPairs.length && window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      syncDealPairsToGoogleDrive(deal, uploadPairs);
+    }
   };
 
   window.triggerDealSlotUpload = function (dealId, catId) {
@@ -1178,6 +1196,54 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
 
+  function getDealDriveSubfolder(deal) {
+    const safeAddr = ((deal && deal.address) || "Deal").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 48);
+    return `Deals交易档案 - ${safeAddr}`;
+  }
+
+  async function syncDealPairsToGoogleDrive(deal, pairs) {
+    if (!window.uploadBlobToGoogleDrive || !pairs || !pairs.length) return 0;
+    const subfolder = getDealDriveSubfolder(deal);
+    let okCount = 0;
+    for (const pair of pairs) {
+      if (!pair.blob) continue;
+      const res = await window.uploadBlobToGoogleDrive(pair.blob, pair.rec.name, subfolder, null, true);
+      if (res && res.ok) {
+        pair.rec.driveUrl = res.url || "";
+        pair.rec.driveSaved = true;
+        okCount++;
+      }
+    }
+    if (okCount > 0) {
+      saveDealsToStore();
+      toast(`☁️ 已自动同步 ${okCount} 份 Deal 文件到 Google Drive「${subfolder}」`);
+      renderApp();
+    }
+    return okCount;
+  }
+
+  window.syncAllDealFilesToGoogleDrive = async function (dealId, btnEl) {
+    const deal = (state.deals || []).find(x => x.id === dealId);
+    if (!deal || !(deal.files || []).length) return toast("该 Deal 还没有上传任何文件");
+    if (!window.isGoogleDriveConfigured || !window.isGoogleDriveConfigured()) {
+      if (window.openGoogleDriveConfigModal) window.openGoogleDriveConfigModal();
+      return toast("请先绑定 Google Drive 网址");
+    }
+    const origText = btnEl ? btnEl.textContent : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "☁️ 同步中..."; }
+    try {
+      const pairs = [];
+      for (const f of deal.files) {
+        const blob = await getBlobFromIDB(f.id);
+        if (blob) pairs.push({ rec: f, blob });
+      }
+      const okCount = await syncDealPairsToGoogleDrive(deal, pairs);
+      if (!okCount) toast("同步失败，请检查网络连接或 Google Drive 绑定设置");
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+    }
+  };
+
   window.downloadDealFile = async function (dealId, fileId) {
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal) return;
@@ -1185,6 +1251,18 @@
     if (!f) return;
     const blob = await getBlobFromIDB(fileId);
     if (!blob) return toast("文件未在当前浏览器缓存中找到");
+    if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      const subfolder = getDealDriveSubfolder(deal);
+      toast(`☁️ 正在存入 Google Drive「${subfolder}」...`);
+      const res = await window.uploadBlobToGoogleDrive(blob, f.name, subfolder, null);
+      if (res && res.ok) {
+        f.driveUrl = res.url || "";
+        f.driveSaved = true;
+        saveDealsToStore();
+        renderApp();
+        return;
+      }
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1196,6 +1274,9 @@
   window.downloadAllDealFiles = async function (dealId) {
     const deal = (state.deals || []).find(x => x.id === dealId);
     if (!deal || !(deal.files || []).length) return toast("该 Deal 还没有上传任何文件");
+    if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      return window.syncAllDealFilesToGoogleDrive(dealId, null);
+    }
     const safeAddr = deal.address.replace(/[^\w\u4e00-\u9fa5-]+/g, "_");
     let count = 0;
     for (const f of deal.files) {
@@ -1480,7 +1561,7 @@
         <div class="dd-handoff-bar">
           <button class="btn btn-primary" onclick="openDealDeptMailto('${deal.id}')">📧 发邮件交给 Deal Dept</button>
           <button class="btn btn-navy" onclick="copyDealDeptEmail('${deal.id}')">📋 复制交单汇总正文</button>
-          <button class="btn btn-outline" onclick="downloadAllDealFiles('${deal.id}')">⬇️ 打包下载全部附件 (${(deal.files || []).length})</button>
+          <button class="btn btn-outline" onclick="syncAllDealFilesToGoogleDrive('${deal.id}', this)">☁️ 全部存到 Drive (${(deal.files || []).length})</button>
           <button class="btn btn-outline" onclick="printDealCoverSheet('${deal.id}')">🖨️ 交单封面表 PDF</button>
           <button class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="deleteDeal('${deal.id}')">🗑️ 删除</button>
         </div>
@@ -1541,7 +1622,7 @@
                 return `
                 <div class="dd-file-row">
                   <div class="dd-file-info">
-                    <div class="dd-file-name" title="${escHtml(f.name)}">✅ ${escHtml(f.name)}</div>
+                    <div class="dd-file-name" title="${escHtml(f.name)}">✅ ${escHtml(f.name)}${f.driveSaved ? ' <span style="color:#0f766e;font-size:11px;font-weight:700;">☁️ Drive</span>' : ''}</div>
                     <div class="dd-file-meta">${formatFileSize(f.size)} · ${new Date(f.uploadedAt).toLocaleString()}</div>
                   </div>
                   <select class="dd-file-cat" onchange="updateDealFileCategory('${deal.id}', '${f.id}', this.value)">
@@ -1551,7 +1632,7 @@
                   <div class="dd-file-btns">
                     ${isPdfFile ? `<button class="btn btn-outline btn-sm" title="按页码手动拆分此 PDF" onclick="openSplitPdfModal('${deal.id}', '${f.id}')">✂️ 拆分</button>` : ""}
                     <button class="btn btn-outline btn-sm" onclick="previewDealFile('${f.id}')">👁️ 预览</button>
-                    <button class="btn btn-outline btn-sm" onclick="downloadDealFile('${deal.id}', '${f.id}')">⬇️</button>
+                    <button class="btn btn-outline btn-sm" title="保存到 Google Drive" onclick="downloadDealFile('${deal.id}', '${f.id}')">☁️</button>
                     <button class="btn btn-danger btn-sm" onclick="removeFileFromDeal('${deal.id}', '${f.id}')">✕</button>
                   </div>
                 </div>

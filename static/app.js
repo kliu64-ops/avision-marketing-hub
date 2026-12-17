@@ -1626,26 +1626,31 @@ window.exportSocialVideo5s = function () {
     if (e.data && e.data.size > 0) chunks.push(e.data);
   };
 
-  recorder.onstop = () => {
+  recorder.onstop = async () => {
     state.socialAnimRecording = false;
     const exportBtn = document.getElementById("animExportBtn");
-    if (exportBtn) {
-      exportBtn.disabled = false;
-      exportBtn.textContent = "🎬 导出 5 秒视频";
-    }
     try {
       stream.getTracks().forEach(t => t.stop());
     } catch (e) {}
     if (!chunks.length) {
+      if (exportBtn) { exportBtn.disabled = false; exportBtn.textContent = "🎬 导出 5 秒视频"; }
       return toast("视频录制未生成数据，请重试");
     }
     const finalMime = recorder.mimeType || chosenMime || "video/webm";
     const ext = finalMime.includes("mp4") ? "mp4" : "webm";
     const blob = new Blob(chunks, { type: finalMime });
-    const url = URL.createObjectURL(blob);
     const l = getCurrentListing();
     const safeAddr = (l.address || "design").replace(/[^\w\u4e00-\u9fa5-]+/g, "_");
-    const fname = `Avision_5s_${state.socialAnim}_${safeAddr}.${ext}`;
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const fname = `Avision_5s_${state.socialAnim}_${safeAddr}_${stamp}.${ext}`;
+    if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      if (exportBtn) { exportBtn.disabled = true; exportBtn.textContent = "☁️ 正在存入 Drive..."; }
+      const uploaded = await window.uploadBlobToGoogleDrive(blob, fname, "5秒动效视频", null);
+      if (exportBtn) { exportBtn.disabled = false; exportBtn.textContent = "🎬 导出 5 秒视频"; }
+      if (uploaded) return;
+    }
+    if (exportBtn) { exportBtn.disabled = false; exportBtn.textContent = "🎬 导出 5 秒视频"; }
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = fname;
@@ -8249,7 +8254,7 @@ function buildPdfFromJpeg(jpegBytes, pxW, pxH, widthIn, heightIn) {
   return new Blob(chunks, { type: "application/pdf" });
 }
 
-window.downloadPrintPDF = function () {
+window.downloadPrintPDF = async function () {
   const canvas = document.getElementById("studioCanvas");
   if (!canvas) return;
   const spec = getActivePrintSpec();
@@ -8264,9 +8269,15 @@ window.downloadPrintPDF = function () {
   for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
 
   const blob = buildPdfFromJpeg(bytes, ready.canvas.width, ready.canvas.height, ready.widthIn, ready.heightIn);
-  const url = URL.createObjectURL(blob);
   const tag = state.mktSub === "cards" ? `Card_${(agent.name || "Agent").replace(/\s+/g, "_")}` : `${state.signType}_${(l.address || "design").replace(/\s+/g, "_")}`;
-  const fname = `Avision_Print_${tag}${useBleed ? "_Bleed" : ""}.pdf`;
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const fname = `Avision_Print_${tag}${useBleed ? "_Bleed" : ""}_${stamp}.pdf`;
+  if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+    toast("☁️ 正在将印厂 PDF 存入 Google Drive...");
+    const uploaded = await window.uploadBlobToGoogleDrive(blob, fname, "印厂PDF物料", null);
+    if (uploaded) return;
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.download = fname;
   a.href = url;
@@ -8279,7 +8290,7 @@ window.downloadPrintPDF = function () {
   }
 };
 
-window.downloadStudioCanvas = function () {
+window.downloadStudioCanvas = async function () {
   const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
@@ -8287,10 +8298,24 @@ window.downloadStudioCanvas = function () {
   const ext = (state.mktSub === "posters" && state.socialExportFormat === "jpg") ? "jpg" : "png";
   const mime = ext === "jpg" ? "image/jpeg" : "image/png";
   const outCanvas = spec ? buildPrintReadyCanvas(canvas, spec, false).canvas : canvas;
-  const fname = `Avision_${state.mktSub}_${(l.address || "design").replace(/\s+/g, "_")}.${ext}`;
+  const subfolder = window.getStudioSubfolderName ? window.getStudioSubfolderName() : "其他海报";
+  const safeAddr = (l && l.address ? l.address : "design").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 40);
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const fname = `Avision_${subfolder}_${safeAddr}_${stamp}.${ext}`;
+  let dataUrl;
+  try {
+    dataUrl = outCanvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
+  } catch (e) {
+    return toast("当前图片受跨域限制，请先使用本地上传图片后再导出");
+  }
+  if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+    toast(`☁️ 正在存入 Google Drive「${subfolder}」...`);
+    const uploaded = await window.uploadDataUrlToGoogleDrive(dataUrl, fname, subfolder, null, mime);
+    if (uploaded) return;
+  }
   const a = document.createElement("a");
   a.download = fname;
-  a.href = outCanvas.toDataURL(mime, ext === "jpg" ? 0.94 : 1.0);
+  a.href = dataUrl;
   a.click();
   toast(`已导出${spec ? " 2x 超清 " : "高清 "}${ext.toUpperCase()}：` + fname);
 };
@@ -8661,15 +8686,24 @@ window.downloadAgentMarketingPackagePDF = async function () {
   }
 
   const blob = buildMultiPagePdfFromJpegs(pages);
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const fname = `Avision_${(agent.name || "Agent").replace(/\s+/g, "_")}_Marketing_Package_${stamp}.pdf`;
+  const progEl = document.getElementById("pkgProgressText");
+  if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+    state.packageProgress = "☁️ 正在上传到 Google Drive「经纪人物料包PDF」...";
+    if (progEl) progEl.textContent = state.packageProgress;
+    const uploaded = await window.uploadBlobToGoogleDrive(blob, fname, "经纪人物料包PDF", null);
+    state.packageProgress = "";
+    if (progEl) progEl.textContent = "";
+    if (uploaded) return;
+  }
   const url = URL.createObjectURL(blob);
-  const fname = `Avision_${(agent.name || "Agent").replace(/\s+/g, "_")}_Marketing_Package.pdf`;
   const a = document.createElement("a");
   a.download = fname;
   a.href = url;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   state.packageProgress = "";
-  const progEl = document.getElementById("pkgProgressText");
   if (progEl) progEl.textContent = "";
   toast(`已生成 ${pages.length} 页经纪人全套物料合集 PDF：${fname}`);
 };
@@ -8684,22 +8718,31 @@ window.copyStudioCanvasToClipboard = async function () {
       return toast("已复制高清图片到剪贴板，可直接粘贴到微信 / 小红书！");
     }
   } catch (e) {}
-  toast("当前浏览器限制直接复制图片，请点击「⬇️ 导出高清」下载使用");
+  toast("当前浏览器限制直接复制图片，请点击「⬇️ 导出高清」保存使用");
 };
 
-window.saveToVaultSnapshots = function () {
-  const canvas = document.getElementById("studioCanvas");
+window.saveToVaultSnapshots = async function () {
+  const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
   if (!canvas) return;
   const l = getCurrentListing();
+  const dataUrl = canvas.toDataURL("image/png", 0.9);
+  const subfolder = window.getStudioSubfolderName ? window.getStudioSubfolderName() : "已存素材归档";
+  const safeAddr = (l && l.address ? l.address : "Avision").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 40);
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const item = {
     id: Date.now(),
-    title: `${l.address} · ${state.mktSub}`,
+    title: `${l.address} · ${subfolder}`,
     date: new Date().toLocaleString(),
-    dataUrl: canvas.toDataURL("image/png", 0.9)
+    dataUrl
   };
   state.savedAssets.unshift(item);
   saveStore(STORAGE_SAVED_KEY, state.savedAssets);
-  toast("已保存到「📁 已存素材」！");
+  if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+    toast(`☁️ 正在同步到 Google Drive「${subfolder}」...`);
+    await window.uploadDataUrlToGoogleDrive(dataUrl, `Avision_${subfolder}_${safeAddr}_${stamp}.png`, subfolder, null, "image/png");
+  } else {
+    toast("已保存到「📁 已存素材」！");
+  }
 };
 
 window.deleteSavedSnapshot = function (id) {
@@ -8768,37 +8811,85 @@ window.saveGoogleDriveWebhookUrl = function () {
   toast(val ? "已绑定 Google Drive 云端海报库！现在可以直接一键保存" : "已清除 Google Drive 绑定网址");
 };
 
-async function uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl) {
+window.isGoogleDriveConfigured = function () {
+  return Boolean(window.getGoogleDriveWebhookUrl());
+};
+
+window.getStudioSubfolderName = function (mktSubOverride) {
+  const key = mktSubOverride || state.mktSub;
+  const subMap = {
+    posters: "房源社媒海报",
+    weekly: "周选合集",
+    holiday: "节日与干货",
+    precon: "楼花推广",
+    ppt: "Listing_PPT",
+    brochure: "Open_House画册",
+    farming: "Farming传单",
+    report: "卖家战报",
+    cards: "个人名片",
+    signs: "路牌与现场物料",
+    package: "经纪人物料包PDF",
+    recruiting: "招募与公司简介"
+  };
+  return subMap[key] || "其他生成物料";
+};
+
+async function uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl, mimeTypeOverride, silent) {
   const webhook = window.getGoogleDriveWebhookUrl();
   if (!webhook) {
-    window.openGoogleDriveConfigModal();
-    toast("请先粘贴 Google Apps Script 网址完成一次性绑定");
+    if (!silent) {
+      window.openGoogleDriveConfigModal();
+      toast("请先粘贴 Google Apps Script 网址完成一次性绑定");
+    }
     return false;
   }
   const origText = btnEl ? btnEl.textContent : "";
   if (btnEl) { btnEl.disabled = true; btnEl.textContent = "☁️ 上传中..."; }
   try {
-    const base64 = String(dataUrl || "").replace(/^data:[^;]+;base64,/, "");
+    const str = String(dataUrl || "");
+    const mimeMatch = str.match(/^data:([^;]+);base64,/i);
+    const mimeType = mimeTypeOverride || (mimeMatch ? mimeMatch[1] : "image/png");
+    const base64 = str.replace(/^data:[^;]+;base64,/i, "");
     const res = await fetch(webhook, {
       method: "POST",
       mode: "cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ fileName, mimeType: "image/png", subfolder, base64 })
+      body: JSON.stringify({ fileName, mimeType, subfolder, base64 })
     });
     const data = await res.json();
     if (data && data.ok) {
-      toast(`☁️ 已保存到 Google Drive：${data.fileName || fileName}`);
+      if (!silent) toast(`☁️ 已直接存到 Google Drive「${subfolder}」：${data.fileName || fileName}`);
       return data;
     }
-    toast("上传失败：" + ((data && data.error) || "请检查 Apps Script 部署权限是否设为「所有人」"));
+    if (!silent) toast("上传失败：" + ((data && data.error) || "请检查 Apps Script 部署权限是否设为「所有人」"));
     return false;
   } catch (err) {
-    toast("连接 Google Drive 失败，请检查网址或重新部署 Apps Script");
+    if (!silent) toast("连接 Google Drive 失败，请检查网址或网络后重试");
     return false;
   } finally {
     if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
   }
 }
+window.uploadDataUrlToGoogleDrive = uploadDataUrlToGoogleDrive;
+
+window.uploadBlobToGoogleDrive = function (blob, fileName, subfolder, btnEl, silent) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const res = await uploadDataUrlToGoogleDrive(
+        reader.result,
+        fileName,
+        subfolder,
+        btnEl,
+        (blob && blob.type) || "application/octet-stream",
+        silent
+      );
+      resolve(res);
+    };
+    reader.onerror = () => resolve(false);
+    reader.readAsDataURL(blob);
+  });
+};
 
 window.saveStudioCanvasToGoogleDrive = async function (btnEl) {
   const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
@@ -8806,12 +8897,7 @@ window.saveStudioCanvasToGoogleDrive = async function (btnEl) {
   const l = getCurrentListing();
   const safeAddr = (l && l.address ? l.address : "Avision").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 40);
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const subMap = {
-    posters: "房源社媒海报", weekly: "周选合集", holiday: "节日与干货", precon: "楼花推广",
-    ppt: "Listing_PPT", brochure: "Open_House画册", farming: "Farming传单", report: "卖家战报",
-    cards: "个人名片", signs: "路牌与现场物料", package: "经纪人物料包"
-  };
-  const subfolder = subMap[state.mktSub] || "其他海报";
+  const subfolder = window.getStudioSubfolderName();
   const fileName = `Avision_${subfolder}_${safeAddr}_${stamp}.png`;
   let dataUrl;
   try {
@@ -8819,14 +8905,14 @@ window.saveStudioCanvasToGoogleDrive = async function (btnEl) {
   } catch (e) {
     return toast("当前房源图受跨域限制，请先点击左侧「上传」使用本地图片后再存到 Drive");
   }
-  await uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl);
+  await uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl, "image/png");
 };
 
 window.uploadSavedSnapshotToGoogleDrive = async function (id, btnEl) {
   const s = state.savedAssets.find(x => x.id === Number(id));
   if (!s) return;
   const safeTitle = (s.title || "Snapshot").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 50);
-  await uploadDataUrlToGoogleDrive(s.dataUrl, `Avision_${safeTitle}.png`, "已存素材归档", btnEl);
+  await uploadDataUrlToGoogleDrive(s.dataUrl, `Avision_${safeTitle}.png`, "已存素材归档", btnEl, "image/png");
 };
 
 function generateSocialCopy(listing, agent) {
@@ -9338,10 +9424,16 @@ window.downloadRecruitingPDF = async function () {
   }
 
   const blob = buildMultiPagePdfFromJpegs(pages);
-  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const fname = isDeck
-    ? `Avision_2027_Company_Brochure_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`
-    : `Avision_Recruiting_Flyer_${(agent.name || "Team").replace(/\s+/g, "_")}.pdf`;
+    ? `Avision_2027_Company_Brochure_${(agent.name || "Team").replace(/\s+/g, "_")}_${stamp}.pdf`
+    : `Avision_Recruiting_Flyer_${(agent.name || "Team").replace(/\s+/g, "_")}_${stamp}.pdf`;
+  if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+    toast("☁️ 正在将招聘画册 PDF 存入 Google Drive「招募与公司简介」...");
+    const uploaded = await window.uploadBlobToGoogleDrive(blob, fname, "招募与公司简介", null);
+    if (uploaded) return;
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.download = fname;
   a.href = url;
