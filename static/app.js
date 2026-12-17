@@ -8708,6 +8708,127 @@ window.deleteSavedSnapshot = function (id) {
   renderApp();
 };
 
+// =====================================================================
+// GOOGLE DRIVE CLOUD SAVE BRIDGE (ZERO LOCAL DISK USAGE)
+// =====================================================================
+const GDRIVE_POSTER_FOLDER_URL = "https://drive.google.com/drive/folders/1mL2n_M00zTb8Kips-0VYO6isTpkGNfur";
+const STORAGE_GDRIVE_WEBHOOK_KEY = "avision_gdrive_webhook_url_v1";
+const DEFAULT_GDRIVE_WEBHOOK_URL = "";
+
+window.getGoogleDriveWebhookUrl = function () {
+  try {
+    const v = (localStorage.getItem(STORAGE_GDRIVE_WEBHOOK_KEY) || "").trim();
+    return v || DEFAULT_GDRIVE_WEBHOOK_URL;
+  } catch (e) {
+    return DEFAULT_GDRIVE_WEBHOOK_URL;
+  }
+};
+
+window.openGoogleDriveConfigModal = function () {
+  const existing = document.getElementById("gdriveConfigModal");
+  if (existing) existing.remove();
+  const curUrl = window.getGoogleDriveWebhookUrl();
+  const wrap = document.createElement("div");
+  wrap.id = "gdriveConfigModal";
+  wrap.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:16px;";
+  wrap.innerHTML = `
+    <div style="background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,0.3);font-family:-apple-system,'PingFang SC',sans-serif;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1.1rem;color:#0f172a;">☁️ Google Drive 云端海报库设置</h3>
+        <button onclick="document.getElementById('gdriveConfigModal').remove()" style="border:none;background:none;font-size:1.2rem;cursor:pointer;color:#64748b;">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:#475569;line-height:1.55;">
+        绑定你的 Google Apps Script 接收网址后，系统内所有生成的海报、画册、名片都将<b>直接上传到 Google Drive</b>（不占电脑空间），并按模块自动分文件夹归档。
+      </p>
+      <div style="margin-bottom:14px;">
+        <label style="display:block;font-size:0.8rem;font-weight:700;color:#1e293b;margin-bottom:6px;">Google Apps Script Web App URL</label>
+        <input id="gdriveWebhookInput" type="url" value="${curUrl.replace(/"/g, '&quot;')}" placeholder="粘贴部署后生成的 Web App 网址" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.88rem;" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <a href="${GDRIVE_POSTER_FOLDER_URL}" target="_blank" rel="noopener" style="font-size:0.84rem;color:#2563eb;font-weight:600;text-decoration:none;">📂 打开 Google Drive 海报库 ↗</a>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('gdriveConfigModal').remove()">取消</button>
+          <button class="btn btn-sm btn-primary" onclick="window.saveGoogleDriveWebhookUrl()">保存并启用</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+};
+
+window.saveGoogleDriveWebhookUrl = function () {
+  const inp = document.getElementById("gdriveWebhookInput");
+  const val = (inp ? inp.value : "").trim();
+  if (val && !val.startsWith("https://")) {
+    return toast("请粘贴有效的 https:// Web App 网址");
+  }
+  try { localStorage.setItem(STORAGE_GDRIVE_WEBHOOK_KEY, val); } catch (e) {}
+  const modal = document.getElementById("gdriveConfigModal");
+  if (modal) modal.remove();
+  toast(val ? "已绑定 Google Drive 云端海报库！现在可以直接一键保存" : "已清除 Google Drive 绑定网址");
+};
+
+async function uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl) {
+  const webhook = window.getGoogleDriveWebhookUrl();
+  if (!webhook) {
+    window.openGoogleDriveConfigModal();
+    toast("请先粘贴 Google Apps Script 网址完成一次性绑定");
+    return false;
+  }
+  const origText = btnEl ? btnEl.textContent : "";
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = "☁️ 上传中..."; }
+  try {
+    const base64 = String(dataUrl || "").replace(/^data:[^;]+;base64,/, "");
+    const res = await fetch(webhook, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ fileName, mimeType: "image/png", subfolder, base64 })
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      toast(`☁️ 已保存到 Google Drive：${data.fileName || fileName}`);
+      return data;
+    }
+    toast("上传失败：" + ((data && data.error) || "请检查 Apps Script 部署权限是否设为「所有人」"));
+    return false;
+  } catch (err) {
+    toast("连接 Google Drive 失败，请检查网址或重新部署 Apps Script");
+    return false;
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+  }
+}
+
+window.saveStudioCanvasToGoogleDrive = async function (btnEl) {
+  const canvas = (state.mktSub === "posters" && _socialAnim.baseCanvas) ? _socialAnim.baseCanvas : document.getElementById("studioCanvas");
+  if (!canvas) return toast("当前没有可保存的海报画布");
+  const l = getCurrentListing();
+  const safeAddr = (l && l.address ? l.address : "Avision").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 40);
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const subMap = {
+    posters: "房源社媒海报", weekly: "周选合集", holiday: "节日与干货", precon: "楼花推广",
+    ppt: "Listing_PPT", brochure: "Open_House画册", farming: "Farming传单", report: "卖家战报",
+    cards: "个人名片", signs: "路牌与现场物料", package: "经纪人物料包"
+  };
+  const subfolder = subMap[state.mktSub] || "其他海报";
+  const fileName = `Avision_${subfolder}_${safeAddr}_${stamp}.png`;
+  let dataUrl;
+  try {
+    dataUrl = canvas.toDataURL("image/png", 1.0);
+  } catch (e) {
+    return toast("当前房源图受跨域限制，请先点击左侧「上传」使用本地图片后再存到 Drive");
+  }
+  await uploadDataUrlToGoogleDrive(dataUrl, fileName, subfolder, btnEl);
+};
+
+window.uploadSavedSnapshotToGoogleDrive = async function (id, btnEl) {
+  const s = state.savedAssets.find(x => x.id === Number(id));
+  if (!s) return;
+  const safeTitle = (s.title || "Snapshot").replace(/[^\w\u4e00-\u9fa5-]+/g, "_").slice(0, 50);
+  await uploadDataUrlToGoogleDrive(s.dataUrl, `Avision_${safeTitle}.png`, "已存素材归档", btnEl);
+};
+
 function generateSocialCopy(listing, agent) {
   const pts = (listing.highlights || "").split("\n").filter(Boolean).map(s => "✅ " + s).join("\n");
   const stZh = formatStatusForLang(listing.status, "zh");
@@ -10235,8 +10356,14 @@ function renderMarketingSection() {
       </div>
     ` : isSaved ? `
       <div class="card">
-        <h2>📁 已存营销素材快照（${state.savedAssets.length}）</h2>
-        ${state.savedAssets.length === 0 ? `<p style="color:#64748b;font-size:0.88rem;">暂无保存的素材。在任意设计工坊点击右上角「💾 存到素材库」即可保存到这里。</p>` : `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;">📁 已存营销素材快照（${state.savedAssets.length}）</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm btn-primary" href="${GDRIVE_POSTER_FOLDER_URL}" target="_blank" rel="noopener">☁️ 打开 Google Drive 海报库 ↗</a>
+            <button class="btn btn-sm btn-outline" onclick="openGoogleDriveConfigModal()">⚙️ 设置 Drive 自动保存</button>
+          </div>
+        </div>
+        ${state.savedAssets.length === 0 ? `<p style="color:#64748b;font-size:0.88rem;">暂无本地缓存素材。在任意设计工坊点击「☁️ 存到 Google Drive」可直接保存到云端（不占电脑空间）。</p>` : `
           <div class="assets-grid">
             ${state.savedAssets.map(s => `
               <div class="asset-card">
@@ -10244,6 +10371,7 @@ function renderMarketingSection() {
                 <div class="meta">
                   <div><div style="font-weight:700;">${s.title}</div><div style="color:#64748b;font-size:0.7rem;">${s.date}</div></div>
                   <div style="display:flex;gap:4px;">
+                    <button class="btn btn-sm btn-primary" onclick="uploadSavedSnapshotToGoogleDrive(${s.id}, this)" title="传到 Google Drive">☁️ Drive</button>
                     <a class="btn btn-sm btn-outline" href="${s.dataUrl}" download="Avision_${s.id}.png">下载</a>
                     <button class="btn btn-sm btn-danger" onclick="deleteSavedSnapshot(${s.id})">删</button>
                   </div>
@@ -10265,6 +10393,8 @@ function renderMarketingSection() {
           </div>
           <div class="studio-banner-actions">
             <button class="btn-banner" onclick="performUndo()">↩️ 撤销</button>
+            <button class="btn-banner" onclick="saveStudioCanvasToGoogleDrive(this)" title="直接上传到 Google Drive 海报库（不占电脑空间）">☁️ 存到 Drive</button>
+            <button class="btn-banner" onclick="openGoogleDriveConfigModal()" title="设置 Google Drive 自动保存网址">⚙️</button>
             <button class="btn-banner" onclick="saveToVaultSnapshots()">💾 存素材</button>
             <button class="btn-banner" onclick="copyStudioCanvasToClipboard()">📋 复制图片</button>
             <button class="btn-banner-gold" onclick="downloadStudioCanvas()">⬇️ 导出 ${(state.socialExportFormat || "png").toUpperCase()}</button>
@@ -10383,6 +10513,7 @@ function renderMarketingSection() {
               </select>
             </div>
             <button class="btn btn-sm btn-outline" onclick="performUndo()">↩️ 撤销</button>
+            <button class="btn btn-sm btn-outline" style="border-color:#2563eb;color:#1d4ed8;font-weight:700;" onclick="saveStudioCanvasToGoogleDrive(this)" title="直接保存到 Google Drive 海报库（不占电脑空间）">☁️ 存到 Google Drive</button>
             <button class="btn btn-sm btn-gold" onclick="saveToVaultSnapshots()">💾 存到素材库</button>
             ${(state.mktSub === "signs" || state.mktSub === "cards" || state.mktSub === "farming" || state.mktSub === "package" || state.mktSub === "recruiting") ? `
               ${state.mktSub === "package" ? `<button class="btn btn-sm btn-primary" onclick="downloadAgentMarketingPackagePDF()">📄 一键导出全套物料包 PDF (${(state.packageSelectedIds || []).length} 页)</button>` : (state.mktSub === "recruiting" ? `<button class="btn btn-sm btn-primary" onclick="downloadRecruitingPDF()">📄 导出全套多页 PDF</button>` : `<button class="btn btn-sm btn-outline" onclick="downloadPrintPDF()">📄 导出印厂 PDF</button>`)}
