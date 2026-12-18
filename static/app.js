@@ -648,7 +648,7 @@ const state = {
 
   // 公司招聘 (Agent Recruitment Hub)
   recruitRoute: "all", // all | route_1 .. route_6
-  recruitLang: "all", // all | 中文 | English
+  recruitLang: "all", // all | xiaohongshu | wechat | instagram
   recruitQuery: "",
   recruitPrimaryOnly: false,
   recruitView: "gallery", // gallery | playbook
@@ -10982,13 +10982,44 @@ window.copyRecruitAdCopy = async function (id) {
   const posters = window.RECRUITMENT_POSTERS || [];
   const p = posters.find(x => x.id === id);
   if (!p || !p.adCopy) return toast("该海报暂无广告文案");
+  const platHint = p.platform === "xiaohongshu" ? "小红书合规文案已复制（已避开敏感词与联系方式）！" : p.platform === "instagram" ? "Instagram 英文文案已复制！" : "微信完整版文案已复制！";
   try {
     await copyTextWithFallback(p.adCopy);
-    toast("🔥 爆款广告文案已复制！直接粘贴到小红书 / 朋友圈 / IG 即可发布");
+    toast("🔥 " + platHint);
   } catch (e) {
     toast("复制失败，请点击「看大图与文案」手动选中复制");
   }
 };
+
+window.saveRecruitPosterToGoogleDrive = async function (id, btnEl) {
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const p = posters.find(x => x.id === id);
+  if (!p) return;
+  const subMap = { xiaohongshu: "小红书招聘海报", wechat: "微信招聘海报", instagram: "Instagram招聘海报" };
+  const subfolder = subMap[p.platform] || "招募与公司简介";
+  try {
+    const res = await fetch(`assets/recruitment/${p.file}?v=20261217a`);
+    const blob = await res.blob();
+    if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
+      const ok = await window.uploadBlobToGoogleDrive(blob, `Avision_${p.platform || 'recruit'}_${p.file}`, subfolder, btnEl);
+      if (ok) return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Avision_${p.platform || 'recruit'}_${p.file}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch (e) {
+    toast("保存失败，请重试");
+  }
+};
+
+function getRecruitPlatformBadge(p) {
+  if (p.platform === "xiaohongshu") return "📕 小红书";
+  if (p.platform === "instagram") return "📸 Instagram";
+  return "💬 微信";
+}
 
 window.copyRouteDesignPrompt = async function (routeId) {
   const routes = window.RECRUITMENT_ROUTES || [];
@@ -11027,19 +11058,19 @@ function renderRecruitmentTab() {
   const q = (state.recruitQuery || "").trim().toLowerCase();
   const filtered = posters.filter(p => {
     if (state.recruitRoute !== "all" && p.routeId !== state.recruitRoute) return false;
-    if (state.recruitLang !== "all" && p.lang !== state.recruitLang) return false;
+    if (state.recruitLang !== "all" && p.platform !== state.recruitLang) return false;
     if (state.recruitPrimaryOnly && !p.isPrimary) return false;
     if (q) {
       const r = routeMap[p.routeId];
-      const hay = `${p.title} ${p.topic} ${p.style} ${p.hook} ${p.copyIdea} ${p.adCopy || ""} ${p.file} ${r ? r.name : ""}`.toLowerCase();
+      const hay = `${p.title} ${p.topic} ${p.style} ${p.hook} ${p.copyIdea} ${p.adCopy || ""} ${p.file} ${p.platformLabel || ""} ${r ? r.name : ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  const primaryCount = posters.filter(p => p.isPrimary).length;
-  const cnCount = posters.filter(p => p.lang === "中文").length;
-  const enCount = posters.filter(p => p.lang === "English").length;
+  const xhsCount = posters.filter(p => p.platform === "xiaohongshu").length;
+  const wcCount = posters.filter(p => p.platform === "wechat").length;
+  const igCount = posters.filter(p => p.platform === "instagram").length;
   const activeRouteObj = state.recruitRoute !== "all" ? routeMap[state.recruitRoute] : null;
 
   return `
@@ -11048,7 +11079,7 @@ function renderRecruitmentTab() {
         <div class="recruit-hero-main">
           <div class="recruit-eyebrow">AVISION HOME · AGENT RECRUITMENT HUB</div>
           <h2>公司招聘海报库 & ${routes.length} 大经纪招募路线</h2>
-          <p>收录 <strong>${posters.length} 张</strong> 独立招聘与专业背书海报（含 <strong>6 张全新 AVISION 杂志封面</strong> + 35 张去重精选；中文 ${cnCount} 张 / 英文 ${enCount} 张），按 <strong>${routes.length} 条招募路线</strong>（覆盖 0–10 年全周期职业规划）分类，<strong>每张均已配好博眼球爆款广告文案，一键复制即可直发广告</strong>。</p>
+          <p>按发布平台独立分流：<strong>📕 小红书合规防限流 ${xhsCount} 张</strong>（已去电话、地址、公司全称与敏感词）｜<strong>💬 微信完整版 ${wcCount} 张</strong>（保留全部原版公司与联系方式）｜<strong>📸 Instagram 英文版 ${igCount} 张</strong>，均配专属平台文案一键复制。</p>
         </div>
         <div class="recruit-hero-actions">
           <div class="recruit-view-switch">
@@ -11138,15 +11169,29 @@ function renderRecruitmentTab() {
 
         <div class="recruit-toolbar">
           <div class="recruit-filter-group">
-            <button class="recruit-chip ${state.recruitLang === "all" ? "active" : ""}" onclick="setRecruitLang('all')">全部语言 (${posters.length})</button>
-            <button class="recruit-chip ${state.recruitLang === "中文" ? "active" : ""}" onclick="setRecruitLang('中文')">中文 (${cnCount})</button>
-            <button class="recruit-chip ${state.recruitLang === "English" ? "active" : ""}" onclick="setRecruitLang('English')">English (${enCount})</button>
+            <button class="recruit-chip ${state.recruitLang === "all" ? "active" : ""}" onclick="setRecruitLang('all')">全部平台 (${posters.length})</button>
+            <button class="recruit-chip ${state.recruitLang === "xiaohongshu" ? "active" : ""}" onclick="setRecruitLang('xiaohongshu')">📕 小红书 · 合规防限流 (${xhsCount})</button>
+            <button class="recruit-chip ${state.recruitLang === "wechat" ? "active" : ""}" onclick="setRecruitLang('wechat')">💬 微信 · 完整版 (${wcCount})</button>
+            <button class="recruit-chip ${state.recruitLang === "instagram" ? "active" : ""}" onclick="setRecruitLang('instagram')">📸 Instagram · English (${igCount})</button>
           </div>
           <div class="recruit-search-box">
             <input type="text" value="${(state.recruitQuery || "").replace(/"/g, "&quot;")}" placeholder="搜索题目、关键词（如 英文、抽成、AI、RECO、新手味）…" oninput="setRecruitQuery(this.value)" />
             <span class="recruit-result-count">显示 ${filtered.length} 张</span>
           </div>
         </div>
+        ${state.recruitLang === "xiaohongshu" ? `
+          <div style="margin:-4px 0 14px;padding:10px 14px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:12.5px;line-height:1.55;">
+            🛡️ <strong>小红书合规防限流专区：</strong>本栏全部 ${xhsCount} 张海报与专属笔记文案均已移除公司地址、电话号码、公司全称、网址及站外引流敏感词（如私信/加微/招募/绝对化用语），可直接发布图文笔记，降低限流与封号风险。
+          </div>
+        ` : state.recruitLang === "wechat" ? `
+          <div style="margin:-4px 0 14px;padding:10px 14px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12.5px;line-height:1.55;">
+            💬 <strong>微信朋友圈 / 公众号完整版专区：</strong>保留全部原版公司名称、万锦办公室地址、联系电话（905-531-3388）及直接转化文案，适合发微信朋友圈、微信群与公众号。
+          </div>
+        ` : state.recruitLang === "instagram" ? `
+          <div style="margin:-4px 0 14px;padding:10px 14px;border-radius:10px;background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:12.5px;line-height:1.55;">
+            📸 <strong>Instagram English Edition:</strong> All ${igCount} English recruitment &amp; value posters with ready-to-paste Instagram captions &amp; GTA hashtags.
+          </div>
+        ` : ""}
 
         ${filtered.length === 0 ? `
           <div class="recruit-empty">
@@ -11159,7 +11204,7 @@ function renderRecruitmentTab() {
                 </ul>
                 <button class="btn btn-primary btn-sm" onclick="copyRouteDesignPrompt('${activeRouteObj.id}')">✨ 一键复制本路线海报创作指令</button>
               </div>
-            ` : `没有找到匹配的招聘海报，试试清空搜索词或切换路线。`}
+            ` : `没有找到匹配的招聘海报，试试清空搜索词或切换平台/路线。`}
           </div>
         ` : `
           <div class="recruit-gallery-grid">
@@ -11168,10 +11213,10 @@ function renderRecruitmentTab() {
               return `
                 <article class="recruit-poster-card">
                   <div class="rpc-img-wrap" onclick="openRecruitLightbox('${p.id}')">
-                    <img src="assets/recruitment/${p.file}?v=20261216k" alt="${p.title}" loading="lazy" />
+                    <img src="assets/recruitment/${p.file}?v=20261217a" alt="${p.title}" loading="lazy" />
                     <div class="rpc-badges">
-                      <span class="rpc-lang">${p.lang}</span>
-                      ${p.isNewMagazine ? `<span class="rpc-new-mag">✨ 新杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`)}
+                      <span class="rpc-lang">${getRecruitPlatformBadge(p)}</span>
+                      ${p.isXhsSafe ? `<span class="rpc-new-mag" style="background:#e11d48;">🛡️ 防限流版</span>` : (p.isNewMagazine ? `<span class="rpc-new-mag">✨ 杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`))}
                     </div>
                   </div>
                   <div class="rpc-body">
@@ -11184,7 +11229,7 @@ function renderRecruitmentTab() {
                     <p class="rpc-hook">${p.hook}</p>
                     <div class="rpc-actions">
                       <button class="btn btn-outline btn-xs" onclick="openRecruitLightbox('${p.id}')">🔍 看大图与文案</button>
-                      <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">🔥 复制爆款文案</button>
+                      <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">🔥 复制${p.platformLabel || ''}文案</button>
                     </div>
                   </div>
                 </article>
@@ -11204,24 +11249,25 @@ function renderRecruitmentLightbox() {
   const p = posters.find(x => x.id === state.recruitLightboxId);
   if (!p) return "";
   const r = routes.find(x => x.id === p.routeId) || {};
+  const copyTitle = p.platform === "xiaohongshu" ? "📕 小红书合规笔记文案（已避开电话/地址/公司名与敏感词）" : p.platform === "instagram" ? "📸 Instagram English Caption" : "💬 微信朋友圈 / 公众号完整版文案";
   return `
     <div class="recruit-modal-backdrop" onclick="if(event.target===this) closeRecruitLightbox()">
       <div class="recruit-modal">
         <button class="recruit-modal-close" onclick="closeRecruitLightbox()">✕</button>
         <div class="recruit-modal-img">
-          <img src="assets/recruitment/${p.file}?v=20261216k" alt="${p.title}" />
+          <img src="assets/recruitment/${p.file}?v=20261217a" alt="${p.title}" />
         </div>
         <div class="recruit-modal-info">
           <div class="rmi-tags">
             <span class="rpc-route-pill" style="color:${r.color || '#0b3b35'};background:${r.bg || '#ecfdf5'};">${r.code || ''} · ${r.name || ''}</span>
-            <span class="rmi-lang">${p.lang}</span>
+            <span class="rmi-lang">${getRecruitPlatformBadge(p)}</span>
             <span class="rmi-file">${p.file.replace('.jpg', '.png')}</span>
           </div>
           <h3>${p.title}</h3>
           ${p.adCopy ? `
             <div class="rmi-block rmi-adcopy-block">
               <div class="rmi-adcopy-head">
-                <div class="rmi-label" style="margin-bottom:0;">🔥 可直接 COPY 发布的爆款广告文案</div>
+                <div class="rmi-label" style="margin-bottom:0;">${copyTitle}</div>
                 <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">📋 一键复制</button>
               </div>
               <pre class="rmi-adcopy-box">${p.adCopy.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
@@ -11236,13 +11282,13 @@ function renderRecruitmentLightbox() {
             <p>${p.hook}</p>
           </div>
           <div class="rmi-block">
-            <div class="rmi-label">✍️ 同类延展与配文建议</div>
+            <div class="rmi-label">✍️ 平台发布说明</div>
             <p>${p.copyIdea}</p>
           </div>
           <div class="rmi-footer">
-            <button class="btn btn-primary" style="flex:1.2;" onclick="copyRecruitAdCopy('${p.id}')">🔥 一键复制爆款广告文案</button>
+            <button class="btn btn-primary" style="flex:1.2;" onclick="copyRecruitAdCopy('${p.id}')">🔥 一键复制${p.platformLabel || ''}文案</button>
+            <button class="btn btn-outline" onclick="saveRecruitPosterToGoogleDrive('${p.id}', this)">☁️ 存到 Drive</button>
             <button class="btn btn-outline" onclick="copyRecruitPrompt('${p.id}')">✨ 同款参考指令</button>
-            <a class="btn btn-outline" href="assets/recruitment/${p.file}" download="Avision_Recruit_${p.file}">⬇️ 下载此图</a>
           </div>
         </div>
       </div>
