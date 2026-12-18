@@ -10998,7 +10998,7 @@ window.saveRecruitPosterToGoogleDrive = async function (id, btnEl) {
   const subMap = { xiaohongshu: "小红书招聘海报", wechat: "微信招聘海报", instagram: "Instagram招聘海报" };
   const subfolder = subMap[p.platform] || "招募与公司简介";
   try {
-    const res = await fetch(`assets/recruitment/${p.file}?v=20261217a`);
+    const res = await fetch(`assets/recruitment/${p.file}?v=20261217b`);
     const blob = await res.blob();
     if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
       const ok = await window.uploadBlobToGoogleDrive(blob, `Avision_${p.platform || 'recruit'}_${p.file}`, subfolder, btnEl);
@@ -11213,7 +11213,7 @@ function renderRecruitmentTab() {
               return `
                 <article class="recruit-poster-card">
                   <div class="rpc-img-wrap" onclick="openRecruitLightbox('${p.id}')">
-                    <img src="assets/recruitment/${p.file}?v=20261217a" alt="${p.title}" loading="lazy" />
+                    <img src="assets/recruitment/${p.file}?v=20261217b" alt="${p.title}" loading="lazy" />
                     <div class="rpc-badges">
                       <span class="rpc-lang">${getRecruitPlatformBadge(p)}</span>
                       ${p.isXhsSafe ? `<span class="rpc-new-mag" style="background:#e11d48;">🛡️ 防限流版</span>` : (p.isNewMagazine ? `<span class="rpc-new-mag">✨ 杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`))}
@@ -11255,7 +11255,7 @@ function renderRecruitmentLightbox() {
       <div class="recruit-modal">
         <button class="recruit-modal-close" onclick="closeRecruitLightbox()">✕</button>
         <div class="recruit-modal-img">
-          <img src="assets/recruitment/${p.file}?v=20261217a" alt="${p.title}" />
+          <img src="assets/recruitment/${p.file}?v=20261217b" alt="${p.title}" />
         </div>
         <div class="recruit-modal-info">
           <div class="rmi-tags">

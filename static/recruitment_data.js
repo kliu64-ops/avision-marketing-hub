@@ -1,4 +1,4 @@
-// AVISION HOME REALTY INC. — 公司招聘海报库（按 小红书合规版 / 微信完整版 / Instagram英文版 独立分流 + 10 大招募路线）
+// AVISION HOME REALTY INC. — 公司招聘海报库（按 小红书合规版 / 微信完整版 / Instagram英文版 独立分流 + 10 大招募路线，全部常青无过期年份）
 window.RECRUITMENT_ROUTES = [
   {
     "id": "route_1",
@@ -124,7 +124,7 @@ window.RECRUITMENT_ROUTES = [
     "futureTopics": [
       "【Listing 卖房提升】如何从买家经纪成功转型，拿下人生第一套高价 Listing？",
       "【Listing 谈判】卖家嫌佣金高、要自己卖？资深 Listing Agent 的 3 句破局话术",
-      "【Pre-Con 房屋预售】2026 多伦多楼花怎么卖？Avision 独家开发商资源与 VVIP 拿盘通道",
+      "【Pre-Con 房屋预售】多伦多楼花怎么卖？Avision 独家开发商资源与 VVIP 拿盘通道",
       "【Property Management 物业管理】淡季照样有稳定现金流！用托管服务锁定长期高净值房东",
       "【1-3年收入结构升级】买卖 + 楼花 + 托管三条腿走路，把年收入拉升一个量级"
     ]
@@ -199,7 +199,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "mag_01",
     "hook": "刚拿牌还在死磕英文、等亲戚介绍？90% 的新人就是这么熬死在第一年的！",
     "copyIdea": "小红书防限流合规版：已去除电话、地址、公司全称及站外引流词，适合直接发图文笔记。",
-    "adCopy": "🚨 刚拿地产牌的你，是不是每天都在刷手机焦虑：英文不够流利、没客源、不知道第一单从哪来？\n\n醒醒吧！2026 年在多伦多做地产，容易踩坑的不是你没经验，而是你“一直准备到退圈”！\n很多新人第一年零成交，根本不是不够努力，而是把时间全浪费在没用的内耗上。\n\n在 成熟团队，我们不画大饼，只给新人一套能落地的【90 天首单破冰路线】：\n🔥 第 1-30 天：不用靠亲戚！手把手教你搭建个人获客名片 + 高转化社媒模板\n🔥 第 31-60 天：Broker 亲自带你跑盘、看房、拆解真实 Offer，把“新手感”彻底扒掉\n🔥 第 61-90 天：AI 营销工具 + 团队全流程托底，让你一个人像一整支团队在战斗！\n\n别再一个人摸黑试错了！第一年选对领路人，少走 3 年弯路！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#多伦多地产经纪 #多伦多考地产牌 #GTA地产新人 #多伦多地产笔记 #多伦多转行 #地产同行交流",
+    "adCopy": "🚨 刚拿地产牌的你，是不是每天都在刷手机焦虑：英文不够流利、没客源、不知道第一单从哪来？\n\n醒醒吧！现在在多伦多做地产，容易踩坑的不是你没经验，而是你“一直准备到退圈”！\n很多新人第一年零成交，根本不是不够努力，而是把时间全浪费在没用的内耗上。\n\n在 成熟团队，我们不画大饼，只给新人一套能落地的【90 天首单破冰路线】：\n🔥 第 1-30 天：不用靠亲戚！手把手教你搭建个人获客名片 + 高转化社媒模板\n🔥 第 31-60 天：Broker 亲自带你跑盘、看房、拆解真实 Offer，把“新手感”彻底扒掉\n🔥 第 61-90 天：AI 营销工具 + 团队全流程托底，让你一个人像一整支团队在战斗！\n\n别再一个人摸黑试错了！第一年选对领路人，少走 3 年弯路！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#多伦多地产经纪 #多伦多考地产牌 #GTA地产新人 #多伦多地产笔记 #多伦多转行 #地产同行交流",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
     "isXhsSafe": true
@@ -223,17 +223,17 @@ window.RECRUITMENT_POSTERS = [
   },
   {
     "id": "xhs_rec_10",
-    "file": "_10.jpg",
-    "title": "【小红书合规版】2026 GTA 这种市场，还值得做地产吗？能做！但别只靠朋友",
+    "file": "xhs_10.jpg",
+    "title": "【小红书合规版】GTA 现在这种市场，还值得做地产吗？能做！但别只靠朋友",
     "routeId": "route_1",
     "topic": "市场行情与获客破局",
     "lang": "中文",
     "style": "数据冲击主视觉版",
     "isPrimary": true,
-    "variantGroup": "market2026_cn",
-    "hook": "6月成交 6,770 套、7月 5,995 套——市场还有生意，但不会平均分给每个经纪。",
+    "variantGroup": "market_now_cn",
+    "hook": "GTA 月均成交 6,000+ 套——市场一直有生意，但不会平均分给每个经纪。",
     "copyIdea": "原图无电话/无地址/无公司名，已重配小红书防限流干货文案，可直接发布。",
-    "adCopy": "🔥 2026 多伦多这种市场，现在入行做地产是“49 年入国军”还是“抄底弯道超车”？！\n\n说句扎心但真的真实的话：\n2026 年的 GTA 地产，**能做！但如果你还想靠“刷脸等亲戚照顾生意”，劝你趁早放弃！**\n\n市场火的时候，闭着眼睛都能卖房，谁都能分一杯羹；\n市场冷静的时候，才是真正**大洗牌**的黄金窗口——\n🚀 那些不专业、靠混日子的经纪正在大批离场\n🚀 剩下的刚需买家卖家，比任何时候都更需要**懂数据、会营销、有系统**的专业顾问！\n\n现在进场，背靠 成熟团队 的 AI 获客系统 + Broker 实战带教，你直接跳过野蛮生长，抢占下一波牛市的头等舱！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#2026多伦多地产 #GTA房市 #多伦多地产经纪 #转行机遇 #多伦多地产笔记",
+    "adCopy": "🔥 多伦多现在这种市场，入行做地产是“49 年入国军”还是“抄底弯道超车”？！\n\n说句扎心但真的真实的话：\n现在的 GTA 地产，**能做！但如果你还想靠“刷脸等亲戚照顾生意”，劝你趁早放弃！**\n\n市场火的时候，闭着眼睛都能卖房，谁都能分一杯羹；\n市场冷静的时候，才是真正**大洗牌**的黄金窗口——\n🚀 那些不专业、靠混日子的经纪正在大批离场\n🚀 剩下的刚需买家卖家，比任何时候都更需要**懂数据、会营销、有系统**的专业顾问！\n\n现在进场，背靠 成熟团队 的 AI 获客系统 + Broker 实战带教，你直接跳过野蛮生长，抢占下一波牛市的头等舱！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#多伦多地产 #GTA房市 #多伦多地产经纪 #转行机遇 #多伦多地产笔记",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
     "isXhsSafe": true
@@ -301,9 +301,9 @@ window.RECRUITMENT_POSTERS = [
     "isPrimary": true,
     "isNewMagazine": true,
     "variantGroup": "mag_03",
-    "hook": "2026 年还在纯手工 P 图写文案？你熬夜 3 小时做出来的传单，我们 AI 系统 3 分钟直接出 13 套大片 + 5 秒动效视频！",
+    "hook": "现在还在纯手工 P 图写文案？你熬夜 3 小时做出来的传单，我们 AI 系统 3 分钟直接出 13 套大片 + 5 秒动效视频！",
     "copyIdea": "小红书防限流合规版：已去除电话、地址、公司全称及站外引流词，适合直接发图文笔记。",
-    "adCopy": "⚡ 太降维打击了！同行还在熬夜抠图、求设计师改第 8 版海报，成熟团队 的经纪喝杯咖啡的功夫，全套豪宅级物料已经发完朋友圈了！\n\n2026 年做多伦多地产，拼的早就不是谁更会熬夜，而是谁手里有【AI 核武器】！\n你是不是也受够了：\n😫 拿到一个新 Listing，光做小红书、IG、朋友圈、Open House 手册就要折腾两天？\n😫 找外包做图贵到肉疼，自己用模板又土到不好意思发？\n\n来看看 成熟团队 经纪每天的开挂日常：\n🚀 自研专属 AI 营销与设计系统：输入 MLS / 房源信息，3 分钟一键生成 13 款高级社媒海报！\n🎬 内置 5 秒短视频动效引擎：静态照片秒变高级动态视频，小红书/IG 完播率直接稳步提升！\n🖨️ 印刷级 4 页 Open House 画册、Farming 传单、路牌、个人名片全套自动排版！\n\n把脏活累活交给 AI 和团队，你只管把精力花在见客户、谈 Offer、收佣金上！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#AI地产营销 #多伦多地产经纪 #地产经纪工具 #多伦多地产笔记 #效率神器 #GTA地产团队",
+    "adCopy": "⚡ 太降维打击了！同行还在熬夜抠图、求设计师改第 8 版海报，成熟团队 的经纪喝杯咖啡的功夫，全套豪宅级物料已经发完朋友圈了！\n\n现在做多伦多地产，拼的早就不是谁更会熬夜，而是谁手里有【AI 核武器】！\n你是不是也受够了：\n😫 拿到一个新 Listing，光做小红书、IG、朋友圈、Open House 手册就要折腾两天？\n😫 找外包做图贵到肉疼，自己用模板又土到不好意思发？\n\n来看看 成熟团队 经纪每天的开挂日常：\n🚀 自研专属 AI 营销与设计系统：输入 MLS / 房源信息，3 分钟一键生成 13 款高级社媒海报！\n🎬 内置 5 秒短视频动效引擎：静态照片秒变高级动态视频，小红书/IG 完播率直接稳步提升！\n🖨️ 印刷级 4 页 Open House 画册、Farming 传单、路牌、个人名片全套自动排版！\n\n把脏活累活交给 AI 和团队，你只管把精力花在见客户、谈 Offer、收佣金上！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#AI地产营销 #多伦多地产经纪 #地产经纪工具 #多伦多地产笔记 #效率神器 #GTA地产团队",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
     "isXhsSafe": true
@@ -602,7 +602,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "mag_01",
     "hook": "刚拿牌还在死磕英文、等亲戚介绍？90% 的新人就是这么熬死在第一年的！",
     "copyIdea": "杂志封面质感，适合作为小红书/朋友圈置顶招募主图，直击刚考牌不敢迈出第一步的新人，用“90天开单实操路径”引流私信。",
-    "adCopy": "🚨 刚拿地产牌的你，是不是每天都在刷手机焦虑：英文不够流利、没客源、不知道第一单从哪来？\n\n醒醒吧！2026 年在多伦多做地产，最怕的不是你没经验，而是你“一直准备到退圈”！\n很多新人第一年零成交，根本不是不够努力，而是把时间全浪费在没用的内耗上。\n\n在 AVISION HOME，我们不画大饼，只给新人一套能落地的【90 天首单破冰路线】：\n🔥 第 1-30 天：不用靠亲戚！手把手教你搭建个人获客名片 + 高转化社媒模板\n🔥 第 31-60 天：Broker 亲自带你跑盘、看房、拆解真实 Offer，把“新手感”彻底扒掉\n🔥 第 61-90 天：AI 营销工具 + 团队全流程托底，让你一个人像一整支团队在战斗！\n\n别再一个人摸黑试错了！第一年选对领路人，少走 3 年弯路！\n\n👇 评论区扣【90天】或直接私信预约 Kenny 1 对 1 免费入行诊断\n🏢 Avision Home Realty Inc., Brokerage\n📞 咨询专线：905-531-3388\n#多伦多地产经纪 #多伦多考地产牌 #GTA地产新人 #AvisionHome #多伦多转行 #地产经纪招募",
+    "adCopy": "🚨 刚拿地产牌的你，是不是每天都在刷手机焦虑：英文不够流利、没客源、不知道第一单从哪来？\n\n醒醒吧！现在在多伦多做地产，最怕的不是你没经验，而是你“一直准备到退圈”！\n很多新人第一年零成交，根本不是不够努力，而是把时间全浪费在没用的内耗上。\n\n在 AVISION HOME，我们不画大饼，只给新人一套能落地的【90 天首单破冰路线】：\n🔥 第 1-30 天：不用靠亲戚！手把手教你搭建个人获客名片 + 高转化社媒模板\n🔥 第 31-60 天：Broker 亲自带你跑盘、看房、拆解真实 Offer，把“新手感”彻底扒掉\n🔥 第 61-90 天：AI 营销工具 + 团队全流程托底，让你一个人像一整支团队在战斗！\n\n别再一个人摸黑试错了！第一年选对领路人，少走 3 年弯路！\n\n👇 评论区扣【90天】或直接私信预约 Kenny 1 对 1 免费入行诊断\n🏢 Avision Home Realty Inc., Brokerage\n📞 咨询专线：905-531-3388\n#多伦多地产经纪 #多伦多考地产牌 #GTA地产新人 #AvisionHome #多伦多转行 #地产经纪招募",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -618,7 +618,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "myth03_cn_blue",
     "hook": "英文不好就不能做地产？事实是：地产的核心是理解需求、建立信任和解决问题。",
     "copyIdea": "适合小红书/朋友圈首图。文案可切入“很多想转行的朋友卡在英文这一关”，强调先开始、真诚与服务意识才是核心竞争力，结尾引导咨询入行路线。",
-    "adCopy": "😱 谁告诉你“英文不够母语级，在多伦多就别想做地产”？！千万别被这句话耽误了一辈子！\n\n太多想转行多伦多地产的朋友，连报名表都不敢填，全卡在一句：“我英文不够溜，老外客户接不住怎么办？”\n\n醒醒吧！多伦多是全世界最多元的城市，客户找你买几百万的房子，根本不是为了考你雅思口语 9 分，而是看你能不能：\n🔥 听懂他们真正的需求和顾虑\n🔥 帮他们看穿房子背后的坑，省下几万甚至几十万\n🔥 关键时刻靠谱、顶得住事、把交易安全落地！\n\n在 AVISION HOME，我们有中英双语全套合同话术库 + AI 英文邮件/文案一键生成 + Broker 关键谈判亲自把关！\n语言是工具，专业和信任才是你的印钞机！\n\n👇 还在纠结英文关的你，私信扣【入行】，免费帮你评估 2026 转行可行性！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #多伦多转行 #英文不好能做地产吗 #AvisionHome #GTA华人地产",
+    "adCopy": "😱 谁告诉你“英文不够母语级，在多伦多就别想做地产”？！千万别被这句话耽误了一辈子！\n\n太多想转行多伦多地产的朋友，连报名表都不敢填，全卡在一句：“我英文不够溜，老外客户接不住怎么办？”\n\n醒醒吧！多伦多是全世界最多元的城市，客户找你买几百万的房子，根本不是为了考你雅思口语 9 分，而是看你能不能：\n🔥 听懂他们真正的需求和顾虑\n🔥 帮他们看穿房子背后的坑，省下几万甚至几十万\n🔥 关键时刻靠谱、顶得住事、把交易安全落地！\n\n在 AVISION HOME，我们有中英双语全套合同话术库 + AI 英文邮件/文案一键生成 + Broker 关键谈判亲自把关！\n语言是工具，专业和信任才是你的印钞机！\n\n👇 还在纠结英文关的你，私信扣【入行】，免费帮你评估你的转行可行性！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #多伦多转行 #英文不好能做地产吗 #AvisionHome #GTA华人地产",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -657,16 +657,16 @@ window.RECRUITMENT_POSTERS = [
   {
     "id": "rec_10",
     "file": "_10.jpg",
-    "title": "2026 GTA 这种市场，还值得做地产吗？能做！但别只靠朋友",
+    "title": "GTA 现在这种市场，还值得做地产吗？能做！但别只靠朋友",
     "routeId": "route_1",
     "topic": "市场行情与获客破局",
     "lang": "中文",
     "style": "数据冲击主视觉版",
     "isPrimary": true,
-    "variantGroup": "market2026_cn",
-    "hook": "6月成交 6,770 套、7月 5,995 套——市场还有生意，但不会平均分给每个经纪。",
-    "copyIdea": "直击 2026 市场焦虑！用真实成交数据破除“没生意”的错觉，把焦点转向“怎么让陌生客户认识你”，顺势引出 Avision 的获客支持。",
-    "adCopy": "🔥 2026 多伦多这种市场，现在入行做地产是“49 年入国军”还是“抄底弯道超车”？！\n\n说句扎心但绝对真实的话：\n2026 年的 GTA 地产，**能做！但如果你还想靠“刷脸等亲戚照顾生意”，劝你趁早放弃！**\n\n市场火的时候，闭着眼睛都能卖房，谁都能分一杯羹；\n市场冷静的时候，才是真正**大洗牌**的黄金窗口——\n🚀 那些不专业、靠混日子的经纪正在大批离场\n🚀 剩下的刚需买家卖家，比任何时候都更需要**懂数据、会营销、有系统**的专业顾问！\n\n现在进场，背靠 AVISION HOME 的 AI 获客系统 + Broker 实战带教，你直接跳过野蛮生长，抢占下一波牛市的头等舱！\n\n👇 私信【2026入行】，免费聊聊现在这个节点，普通人怎么切入多伦多地产最稳！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#2026多伦多地产 #GTA房市 #多伦多地产经纪 #转行机遇 #AvisionHome",
+    "variantGroup": "market_now_cn",
+    "hook": "GTA 月均成交 6,000+ 套——市场一直有生意，但不会平均分给每个经纪。",
+    "copyIdea": "直击当前市场焦虑！用真实成交数据破除“没生意”的错觉，把焦点转向“怎么让陌生客户认识你”，顺势引出 Avision 的获客支持。",
+    "adCopy": "🔥 多伦多现在这种市场，入行做地产是“49 年入国军”还是“抄底弯道超车”？！\n\n说句扎心但绝对真实的话：\n现在的 GTA 地产，**能做！但如果你还想靠“刷脸等亲戚照顾生意”，劝你趁早放弃！**\n\n市场火的时候，闭着眼睛都能卖房，谁都能分一杯羹；\n市场冷静的时候，才是真正**大洗牌**的黄金窗口——\n🚀 那些不专业、靠混日子的经纪正在大批离场\n🚀 剩下的刚需买家卖家，比任何时候都更需要**懂数据、会营销、有系统**的专业顾问！\n\n现在进场，背靠 AVISION HOME 的 AI 获客系统 + Broker 实战带教，你直接跳过野蛮生长，抢占下一波牛市的头等舱！\n\n👇 私信【入行】，免费聊聊现在这个节点，普通人怎么切入多伦多地产最稳！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产 #GTA房市 #多伦多地产经纪 #转行机遇 #AvisionHome",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -683,7 +683,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "mag_02",
     "hook": "辛辛苦苦谈下来一单 $100 万的房子，扣完抽成、台费、隐性杂费……你是在给自己打工，还是在给公司交房租？",
     "copyIdea": "强数字冲击力杂志封面，直戳“高抽成 + 零支持”痛点，非常适合投放给正在挑公司的新人或准备跳槽的在职经纪。",
-    "adCopy": "💥 扎心真相！在多伦多卖出一套 $100 万的房子，最后真正落进你口袋里的钱，可能连你以为的一半都不到！\n\n别被那些“大招牌”忽悠了！签挂靠协议前，如果没人帮你算清这 3 笔账，你等于白干半年：\n💸 账目 1：表面 Split 好看，加上 Desk Fee、品牌费、交易费，一年先倒贴几千上万！\n💸 账目 2：零营销支持！每套房自己花钱找人拍图、做海报、写文案，一单成本再砍掉一大截！\n💸 账目 3：出事找不到 Broker！关键时刻卡壳丢单，损失的直接是几万块佣金！\n\n在 AVISION HOME，我们把账本直接摊在桌面上：\n✅ 极具竞争力的透明分成，绝不玩文字游戏、绝无隐性割韭菜\n✅ 公司自带 AI 全案营销系统 + 官方高级设计库，省下大笔外包费\n✅ Broker 实战兜底，让你不仅“留得住钱”，更能“多开几单”！\n\n同样是卖房，为什么别人越做越轻松、到手越来越多？\n👇 私信发送【算账】，免费发你一份《2026 GTA 经纪挂靠避坑与真实到手测算表》！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#多伦多地产经纪 #GTA地产公司怎么选 #地产经纪跳槽 #AvisionHome #多伦多买房卖房 #地产真相",
+    "adCopy": "💥 扎心真相！在多伦多卖出一套 $100 万的房子，最后真正落进你口袋里的钱，可能连你以为的一半都不到！\n\n别被那些“大招牌”忽悠了！签挂靠协议前，如果没人帮你算清这 3 笔账，你等于白干半年：\n💸 账目 1：表面 Split 好看，加上 Desk Fee、品牌费、交易费，一年先倒贴几千上万！\n💸 账目 2：零营销支持！每套房自己花钱找人拍图、做海报、写文案，一单成本再砍掉一大截！\n💸 账目 3：出事找不到 Broker！关键时刻卡壳丢单，损失的直接是几万块佣金！\n\n在 AVISION HOME，我们把账本直接摊在桌面上：\n✅ 极具竞争力的透明分成，绝不玩文字游戏、绝无隐性割韭菜\n✅ 公司自带 AI 全案营销系统 + 官方高级设计库，省下大笔外包费\n✅ Broker 实战兜底，让你不仅“留得住钱”，更能“多开几单”！\n\n同样是卖房，为什么别人越做越轻松、到手越来越多？\n👇 私信发送【算账】，免费发你一份《GTA 经纪挂靠避坑与真实到手测算表》！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#多伦多地产经纪 #GTA地产公司怎么选 #地产经纪跳槽 #AvisionHome #多伦多买房卖房 #地产真相",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -715,7 +715,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "keep_how_much_calc_cn",
     "hook": "2.5% ≠ 真正到手！算清公司抽成、获客投入、运营成本、税务支出，先算清楚再选择。",
     "copyIdea": "非常扎心的算账逻辑！适合配真实案例（例如成交一套 $100 万房子，扣完各项费用实际留多少），评论区互动率极高。",
-    "adCopy": "💸 市场越难做，选错公司的代价越惨重！辛辛苦苦成一单，最后真正留进你口袋里的到底还剩多少？！\n\n很多经纪一年到头累死累活，年底一盘账却傻眼了：\n📉 公司抽走一大块\n📉 品牌费、办公费、交易杂费月月照扣不误\n📉 拍房、做图、推广全得自己掏腰包……\n\n好行情时这些钱你可能不在乎，但在 2026 这种精耕细作的市场里，**每一分钱的成本、每一次团队的支持，都直接决定你是赚得盆满钵满，还是贴钱陪跑！**\n\n来 AVISION HOME，算一笔明明白白的账：\n✅ 高性价比透明分成，把辛苦钱留给自己\n✅ 免费用全套 AI 营销设计系统，省下大笔推广费\n✅ Broker 亲自陪跑控盘，帮你把“差点丢的单”变成真金白银！\n\n👇 私信【真实到手】，1 分钟帮你对比算清一年能多留多少钱！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #经纪分成 #GTA地产跳槽 #AvisionHome #真实收入",
+    "adCopy": "💸 市场越难做，选错公司的代价越惨重！辛辛苦苦成一单，最后真正留进你口袋里的到底还剩多少？！\n\n很多经纪一年到头累死累活，年底一盘账却傻眼了：\n📉 公司抽走一大块\n📉 品牌费、办公费、交易杂费月月照扣不误\n📉 拍房、做图、推广全得自己掏腰包……\n\n好行情时这些钱你可能不在乎，但在现在这种精耕细作的市场里，**每一分钱的成本、每一次团队的支持，都直接决定你是赚得盆满钵满，还是贴钱陪跑！**\n\n来 AVISION HOME，算一笔明明白白的账：\n✅ 高性价比透明分成，把辛苦钱留给自己\n✅ 免费用全套 AI 营销设计系统，省下大笔推广费\n✅ Broker 亲自陪跑控盘，帮你把“差点丢的单”变成真金白银！\n\n👇 私信【真实到手】，1 分钟帮你对比算清一年能多留多少钱！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #经纪分成 #GTA地产跳槽 #AvisionHome #真实收入",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -746,9 +746,9 @@ window.RECRUITMENT_POSTERS = [
     "isPrimary": true,
     "isNewMagazine": true,
     "variantGroup": "mag_03",
-    "hook": "2026 年还在纯手工 P 图写文案？你熬夜 3 小时做出来的传单，我们 AI 系统 3 分钟直接出 13 套大片 + 5 秒动效视频！",
+    "hook": "现在还在纯手工 P 图写文案？你熬夜 3 小时做出来的传单，我们 AI 系统 3 分钟直接出 13 套大片 + 5 秒动效视频！",
     "copyIdea": "科技感与奢华杂志感兼具，直接秀出 Avision 自研 AI 营销工作台肌肉，吸引想降本增效的新老经纪。",
-    "adCopy": "⚡ 太降维打击了！同行还在熬夜抠图、求设计师改第 8 版海报，Avision 的经纪喝杯咖啡的功夫，全套豪宅级物料已经发完朋友圈了！\n\n2026 年做多伦多地产，拼的早就不是谁更会熬夜，而是谁手里有【AI 核武器】！\n你是不是也受够了：\n😫 拿到一个新 Listing，光做小红书、IG、朋友圈、Open House 手册就要折腾两天？\n😫 找外包做图贵到肉疼，自己用模板又土到不好意思发？\n\n来看看 AVISION HOME 经纪每天的开挂日常：\n🚀 自研专属 AI 营销与设计系统：输入 MLS / 房源信息，3 分钟一键生成 13 款高级社媒海报！\n🎬 内置 5 秒短视频动效引擎：静态照片秒变高级动态视频，小红书/IG 完播率直接翻倍！\n🖨️ 印刷级 4 页 Open House 画册、Farming 传单、路牌、个人名片全套自动排版！\n\n把脏活累活交给 AI 和团队，你只管把精力花在见客户、谈 Offer、收佣金上！\n\n👇 私信【体验AI】，预约来公司现场免费演示 10 分钟，亲眼看它有多猛！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#AI地产营销 #多伦多地产经纪 #地产经纪工具 #AvisionHome #效率神器 #GTA地产团队",
+    "adCopy": "⚡ 太降维打击了！同行还在熬夜抠图、求设计师改第 8 版海报，Avision 的经纪喝杯咖啡的功夫，全套豪宅级物料已经发完朋友圈了！\n\n现在做多伦多地产，拼的早就不是谁更会熬夜，而是谁手里有【AI 核武器】！\n你是不是也受够了：\n😫 拿到一个新 Listing，光做小红书、IG、朋友圈、Open House 手册就要折腾两天？\n😫 找外包做图贵到肉疼，自己用模板又土到不好意思发？\n\n来看看 AVISION HOME 经纪每天的开挂日常：\n🚀 自研专属 AI 营销与设计系统：输入 MLS / 房源信息，3 分钟一键生成 13 款高级社媒海报！\n🎬 内置 5 秒短视频动效引擎：静态照片秒变高级动态视频，小红书/IG 完播率直接翻倍！\n🖨️ 印刷级 4 页 Open House 画册、Farming 传单、路牌、个人名片全套自动排版！\n\n把脏活累活交给 AI 和团队，你只管把精力花在见客户、谈 Offer、收佣金上！\n\n👇 私信【体验AI】，预约来公司现场免费演示 10 分钟，亲眼看它有多猛！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#AI地产营销 #多伦多地产经纪 #地产经纪工具 #AvisionHome #效率神器 #GTA地产团队",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -764,7 +764,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "ai_system_recruit",
     "hook": "加入 Avision Home，把效率变成竞争力：AI 房源整理 + 文案海报输出 + 客户跟进 + 双语培训 + 实战带教。",
     "copyIdea": "公司最完整的“一站式招募全景图”！适合置顶小红书、官网招聘页主视觉、以及微信群/朋友圈直推。",
-    "adCopy": "🚀 别再听那些喊口号打鸡血的洗脑大会了！真正让地产经纪变强的，只有这 3 样硬核配置：【系统 + AI + 团队】！\n\n2026 年在多伦多单打独斗做地产，真的太累了！\n既要当销售、又要当美工、又要当文案、还要懂合规、会剪辑……一个人活成一支杂牌军，怎么跟正规军抢客户？\n\nAVISION HOME 正式招募新老地产经纪！我们不灌鸡汤，直接给你全副武装：\n⚙️ **系统化**：标准获客 + 卖房 + 复盘 SOP，新人照着做也能稳步出单\n🤖 **AI 赋能**：自研营销设计工作台，海报、画册、5 秒动效短视频一键搞定\n🤝 **强团队**：Broker 实战带教 + 团队资源共享，遇到硬骨头有人跟你并肩打！\n\n单打独斗拼体力，借势系统拼降维打击！\n👇 欢迎新老 Agent 私信【加入】，来公司喝杯茶，亲眼看看我们的系统有多香！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#多伦多地产招募 #AI地产团队 #AvisionHome #GTA地产经纪 #系统赋能",
+    "adCopy": "🚀 别再听那些喊口号打鸡血的洗脑大会了！真正让地产经纪变强的，只有这 3 样硬核配置：【系统 + AI + 团队】！\n\n在多伦多单打独斗做地产，真的太累了！\n既要当销售、又要当美工、又要当文案、还要懂合规、会剪辑……一个人活成一支杂牌军，怎么跟正规军抢客户？\n\nAVISION HOME 正式招募新老地产经纪！我们不灌鸡汤，直接给你全副武装：\n⚙️ **系统化**：标准获客 + 卖房 + 复盘 SOP，新人照着做也能稳步出单\n🤖 **AI 赋能**：自研营销设计工作台，海报、画册、5 秒动效短视频一键搞定\n🤝 **强团队**：Broker 实战带教 + 团队资源共享，遇到硬骨头有人跟你并肩打！\n\n单打独斗拼体力，借势系统拼降维打击！\n👇 欢迎新老 Agent 私信【加入】，来公司喝杯茶，亲眼看看我们的系统有多香！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#多伦多地产招募 #AI地产团队 #AvisionHome #GTA地产经纪 #系统赋能",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -1088,8 +1088,8 @@ window.RECRUITMENT_POSTERS = [
     "isNewMagazine": true,
     "variantGroup": "mag_08",
     "hook": "市场淡季别人闲到发慌，为什么 Avision 经纪还能月月稳定进账？因为手里握着楼花 VVIP 通道 + 托管复利！",
-    "copyIdea": "切中 2026 市场波动期经纪最关心的“稳定现金流 + 开发商稀缺资源”，吸引想拓展楼花和托管业务的成长期经纪。",
-    "adCopy": "💥 为什么一到地产淡季，同行朋友圈安静得像退圈，而有些经纪照样单子不断、月月稳进账？！\n\n真相太简单了：**只靠二手房看天吃饭的经纪，市场一冷就断粮；手握“楼花 VVIP + 物业托管”的经纪，淡旺季通吃！**\n\n你是不是也遇到过这些尴尬？\n😤 客户想买热门新盘，你连开发商首轮户型价目表都拿不到，眼睁睁看着客户找别人签约！\n😤 帮投资客买完房子，一交房就断了联系，3 年后人家卖房根本想不起你！\n\n加入 AVISION HOME，直接给你装上两台印钞引擎：\n🏆 **楼花 Pre-Con VVIP 资源**：共享公司一线开发商直通通道、内部拿盘配额与专属推广物料，小经纪也能拿到大团队的顶级资源！\n🏆 **物业托管 Management 闭环**：帮你把每一个投资买家变成长期托管房东，既有稳定被动收入，又能提前锁定下一次买卖大单！\n\n别再靠单一渠道赌行情了！\n👇 私信【VVIP】，预约 Kenny 面对面聊 2026 楼花 + 托管双引擎怎么玩！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#多伦多楼花 #PreConVVIP #多伦多物业管理 #地产经纪收入 #AvisionHome #GTA地产",
+    "copyIdea": "切中当前市场波动期经纪最关心的“稳定现金流 + 开发商稀缺资源”，吸引想拓展楼花和托管业务的成长期经纪。",
+    "adCopy": "💥 为什么一到地产淡季，同行朋友圈安静得像退圈，而有些经纪照样单子不断、月月稳进账？！\n\n真相太简单了：**只靠二手房看天吃饭的经纪，市场一冷就断粮；手握“楼花 VVIP + 物业托管”的经纪，淡旺季通吃！**\n\n你是不是也遇到过这些尴尬？\n😤 客户想买热门新盘，你连开发商首轮户型价目表都拿不到，眼睁睁看着客户找别人签约！\n😤 帮投资客买完房子，一交房就断了联系，3 年后人家卖房根本想不起你！\n\n加入 AVISION HOME，直接给你装上两台印钞引擎：\n🏆 **楼花 Pre-Con VVIP 资源**：共享公司一线开发商直通通道、内部拿盘配额与专属推广物料，小经纪也能拿到大团队的顶级资源！\n🏆 **物业托管 Management 闭环**：帮你把每一个投资买家变成长期托管房东，既有稳定被动收入，又能提前锁定下一次买卖大单！\n\n别再靠单一渠道赌行情了！\n👇 私信【VVIP】，预约 Kenny 面对面聊楼花 + 托管双引擎怎么玩！\n🏢 Avision Home Realty Inc., Brokerage\n📞 905-531-3388\n#多伦多楼花 #PreConVVIP #多伦多物业管理 #地产经纪收入 #AvisionHome #GTA地产",
     "platform": "wechat",
     "platformLabel": "微信"
   },
@@ -1189,23 +1189,23 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "myth04_en",
     "hook": "Ontario real estate courses are mainly offered through Humber College — many components can be completed online.",
     "copyIdea": "精准吸引还在研究 Humber 考牌流程的潜在新人，顺理成章建立前期联系，等考完牌自然加入 Avision。",
-    "adCopy": "🤯 WAIT… people STILL think you have to quit your job and sit in a campus classroom to get your Ontario real estate licence?!\n\nNot anymore! That myth is costing ambitious people MONTHS of hesitation.\nYou can study online, on your own schedule — evenings, weekends, even on your lunch break — while keeping your current paycheque intact!\n\nThe real challenge isn’t passing the exams. It’s what happens the DAY AFTER you get licensed:\n⚡ Who teaches you how to write a winning Offer?\n⚡ Who hands you luxury-grade marketing templates so you don’t look like a rookie?\n⚡ Who sits beside you when your first real client calls?\n\nAt AVISION HOME, we guide you BEFORE you even finish your courses so you hit the ground running!\n\n👇 DM “LICENCE” for our 2026 Ontario Real Estate Licensing Roadmap — 100% free.\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#OntarioRealEstate #HumberRealEstate #TorontoRealtor #CareerChangeGTA #AvisionHome",
+    "adCopy": "🤯 WAIT… people STILL think you have to quit your job and sit in a campus classroom to get your Ontario real estate licence?!\n\nNot anymore! That myth is costing ambitious people MONTHS of hesitation.\nYou can study online, on your own schedule — evenings, weekends, even on your lunch break — while keeping your current paycheque intact!\n\nThe real challenge isn’t passing the exams. It’s what happens the DAY AFTER you get licensed:\n⚡ Who teaches you how to write a winning Offer?\n⚡ Who hands you luxury-grade marketing templates so you don’t look like a rookie?\n⚡ Who sits beside you when your first real client calls?\n\nAt AVISION HOME, we guide you BEFORE you even finish your courses so you hit the ground running!\n\n👇 DM “LICENCE” for our latest Ontario Real Estate Licensing Roadmap — 100% free.\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#OntarioRealEstate #HumberRealEstate #TorontoRealtor #CareerChangeGTA #AvisionHome",
     "platform": "instagram",
     "platformLabel": "Instagram"
   },
   {
     "id": "rec_42",
     "file": "_42.jpg",
-    "title": "2026 GTA Market: Is It Still Worth Getting Into Real Estate?",
+    "title": "Today's GTA Market: Is It Still Worth Getting Into Real Estate?",
     "routeId": "route_1",
     "topic": "市场行情与获客破局",
     "lang": "English",
     "style": "英文数据对比海报",
     "isPrimary": true,
-    "variantGroup": "market2026_en",
+    "variantGroup": "market_now_en",
     "hook": "YES! But don't just rely on friends. The real question: How will new clients discover you?",
     "copyIdea": "Instagram / Facebook 英文投放主力图，数据具象、反问抓人。",
-    "adCopy": "🔥 “Is 2026 the WORST time to get into Toronto real estate?” — Actually, it might be the SMARTEST move you’ll ever make.\n\nHere’s why: When the market was crazy, anyone with a pulse could sell a house. Now? Part-time hobby agents are quitting in droves — leaving a MASSIVE gap for sharp, modern, tech-enabled realtors.\n\nYes, you CAN thrive in 2026 GTA real estate — **as long as you don’t rely on begging friends & family for deals.**\nYou need:\n⚡ A real lead-gen & social media engine (not just posting MLS screenshots)\n⚡ AI-powered marketing that makes you look like a 10-year pro on Day 1\n⚡ A Broker who actually picks up the phone and coaches you through tough deals\n\nReady to build a recession-proof real estate business?\n👇 DM “2026” for a private strategy call with AVISION HOME.\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#GTARealEstate #TorontoRealtor2026 #NewAgentTips #AvisionHome #RealEstateCareer",
+    "adCopy": "🔥 “Is NOW the WORST time to get into Toronto real estate?” — Actually, it might be the SMARTEST move you’ll ever make.\n\nHere’s why: When the market was crazy, anyone with a pulse could sell a house. Now? Part-time hobby agents are quitting in droves — leaving a MASSIVE gap for sharp, modern, tech-enabled realtors.\n\nYes, you CAN thrive in today's GTA real estate — **as long as you don’t rely on begging friends & family for deals.**\nYou need:\n⚡ A real lead-gen & social media engine (not just posting MLS screenshots)\n⚡ AI-powered marketing that makes you look like a 10-year pro on Day 1\n⚡ A Broker who actually picks up the phone and coaches you through tough deals\n\nReady to build a recession-proof real estate business?\n👇 DM “GTA” for a private strategy call with AVISION HOME.\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#GTARealEstate #TorontoRealtor #NewAgentTips #AvisionHome #RealEstateCareer",
     "platform": "instagram",
     "platformLabel": "Instagram"
   },
@@ -1317,7 +1317,7 @@ window.RECRUITMENT_POSTERS = [
     "variantGroup": "reco_ig_en",
     "hook": "Brokerage Identification? Permission to Post? Sold Price & Consent? AI Content Compliance?",
     "copyIdea": "英文圈层非常稀缺的实用合规内容（尤其提到 AI Content Compliance），体现 Avision 前瞻性与合规护航能力。",
-    "adCopy": "🚨 WARNING GTA REALTORS: That casual Instagram Reel or Story you just posted? RECO considers it OFFICIAL REAL ESTATE ADVERTISING!\n\nSo many well-meaning agents accidentally risk hefty fines and licence headaches over simple mistakes like:\n❌ Missing proper Brokerage identification\n❌ Using non-compliant titles or “guaranteed” claims\n❌ Posting another brokerage’s listing without written permission\n\nDon’t let an avoidable compliance slip derail your momentum!\nAt AVISION HOME, our in-house marketing templates and Broker review workflow keep your social media sharp, scroll-stopping, AND 100% RECO-compliant.\n\n👇 DM “RECO” for our quick 2026 Social Media Compliance Checklist!\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#RECOCompliance #TorontoRealtor #GTARealEstate #RealEstateMarketing #AvisionHome",
+    "adCopy": "🚨 WARNING GTA REALTORS: That casual Instagram Reel or Story you just posted? RECO considers it OFFICIAL REAL ESTATE ADVERTISING!\n\nSo many well-meaning agents accidentally risk hefty fines and licence headaches over simple mistakes like:\n❌ Missing proper Brokerage identification\n❌ Using non-compliant titles or “guaranteed” claims\n❌ Posting another brokerage’s listing without written permission\n\nDon’t let an avoidable compliance slip derail your momentum!\nAt AVISION HOME, our in-house marketing templates and Broker review workflow keep your social media sharp, scroll-stopping, AND 100% RECO-compliant.\n\n👇 DM “RECO” for our quick Social Media Compliance Checklist!\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#RECOCompliance #TorontoRealtor #GTARealEstate #RealEstateMarketing #AvisionHome",
     "platform": "instagram",
     "platformLabel": "Instagram"
   },
