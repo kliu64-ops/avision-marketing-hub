@@ -648,7 +648,7 @@ const state = {
 
   // 公司招聘 (Agent Recruitment Hub)
   recruitRoute: "all", // all | route_1 .. route_6
-  recruitLang: "all", // all | xiaohongshu | wechat | instagram
+  recruitLang: "xiaohongshu", // xiaohongshu | wechat | instagram
   recruitQuery: "",
   recruitPrimaryOnly: false,
   recruitView: "gallery", // gallery | playbook
@@ -10978,13 +10978,89 @@ function copyTextWithFallback(text) {
   });
 }
 
+const STORAGE_RECRUIT_COPY_OVERRIDES_KEY = "avision_recruit_copy_overrides_v1";
+const _recruitCopyUndoStack = {};
+
+function getRecruitCopyOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_RECRUIT_COPY_OVERRIDES_KEY) || "{}") || {};
+  } catch (e) { return {}; }
+}
+
+function saveRecruitCopyOverrides(map) {
+  try { localStorage.setItem(STORAGE_RECRUIT_COPY_OVERRIDES_KEY, JSON.stringify(map || {})); } catch (e) {}
+}
+
+function getEffectiveRecruitAdCopy(p) {
+  if (!p) return "";
+  const ov = getRecruitCopyOverrides();
+  return (typeof ov[p.id] === "string") ? ov[p.id] : (p.adCopy || "");
+}
+
+window.saveRecruitAdCopy = function (id) {
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const p = posters.find(x => x.id === id);
+  const ta = document.getElementById("recruitAdCopyEditor");
+  if (!p || !ta) return;
+  const prev = getEffectiveRecruitAdCopy(p);
+  const next = ta.value;
+  if (next === prev) return toast("文案内容没有变化");
+  _recruitCopyUndoStack[id] = _recruitCopyUndoStack[id] || [];
+  _recruitCopyUndoStack[id].push(prev);
+  if (_recruitCopyUndoStack[id].length > 30) _recruitCopyUndoStack[id].shift();
+  const ov = getRecruitCopyOverrides();
+  ov[id] = next;
+  saveRecruitCopyOverrides(ov);
+  toast("💾 文案修改已保存！如需撤销可点「↩️ 上一步」");
+  renderApp();
+};
+
+window.undoRecruitAdCopy = function (id) {
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const p = posters.find(x => x.id === id);
+  const ta = document.getElementById("recruitAdCopyEditor");
+  if (!p) return;
+  const saved = getEffectiveRecruitAdCopy(p);
+  if (ta && ta.value !== saved) {
+    ta.value = saved;
+    return toast("↩️ 已恢复到上次保存的版本");
+  }
+  const stack = _recruitCopyUndoStack[id] || [];
+  if (!stack.length) return toast("已经是最早一步了，如需回到原版可点「🔄 恢复默认」");
+  const prev = stack.pop();
+  const ov = getRecruitCopyOverrides();
+  if (prev === (p.adCopy || "")) delete ov[id];
+  else ov[id] = prev;
+  saveRecruitCopyOverrides(ov);
+  toast("↩️ 已撤销到上一步文案！");
+  renderApp();
+};
+
+window.resetRecruitAdCopy = function (id) {
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const p = posters.find(x => x.id === id);
+  if (!p) return;
+  const cur = getEffectiveRecruitAdCopy(p);
+  if (cur !== (p.adCopy || "")) {
+    _recruitCopyUndoStack[id] = _recruitCopyUndoStack[id] || [];
+    _recruitCopyUndoStack[id].push(cur);
+  }
+  const ov = getRecruitCopyOverrides();
+  delete ov[id];
+  saveRecruitCopyOverrides(ov);
+  toast("🔄 已恢复为系统默认文案");
+  renderApp();
+};
+
 window.copyRecruitAdCopy = async function (id) {
   const posters = window.RECRUITMENT_POSTERS || [];
   const p = posters.find(x => x.id === id);
-  if (!p || !p.adCopy) return toast("该海报暂无广告文案");
+  const ta = (state.recruitLightboxId === id) ? document.getElementById("recruitAdCopyEditor") : null;
+  const copyText = ta ? ta.value : getEffectiveRecruitAdCopy(p);
+  if (!p || !copyText) return toast("该海报暂无广告文案");
   const platHint = p.platform === "xiaohongshu" ? "小红书合规文案已复制（已避开敏感词与联系方式）！" : p.platform === "instagram" ? "Instagram 英文文案已复制！" : "微信完整版文案已复制！";
   try {
-    await copyTextWithFallback(p.adCopy);
+    await copyTextWithFallback(copyText);
     toast("🔥 " + platHint);
   } catch (e) {
     toast("复制失败，请点击「看大图与文案」手动选中复制");
@@ -10998,7 +11074,7 @@ window.saveRecruitPosterToGoogleDrive = async function (id, btnEl) {
   const subMap = { xiaohongshu: "小红书招聘海报", wechat: "微信招聘海报", instagram: "Instagram招聘海报" };
   const subfolder = subMap[p.platform] || "招募与公司简介";
   try {
-    const res = await fetch(`assets/recruitment/${p.file}?v=20261217b`);
+    const res = await fetch(`assets/recruitment/${p.file}?v=20261217d`);
     const blob = await res.blob();
     if (window.isGoogleDriveConfigured && window.isGoogleDriveConfigured()) {
       const ok = await window.uploadBlobToGoogleDrive(blob, `Avision_${p.platform || 'recruit'}_${p.file}`, subfolder, btnEl);
@@ -11019,6 +11095,13 @@ function getRecruitPlatformBadge(p) {
   if (p.platform === "xiaohongshu") return "📕 小红书";
   if (p.platform === "instagram") return "📸 Instagram";
   return "💬 微信";
+}
+
+function getRecruitSetSiblings(p) {
+  if (!p || !p.setId) return [];
+  const posters = window.RECRUITMENT_POSTERS || [];
+  const order = { xiaohongshu: 1, wechat: 2, instagram: 3 };
+  return posters.filter(x => x.setId === p.setId).sort((a, b) => (order[a.platform] || 9) - (order[b.platform] || 9));
 }
 
 window.copyRouteDesignPrompt = async function (routeId) {
@@ -11055,10 +11138,12 @@ function renderRecruitmentTab() {
   const posters = window.RECRUITMENT_POSTERS || [];
   const routeMap = Object.fromEntries(routes.map(r => [r.id, r]));
 
+  const activePlatform = ["xiaohongshu", "wechat", "instagram"].includes(state.recruitLang) ? state.recruitLang : "xiaohongshu";
+  state.recruitLang = activePlatform;
+  const platformPosters = posters.filter(p => p.platform === activePlatform);
   const q = (state.recruitQuery || "").trim().toLowerCase();
-  const filtered = posters.filter(p => {
+  const filtered = platformPosters.filter(p => {
     if (state.recruitRoute !== "all" && p.routeId !== state.recruitRoute) return false;
-    if (state.recruitLang !== "all" && p.platform !== state.recruitLang) return false;
     if (state.recruitPrimaryOnly && !p.isPrimary) return false;
     if (q) {
       const r = routeMap[p.routeId];
@@ -11092,14 +11177,14 @@ function renderRecruitmentTab() {
       <div class="recruit-route-strip">
         <button class="recruit-route-card ${state.recruitRoute === "all" && state.recruitView === "gallery" ? "active" : ""}" onclick="setRecruitRoute('all')">
           <div class="rrc-top">
-            <span class="rrc-code">全部合集</span>
-            <span class="rrc-count">${posters.length} 张</span>
+            <span class="rrc-code">全部路线</span>
+            <span class="rrc-count">${platformPosters.length} 张</span>
           </div>
-          <div class="rrc-name">查看全部招聘素材</div>
-          <div class="rrc-desc">已去重 · 全部为独立选题</div>
+          <div class="rrc-name">查看当前平台全部素材</div>
+          <div class="rrc-desc">10 大路线均配齐三平台版本</div>
         </button>
         ${routes.map(r => {
-          const cnt = posters.filter(p => p.routeId === r.id).length;
+          const cnt = platformPosters.filter(p => p.routeId === r.id).length;
           const isAct = state.recruitRoute === r.id && state.recruitView === "gallery";
           return `
             <button class="recruit-route-card ${isAct ? "active" : ""}" style="--route-color:${r.color};--route-bg:${r.bg};" onclick="setRecruitRoute('${r.id}')">
@@ -11169,10 +11254,9 @@ function renderRecruitmentTab() {
 
         <div class="recruit-toolbar">
           <div class="recruit-filter-group">
-            <button class="recruit-chip ${state.recruitLang === "all" ? "active" : ""}" onclick="setRecruitLang('all')">全部平台 (${posters.length})</button>
-            <button class="recruit-chip ${state.recruitLang === "xiaohongshu" ? "active" : ""}" onclick="setRecruitLang('xiaohongshu')">📕 小红书 · 合规防限流 (${xhsCount})</button>
-            <button class="recruit-chip ${state.recruitLang === "wechat" ? "active" : ""}" onclick="setRecruitLang('wechat')">💬 微信 · 完整版 (${wcCount})</button>
-            <button class="recruit-chip ${state.recruitLang === "instagram" ? "active" : ""}" onclick="setRecruitLang('instagram')">📸 Instagram · English (${igCount})</button>
+            <button class="recruit-chip ${activePlatform === "xiaohongshu" ? "active" : ""}" onclick="setRecruitLang('xiaohongshu')">📕 小红书 · 合规防限流 (${xhsCount})</button>
+            <button class="recruit-chip ${activePlatform === "wechat" ? "active" : ""}" onclick="setRecruitLang('wechat')">💬 微信 · 完整版 (${wcCount})</button>
+            <button class="recruit-chip ${activePlatform === "instagram" ? "active" : ""}" onclick="setRecruitLang('instagram')">📸 Instagram · English (${igCount})</button>
           </div>
           <div class="recruit-search-box">
             <input type="text" value="${(state.recruitQuery || "").replace(/"/g, "&quot;")}" placeholder="搜索题目、关键词（如 英文、抽成、AI、RECO、新手味）…" oninput="setRecruitQuery(this.value)" />
@@ -11210,10 +11294,11 @@ function renderRecruitmentTab() {
           <div class="recruit-gallery-grid">
             ${filtered.map(p => {
               const r = routeMap[p.routeId] || { code: "", shortName: "", color: "#0b3b35", bg: "#ecfdf5" };
+              const sibs = getRecruitSetSiblings(p);
               return `
                 <article class="recruit-poster-card">
                   <div class="rpc-img-wrap" onclick="openRecruitLightbox('${p.id}')">
-                    <img src="assets/recruitment/${p.file}?v=20261217b" alt="${p.title}" loading="lazy" />
+                    <img src="assets/recruitment/${p.file}?v=20261217d" alt="${p.title}" loading="lazy" />
                     <div class="rpc-badges">
                       <span class="rpc-lang">${getRecruitPlatformBadge(p)}</span>
                       ${p.isXhsSafe ? `<span class="rpc-new-mag" style="background:#e11d48;">🛡️ 防限流版</span>` : (p.isNewMagazine ? `<span class="rpc-new-mag">✨ 杂志封面</span>` : (!p.isPrimary ? `<span class="rpc-variant">同系列变体</span>` : `<span class="rpc-primary">精选主版</span>`))}
@@ -11225,10 +11310,15 @@ function renderRecruitmentTab() {
                       <span class="rpc-file">${p.file.replace('.jpg', '')}</span>
                     </div>
                     <h3 class="rpc-title" onclick="openRecruitLightbox('${p.id}')">${p.title}</h3>
+                    ${sibs.length > 1 ? `
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 6px;">
+                        ${sibs.map(s => `<button type="button" onclick="openRecruitLightbox('${s.id}')" style="border:1px solid ${s.id === p.id ? '#0f172a' : '#cbd5e1'};background:${s.id === p.id ? '#0f172a' : '#f8fafc'};color:${s.id === p.id ? '#fff' : '#334155'};border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">${getRecruitPlatformBadge(s)}</button>`).join("")}
+                      </div>
+                    ` : ""}
                     <div class="rpc-topic-line">🏷️ ${p.topic} · 🎨 ${p.style}</div>
                     <p class="rpc-hook">${p.hook}</p>
                     <div class="rpc-actions">
-                      <button class="btn btn-outline btn-xs" onclick="openRecruitLightbox('${p.id}')">🔍 看大图与文案</button>
+                      <button class="btn btn-outline btn-xs" onclick="openRecruitLightbox('${p.id}')">✏️ 看图与改文案</button>
                       <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">🔥 复制${p.platformLabel || ''}文案</button>
                     </div>
                   </div>
@@ -11249,30 +11339,44 @@ function renderRecruitmentLightbox() {
   const p = posters.find(x => x.id === state.recruitLightboxId);
   if (!p) return "";
   const r = routes.find(x => x.id === p.routeId) || {};
-  const copyTitle = p.platform === "xiaohongshu" ? "📕 小红书合规笔记文案（已避开电话/地址/公司名与敏感词）" : p.platform === "instagram" ? "📸 Instagram English Caption" : "💬 微信朋友圈 / 公众号完整版文案";
+  const sibs = getRecruitSetSiblings(p);
+  const effectiveCopy = getEffectiveRecruitAdCopy(p);
+  const isEdited = effectiveCopy !== (p.adCopy || "");
+  const undoCount = (_recruitCopyUndoStack[p.id] || []).length;
+  const copyTitle = p.platform === "xiaohongshu" ? "📕 小红书合规笔记文案（可直接修改保存）" : p.platform === "instagram" ? "📸 Instagram English Caption（可直接修改保存）" : "💬 微信朋友圈 / 公众号完整版文案（可直接修改保存）";
   return `
     <div class="recruit-modal-backdrop" onclick="if(event.target===this) closeRecruitLightbox()">
       <div class="recruit-modal">
         <button class="recruit-modal-close" onclick="closeRecruitLightbox()">✕</button>
         <div class="recruit-modal-img">
-          <img src="assets/recruitment/${p.file}?v=20261217b" alt="${p.title}" />
+          <img src="assets/recruitment/${p.file}?v=20261217d" alt="${p.title}" />
         </div>
         <div class="recruit-modal-info">
+          ${sibs.length > 1 ? `
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#f1f5f9;border:1px solid #e2e8f0;">
+              <span style="font-size:12px;font-weight:700;color:#475569;margin-right:2px;">同一主题三平台切换：</span>
+              ${sibs.map(s => `<button type="button" onclick="openRecruitLightbox('${s.id}')" style="border:1.5px solid ${s.id === p.id ? '#0b3b35' : '#cbd5e1'};background:${s.id === p.id ? '#0b3b35' : '#fff'};color:${s.id === p.id ? '#fff' : '#1e293b'};border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">${getRecruitPlatformBadge(s)}</button>`).join("")}
+            </div>
+          ` : ""}
           <div class="rmi-tags">
             <span class="rpc-route-pill" style="color:${r.color || '#0b3b35'};background:${r.bg || '#ecfdf5'};">${r.code || ''} · ${r.name || ''}</span>
             <span class="rmi-lang">${getRecruitPlatformBadge(p)}</span>
+            ${isEdited ? `<span class="rmi-lang" style="background:#fef3c7;color:#92400e;">✏️ 已自定义保存</span>` : ""}
             <span class="rmi-file">${p.file.replace('.jpg', '.png')}</span>
           </div>
           <h3>${p.title}</h3>
-          ${p.adCopy ? `
-            <div class="rmi-block rmi-adcopy-block">
-              <div class="rmi-adcopy-head">
-                <div class="rmi-label" style="margin-bottom:0;">${copyTitle}</div>
-                <button class="btn btn-primary btn-xs" onclick="copyRecruitAdCopy('${p.id}')">📋 一键复制</button>
+          <div class="rmi-block rmi-adcopy-block">
+            <div class="rmi-adcopy-head" style="flex-wrap:wrap;gap:6px;">
+              <div class="rmi-label" style="margin-bottom:0;">${copyTitle}</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-xs" onclick="saveRecruitAdCopy('${p.id}')">💾 保存修改</button>
+                <button class="btn btn-outline btn-xs" onclick="undoRecruitAdCopy('${p.id}')" title="撤销上一步修改">↩️ 上一步${undoCount ? ` (${undoCount})` : ''}</button>
+                ${isEdited ? `<button class="btn btn-outline btn-xs" onclick="resetRecruitAdCopy('${p.id}')" title="恢复为系统默认文案">🔄 恢复默认</button>` : ""}
+                <button class="btn btn-outline btn-xs" onclick="copyRecruitAdCopy('${p.id}')">📋 一键复制</button>
               </div>
-              <pre class="rmi-adcopy-box">${p.adCopy.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
             </div>
-          ` : ""}
+            <textarea id="recruitAdCopyEditor" class="rmi-adcopy-box" rows="10" style="width:100%;box-sizing:border-box;resize:vertical;font-family:inherit;line-height:1.6;cursor:text;">${effectiveCopy.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</textarea>
+          </div>
           <div class="rmi-block">
             <div class="rmi-label">🏷️ 招聘方向与视觉风格</div>
             <p>${p.topic} ｜ ${p.style}</p>
