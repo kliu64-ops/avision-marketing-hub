@@ -1,4 +1,6 @@
-// AVISION HOME REALTY INC. — 公司招聘海报库（全 10 条路线均配齐 小红书合规版 / 微信完整版 / Instagram英文版 三平台联动 + 常青无过期年份）
+// Avision Home Realty Inc. - Recruitment Hub Data
+// 10 Routes x 3 Platforms (Xiaohongshu Compliant, WeChat Full, Instagram English) = 114 Posters (38 Complete 1-to-1 Sets)
+
 window.RECRUITMENT_ROUTES = [
   {
     "id": "route_1",
@@ -367,7 +369,8 @@ window.RECRUITMENT_POSTERS = [
     "adCopy": "😰 客户看完房没下文，到底该什么时候 Follow Up，才既能推进成交、又不被拉黑讨厌？！\n\n这是 99% 多伦多地产新人很头疼的生死题！\n追太紧 → 客户觉得你像催命的推销员，直接已读不回！\n不敢追 → 拖着拖着客户凉了，下周朋友圈晒出跟别人签单的钥匙照！\n\n高段位 Follow Up 的核心根本不是问“你考虑得怎么样了？”，而是**每次联系都带着“新价值”**：\n✅ 同小区刚出的很新成交价对比\n✅ 刚好匹配他预算的隐藏性价比好房\n✅ 一条帮他避坑的贷款/交房小提醒\n\n只要你每次出现都在帮客户省钱、避坑，客户不仅不会烦你，还会主动问你意见！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#地产跟进技巧 #FollowUp #多伦多地产经纪 #多伦多地产笔记 #成交干货",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
-    "isXhsSafe": true
+    "isXhsSafe": true,
+    "setId": "set_follow_up"
   },
   {
     "id": "xhs_mag_05_social_reco",
@@ -403,7 +406,8 @@ window.RECRUITMENT_POSTERS = [
     "adCopy": "📦 刚考完多伦多地产牌，第一批 Marketing Materials 到底要准备什么？别瞎花冤枉钱，照着这份清单配齐就行！\n\n见过太多新人刚入行，花了几千刀买一堆根本用不上的印刷品，结果真正见客户时，连张像样的名片和 Open House 手册都拿不出来！\n\n真正能帮你第一天就显得“贵气又专业”的基础物料其实就这几样：\n🪪 质感高级的个人名片 + 电子名片\n📱 统一品牌色的社媒海报模板（上市 / 开放屋 / 成交喜报）\n🏡 4 页专业 Open House 房源画册 + 访客登记表\n🪧 醒目大气的 For Sale / Open House 路牌与门挂传单\n\n很爽的是：加入 成熟团队，以上全套官方原版设计模板**系统里全都有，改个名字照片 3 分钟直接出印刷级 PDF！**\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#地产新人必备 #多伦多地产经纪 #个人品牌物料 #多伦多地产笔记 #GTA地产",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
-    "isXhsSafe": true
+    "isXhsSafe": true,
+    "setId": "set_marketing_materials"
   },
   {
     "id": "xhs_rec_61",
@@ -457,7 +461,8 @@ window.RECRUITMENT_POSTERS = [
     "adCopy": "😮‍💨 卖房，真的不用把自己搞得手忙脚乱、全家鸡飞狗跳！\n\n打包、清洁、修补、拍照、安排看房、跟买家扯皮……光想想就头大？\n其实只要找对团队，卖房完全可以是一场从容优雅的资产升级：\n🔹 上市前：一站式评估、软装 Staging、专业拍摄与视觉包装\n🔹 推广期：小红书 + IG + 留言交流 + 线下精装画册 360° 全网轰炸\n🔹 谈判期：资深团队把关每一条 Offer 条款，护航高水准成交价！\n\n在 成熟团队，我们把复杂的卖房拆成清晰的 SOP——让房主省心，让经纪在客户面前底气十足！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#多伦多卖房攻略 #省心卖房 #多伦多地产笔记 #Markham地产 #专业地产团队",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
-    "isXhsSafe": true
+    "isXhsSafe": true,
+    "setId": "set_sell_calm"
   },
   {
     "id": "xhs_rec_149",
@@ -474,7 +479,8 @@ window.RECRUITMENT_POSTERS = [
     "adCopy": "❓ 总有人说“买房不就是经纪开个门吗，凭什么赚佣金？”——看完这 5 件事，你就知道好经纪能帮你省下几十万！\n\n别再把地产经纪当成“开门工具人”了！一套几百万的房子，背后藏着多少看不见的暗雷？\n一个真正顶尖的买房经纪，在你看房前、中、后默默替你扛下了这 5 大硬核工作：\n1️⃣ 区域与历史成交深度排查，绝不让你当高位接盘侠\n2️⃣ 现场火眼金睛看结构、漏水、改建与隐患，避开大坑房\n3️⃣ 摸清卖家真实动机，制定一击必中的出价谈判策略\n4️⃣ 严审合同条款、验房与贷款条件，守住你的定金安全\n5️⃣ 协调律师、贷款、交房全流程，直到你稳稳拿到钥匙！\n\n在 成熟团队，我们就是按这个标准训练每一位经纪！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#多伦多买房 #地产经纪价值 #买房避坑 #多伦多地产笔记 #GTA买房",
     "platform": "xiaohongshu",
     "platformLabel": "小红书",
-    "isXhsSafe": true
+    "isXhsSafe": true,
+    "setId": "set_buyer_value"
   },
   {
     "id": "xhs_rec_142",
@@ -581,7 +587,7 @@ window.RECRUITMENT_POSTERS = [
     "isPrimary": true,
     "isNewMagazine": true,
     "variantGroup": "mag_11",
-    "hook": "干了 7-10 年地产，想自己开 Brokerage 当老板？先把信任账户、RECO 审计和运营成本这 5 道坎算清楚！",
+    "hook": "干了 7-10 年地产，想自己开 独立团队 当老板？先把信任账户、RECO 审计和运营成本这 5 道坎算清楚！",
     "copyIdea": "小红书防限流合规版：已去除电话、地址、公司全称及站外引流词，适合直接发图文笔记。",
     "adCopy": "👑 入行 7-10 年，已经是独当一面的 Top Producer 或团队长——你是不是也在认真考虑：**要不要自己开一家地产团队（平台）？**\n\n作为 成熟团队 创始人兼 资深前辈 (FRI)，我想跟你说句掏心窝的大实话：\n从“卖房高手”跨到“地产团队老板”，中间横着 5 道实打实的硬坎：\n1️⃣ **RECO 合规与信任账户审计**：一步踏错就是重罚与声誉风险，精力消耗极大\n2️⃣ **重资产隐性成本**：办公室租金、交易管理后台、保险、行政财务，开门每天都在烧钱\n3️⃣ **系统与视觉护城河**：没有差异化的 AI 工具和品牌审美，根本招不到优质新生代经纪\n4️⃣ **角色撕裂**：自己既要跑大单、又要管合规、还要做培训，一不小心两头都耽误\n5️⃣ **从 0 到 1 的漫长冷启动**：单干摸索 3 年，不如站在成熟体系上直接起飞！\n\n想拥有属于自己的长期复利事业与团队格局，**真的非要重资产从零单干吗？**\n成熟团队 正式开放【7-10 年精英合伙人 / 品牌孵化计划】——共享成熟牌照风控、AI 营销系统与后台底座，让你轻资产实现老板梦！\n\n💬 大家在多伦多做地产的过程中，有没有遇到过类似的情况？欢迎在评论区聊聊你的看法，觉得有用的话记得点赞收藏备用～\n#创建地产团队 #BrokerOfRecord #多伦多地产合伙人 #多伦多地产笔记 #地产创业 #7到10年跃迁",
     "platform": "xiaohongshu",
@@ -640,7 +646,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "适合小红书/朋友圈首图。文案可切入“很多想转行的朋友卡在英文这一关”，强调先开始、真诚与服务意识才是核心竞争力，结尾引导咨询入行路线。",
     "adCopy": "😱 谁告诉你“英文不够母语级，在多伦多就别想做地产”？！千万别被这句话耽误了一辈子！\n\n太多想转行多伦多地产的朋友，连报名表都不敢填，全卡在一句：“我英文不够溜，老外客户接不住怎么办？”\n\n醒醒吧！多伦多是全世界最多元的城市，客户找你买几百万的房子，根本不是为了考你雅思口语 9 分，而是看你能不能：\n🔥 听懂他们真正的需求和顾虑\n🔥 帮他们看穿房子背后的坑，省下几万甚至几十万\n🔥 关键时刻靠谱、顶得住事、把交易安全落地！\n\n在 AVISION HOME，我们有中英双语全套合同话术库 + AI 英文邮件/文案一键生成 + Broker 关键谈判亲自把关！\n语言是工具，专业和信任才是你的印钞机！\n\n👇 还在纠结英文关的你，私信扣【入行】，免费帮你评估你的转行可行性！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #多伦多转行 #英文不好能做地产吗 #AvisionHome #GTA华人地产",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_myth03_en_dark"
   },
   {
     "id": "rec_92",
@@ -673,7 +680,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "筛选“想认真做地产、有长期主义心态”的优质新人，过滤掉只想赚快钱的浮躁人群。",
     "adCopy": "💥 别再迷信什么“一夜暴富的地产秘籍”了！揭秘多伦多做得最稳的那批经纪，背后真正的狠招！\n\n很多人刚入行，天天四处打听：“那个月月开单的大神，到底有什么独家内幕？”\n真相可能会让你大跌眼镜——\n做得稳的经纪，根本没有什么见不得光的玄学，他们只是把别人嫌麻烦的事做到了极致：\n✅ 稳定的内容输出：别人三天打鱼两天晒网，他们靠系统每周雷打不动刷屏专业度\n✅ 标准的跟进节奏：不讨好、不消失，把每个潜在客户都养成了铁杆转介绍\n✅ 靠谱的团队托底：遇到难题背后有 Broker 和营销团队撑腰，从不掉链子\n\n运气只能让你开一单，系统才能让你年年稳赢！\n👇 私信【稳赢】，看看 AVISION HOME 是怎么把新人打造成“稳定开单机器”的！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #地产干货 #新人成长 #AvisionHome #GTA地产",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_myth08_steady"
   },
   {
     "id": "rec_10",
@@ -741,7 +749,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "非常扎心的算账逻辑！适合配真实案例（例如成交一套 $100 万房子，扣完各项费用实际留多少），评论区互动率极高。",
     "adCopy": "💸 市场越难做，选错公司的代价越惨重！辛辛苦苦成一单，最后真正留进你口袋里的到底还剩多少？！\n\n很多经纪一年到头累死累活，年底一盘账却傻眼了：\n📉 公司抽走一大块\n📉 品牌费、办公费、交易杂费月月照扣不误\n📉 拍房、做图、推广全得自己掏腰包……\n\n好行情时这些钱你可能不在乎，但在现在这种精耕细作的市场里，**每一分钱的成本、每一次团队的支持，都直接决定你是赚得盆满钵满，还是贴钱陪跑！**\n\n来 AVISION HOME，算一笔明明白白的账：\n✅ 高性价比透明分成，把辛苦钱留给自己\n✅ 免费用全套 AI 营销设计系统，省下大笔推广费\n✅ Broker 亲自陪跑控盘，帮你把“差点丢的单”变成真金白银！\n\n👇 私信【真实到手】，1 分钟帮你对比算清一年能多留多少钱！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多地产经纪 #经纪分成 #GTA地产跳槽 #AvisionHome #真实收入",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_market_keep"
   },
   {
     "id": "rec_151",
@@ -792,7 +801,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "公司最完整的“一站式招募全景图”！适合置顶小红书、官网招聘页主视觉、以及微信群/朋友圈直推。",
     "adCopy": "🚀 别再听那些喊口号打鸡血的洗脑大会了！真正让地产经纪变强的，只有这 3 样硬核配置：【系统 + AI + 团队】！\n\n在多伦多单打独斗做地产，真的太累了！\n既要当销售、又要当美工、又要当文案、还要懂合规、会剪辑……一个人活成一支杂牌军，怎么跟正规军抢客户？\n\nAVISION HOME 正式招募新老地产经纪！我们不灌鸡汤，直接给你全副武装：\n⚙️ **系统化**：标准获客 + 卖房 + 复盘 SOP，新人照着做也能稳步出单\n🤖 **AI 赋能**：自研营销设计工作台，海报、画册、5 秒动效短视频一键搞定\n🤝 **强团队**：Broker 实战带教 + 团队资源共享，遇到硬骨头有人跟你并肩打！\n\n单打独斗拼体力，借势系统拼降维打击！\n👇 欢迎新老 Agent 私信【加入】，来公司喝杯茶，亲眼看看我们的系统有多香！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#多伦多地产招募 #AI地产团队 #AvisionHome #GTA地产经纪 #系统赋能",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_sys_ai_team"
   },
   {
     "id": "rec_56",
@@ -808,7 +818,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "最能打动“讨厌花时间做图写文案”的成熟经纪！直接展示海报、月报、社区介绍等真实产出，说服力拉满。",
     "adCopy": "🤖 别把 AI 当噱头！多伦多已经有地产经纪靠 AI，把每天 4 小时的繁琐杂活压缩到 10 分钟！\n\n还在手动改尺寸、熬夜写双语房源介绍、到处找免费丑模板？\n当你还在为一张朋友圈海报抓耳挠腮时，AVISION HOME 的经纪早就用公司专属 AI 营销系统：\n✨ 一键套用官方高级深海蓝/豪宅风视觉模板\n✨ 自动生成小红书/IG/朋友圈三端爆款文案\n✨ 直接导出 5 秒动效短视频 + 印刷级 Open House 画册！\n\nAI 永远不会取代有温度的地产经纪——但**会用 AI 的经纪，正在疯狂取代不会用 AI 的经纪！**\n\n想把时间还给客户和生活，让专业效率直接起飞？\n👇 私信【AI营销】，免费预约体验 Avision 内部营销工作台！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#AI赋能地产 #多伦多地产经纪 #效率翻倍 #AvisionHome #GTA地产",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_ai_not_hype"
   },
   {
     "id": "rec_130",
@@ -824,7 +835,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "极强的情感共鸣！精准戳中单打独斗 2–5 年的老经纪痛点（有问题有人回、Deal 忙时有人配合、Marketing/行政支持、保留个人品牌）。",
     "adCopy": "🙌 做地产，真的不用什么都一个人硬扛！\n\n凌晨改 Offer 没人商量、客户临时砍价心里发慌、拿到 Listing 不知道怎么包装才显高级……\n你是不是也觉得，做地产经纪最消耗人的不是跑盘，而是那种“孤立无援”的无力感？\n\n在 AVISION HOME，我们打造的不是冰冷的“挂牌仓库”，而是一个真正能托底的实战家：\n🛡️ **签单有底气**：Broker of Record 亲自把关，复杂交易有人兜底\n🎨 **包装有排面**：公司全套视觉物料 + AI 营销支持，新人也能拿出顶级排面\n🔥 **成长有节奏**：同行互助 + 实战复盘，让你每天都能看见进步！\n\n一个人走得快，但选对平台才能走得远、赚得稳！\n👇 私信【聊聊】，无论是刚拿牌还是想换个更有温度的平台，Avision 随时欢迎你！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#多伦多地产经纪招募 #地产团队 #AvisionHome #GTA地产 #不再孤单",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_not_alone"
   },
   {
     "id": "mag_04_negotiation",
@@ -858,7 +870,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "极强的小红书爆款封面质感！标题大字一眼抓人，适合做成“Kenny 访谈”固定栏目封面模板。",
     "adCopy": "🎬 【爆款访谈】客户一眼就看出你是“纯新手”？Kenny 揭秘：地产新人怎么用 3 招彻底撕掉“新手味”！\n\n最扎心的事莫过于：你明明很拼、态度超好，客户却悄悄跟朋友说“这个经纪看着不太有经验，还是换个老手吧”……\n\n到底是什么暴露了你的“新手味”？！\nKenny 在这场干货访谈里直接一针见血：\n⚡ 暴露点 1：客户一问价格/市场就慌，只会附和不敢给专业判断\n⚡ 暴露点 2：回复消息没有节奏感，把顾问做成了 24 小时随叫随到的“客服”\n⚡ 暴露点 3：看房只会念房间尺寸，不会帮客户看风险、算大账！\n\n想让客户第一面就觉得你“稳、准、狠、值得托付”？\n来 AVISION HOME，Kenny 亲自手把手带你脱胎换骨！\n\n👇 评论或私信【去新手味】，领取完整版新人专业度提升笔记！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#去新手味 #多伦多地产新人 #Kenny访谈 #AvisionHome #地产干货",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_rookie_vibe_var"
   },
   {
     "id": "rec_60",
@@ -908,7 +921,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "超高收藏价值的实战表！完美展示 Avision 内部培训的落地程度，文案可加“加入我们领完整客户跟进话术库”。",
     "adCopy": "😰 客户看完房没下文，到底该什么时候 Follow Up，才既能推进成交、又不被拉黑讨厌？！\n\n这是 99% 多伦多地产新人最头疼的生死题！\n追太紧 → 客户觉得你像催命的推销员，直接已读不回！\n不敢追 → 拖着拖着客户凉了，下周朋友圈晒出跟别人签单的钥匙照！\n\n高段位 Follow Up 的核心根本不是问“你考虑得怎么样了？”，而是**每次联系都带着“新价值”**：\n✅ 同小区刚出的最新成交价对比\n✅ 刚好匹配他预算的隐藏性价比好房\n✅ 一条帮他避坑的贷款/交房小提醒\n\n只要你每次出现都在帮客户省钱、避坑，客户不仅不会烦你，还会主动问你意见！\n👇 私信【跟进】，免费领取《Avision 高转化不尬聊 Follow Up 模板》！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#地产跟进技巧 #FollowUp #多伦多地产经纪 #AvisionHome #成交干货",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_follow_up"
   },
   {
     "id": "mag_05_social_reco",
@@ -942,7 +956,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "小红书地产新人必藏神图！直接证明公司懂内容营销，吸引想靠自媒体突围的新老经纪。",
     "adCopy": "🤯 别再找借口说“我没房源发不了小红书”了！老手教你：哪怕只有 1 套 Listing，也能疯狂拆出 15 条爆款内容！\n\n多少新人天天刷着手机叹气：“我手里没挂牌，社媒完全没素材啊！”\n太浪费了！在懂流量的经纪眼里，**1 套房 = 15 条精准吸客大片**：\n🔥 上市前：Coming Soon 悬念预告 + 装修/Staging 改造前后对比\n🔥 上市中：30 秒亮点快剪 + 学区/周边美食实探 + 户型优缺点大实话 + 买家月供算账\n🔥 开放屋：Open House 现场花絮 + 买家最关心的 3 个问题 QA\n🔥 成交后：Sold 复盘 + 为什么这套房能快速高价成交的底层逻辑！\n\n在 AVISION HOME，我们连这 15 条内容的模板和排版都帮你做好了，直接套用就能发！\n👇 私信【15条】，免费领《1 套房源拆 15 条爆款选题清单》！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#地产自媒体 #小红书获客 #多伦多地产经纪 #内容营销 #AvisionHome",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_1_listing_15"
   },
   {
     "id": "rec_225",
@@ -958,7 +973,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "新人刚入行非常迷茫该先做什么物料，这张图直接给出标准答案，顺带引出“加入 Avision，这些基础物料公司帮你全套配齐”。",
     "adCopy": "📦 刚考完多伦多地产牌，第一批 Marketing Materials 到底要准备什么？别瞎花冤枉钱，照着这份清单配齐就行！\n\n见过太多新人刚入行，花了几千刀买一堆根本用不上的印刷品，结果真正见客户时，连张像样的名片和 Open House 手册都拿不出来！\n\n真正能帮你第一天就显得“贵气又专业”的基础物料其实就这几样：\n🪪 质感高级的个人名片 + 电子名片\n📱 统一品牌色的社媒海报模板（上市 / 开放屋 / 成交喜报）\n🏡 4 页专业 Open House 房源画册 + 访客登记表\n🪧 醒目大气的 For Sale / Open House 路牌与门挂传单\n\n最爽的是：加入 AVISION HOME，以上全套官方原版设计模板**系统里全都有，改个名字照片 3 分钟直接出印刷级 PDF！**\n\n👇 私信【物料清单】，直接发你完整筹备攻略！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#地产新人必备 #多伦多地产经纪 #个人品牌物料 #AvisionHome #GTA地产",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_marketing_materials"
   },
   {
     "id": "rec_61",
@@ -1009,7 +1025,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "【注：客户端卖房获客图，亦可作招聘实力背书】展示 Avision 的创意策划能力与卖房 6 步全流程 SOP。",
     "adCopy": "📱 房子一挂牌，手机通知叮咚响个不停，却全是来看热闹的？卖房根本不用把自己折腾到神经衰弱！\n\n很多房主以为卖房就是挂上 MLS 等电话，结果：\n😫 预约看房时间乱成一锅粥，一家人天天被迫出门躲避\n😫 问价的、砍大刀的、不靠谱的轮番轰炸，情绪直接崩溃\n😫 忙活一个月，真正有实力的靠谱买家一个没筛出来！\n\n在 AVISION HOME，我们用**全流程卖房托管体系**帮房主把噪音全挡在门外：\n✅ 上市前精准定价 + 视觉大片包装，直接吸引高意向精准买家\n✅ 严格筛选看房预约与买家资质，拒绝无效打扰\n✅ 每周透明化数据战报，你只管安心喝茶等好消息！\n\n这也是为什么越来越多高净值房主信赖 Avision——更是想做高端卖房业务的经纪，必须拥有的最强武器！\n👇 卖房咨询 / 经纪加盟，私信或致电：905-531-3388\n🏢 Avision Home Realty Inc., Brokerage\n#多伦多卖房 #全流程卖房服务 #AvisionHome #GTA地产经纪 #专业背书",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_listed_notifications"
   },
   {
     "id": "rec_201",
@@ -1025,7 +1042,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "高端品牌感海报，适合展示公司内容调性与卖家服务主张。",
     "adCopy": "😮‍💨 卖房，真的不用把自己搞得手忙脚乱、全家鸡飞狗跳！\n\n打包、清洁、修补、拍照、安排看房、跟买家扯皮……光想想就头大？\n其实只要找对团队，卖房完全可以是一场从容优雅的资产升级：\n🔹 上市前：一站式评估、软装 Staging、专业拍摄与视觉包装\n🔹 推广期：小红书 + IG + 微信 + 线下精装画册 360° 全网轰炸\n🔹 谈判期：资深团队把关每一条 Offer 条款，护航最高成交价！\n\n在 AVISION HOME，我们把复杂的卖房拆成清晰的 SOP——让房主省心，让经纪在客户面前底气十足！\n👇 想了解我们的卖房全案流程或加入团队，欢迎随时私信！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多卖房攻略 #省心卖房 #AvisionHome #Markham地产 #专业地产团队",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_sell_calm"
   },
   {
     "id": "rec_105",
@@ -1041,7 +1059,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "极具震撼力的城市地标大屏视觉！招聘时展示可大幅提升品牌格局感（注：原图含个别细微文字排版，复用模板时可精修文字）。",
     "adCopy": "🌆 登上多伦多 Yonge 街大屏气场的宣言：**卖房，绝不等于一场噩梦！**\n\n为什么有的房主卖完房大病一场，有的房主却轻轻松松超叫价成交、笑着拿支票？\n差距从来不在房子本身，而在背后那支团队的**执行力与专业度**！\n\nAVISION HOME REALTY INC. 用十年深耕 GTA 的实战经验，把每一套挂牌都当作旗舰作品来操盘：\n🏆 顶级视觉呈现，让你的房子在全网房源里一眼脱颖而出\n🏆 精准定价与多渠道精准投放，把真正买得起的买家拉进门\n🏆 强悍谈判与全程风控，守住你的每一分资产价值！\n\n想卖得漂亮？还是想加入一支能让你拿出这种排面的经纪团队？\n📞 905-531-3388 | 🏢 Avision Home Realty Inc., Brokerage\n#多伦多卖房 #YongeStreet #AvisionHome #多伦多地产 #豪宅级服务",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_sell_not_nightmare"
   },
   {
     "id": "rec_149",
@@ -1057,7 +1076,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "双用途神图！既能发给买家体现经纪价值，也能用于招聘新人培训“优秀经纪的 5 项核心能力”。",
     "adCopy": "❓ 总有人说“买房不就是经纪开个门吗，凭什么赚佣金？”——看完这 5 件事，你就知道好经纪能帮你省下几十万！\n\n别再把地产经纪当成“开门工具人”了！一套几百万的房子，背后藏着多少看不见的暗雷？\n一个真正顶尖的买房经纪，在你看房前、中、后默默替你扛下了这 5 大硬核工作：\n1️⃣ 区域与历史成交深度排查，绝不让你当高位接盘侠\n2️⃣ 现场火眼金睛看结构、漏水、改建与隐患，避开大坑房\n3️⃣ 摸清卖家真实动机，制定一击必中的出价谈判策略\n4️⃣ 严审合同条款、验房与贷款条件，守住你的定金安全\n5️⃣ 协调律师、贷款、交房全流程，直到你稳稳拿到钥匙！\n\n在 AVISION HOME，我们就是按这个标准训练每一位经纪！\n👇 买房避坑咨询 / 想成为真正值钱的专业经纪，欢迎私信！\n🏢 Avision Home Realty Inc. | 📞 905-531-3388\n#多伦多买房 #地产经纪价值 #买房避坑 #AvisionHome #GTA买房",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_buyer_value"
   },
   {
     "id": "rec_142",
@@ -1090,7 +1110,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "【注：房源推广示例图】招聘沟通时拿给经纪看“这就是公司能帮你做的房源营销视觉”。",
     "adCopy": "🎨 看看什么叫“把一套 1 房公寓，拍出豪宅杂志感”！这就是 AVISION HOME 的房源视觉标杆！\n\n为什么同样是北约克 1 房公寓招租，有的经纪发朋友圈像电线杆小广告，无人问津；\n而我们做出来的海报，一眼高级、信息清晰、看房私信直接爆棚？！\n\n秘密就在于：\n✨ 统一的深海蓝与香槟金视觉体系，客户一刷就记住你的专业度\n✨ 核心卖点（户型、地段、交通、价格）3 秒内一目了然\n✨ 全套模板已内置在 AVISION 专属营销工作台，经纪 3 分钟一键替换房源图就能出同款！\n\n好房子配好包装，好经纪配好平台！\n👇 想拥有同款顶级房源视觉系统？私信【视觉系统】加入 AVISION HOME！\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#房源海报设计 #北约克租房 #AvisionHome #地产视觉标杆 #多伦多地产经纪",
     "platform": "wechat",
-    "platformLabel": "微信"
+    "platformLabel": "微信",
+    "setId": "set_visual_benchmark"
   },
   {
     "id": "mag_07_listing_precon",
@@ -1231,7 +1252,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "精准吸引还在研究 Humber 考牌流程的潜在新人，顺理成章建立前期联系，等考完牌自然加入 Avision。",
     "adCopy": "🤯 WAIT… people STILL think you have to quit your job and sit in a campus classroom to get your Ontario real estate licence?!\n\nNot anymore! That myth is costing ambitious people MONTHS of hesitation.\nYou can study online, on your own schedule — evenings, weekends, even on your lunch break — while keeping your current paycheque intact!\n\nThe real challenge isn’t passing the exams. It’s what happens the DAY AFTER you get licensed:\n⚡ Who teaches you how to write a winning Offer?\n⚡ Who hands you luxury-grade marketing templates so you don’t look like a rookie?\n⚡ Who sits beside you when your first real client calls?\n\nAt AVISION HOME, we guide you BEFORE you even finish your courses so you hit the ground running!\n\n👇 DM “LICENCE” for our latest Ontario Real Estate Licensing Roadmap — 100% free.\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#OntarioRealEstate #HumberRealEstate #TorontoRealtor #CareerChangeGTA #AvisionHome",
     "platform": "instagram",
-    "platformLabel": "Instagram"
+    "platformLabel": "Instagram",
+    "setId": "set_myth04_campus"
   },
   {
     "id": "rec_42",
@@ -1298,7 +1320,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "Kenny 本人出镜的英文财务真相海报，适合 IG Reels 封面或 LinkedIn 帖子。",
     "adCopy": "📊 New to Toronto Real Estate? Forget the hype — let’s talk REAL NUMBERS after your very first deal!\n\nMost brokerages love showing you a massive gross commission cheque in recruitment ads… and conveniently hide the deductions column.\nBefore you commit your career to any brokerage, look at the FULL equation:\n💰 What you keep on Deal #1 (after EVERY fee)\n🛠️ What marketing, design & AI tools you get without paying extra\n🧠 Who actually sits with you to make sure Deal #1 doesn’t fall apart!\n\nAt AVISION HOME, we put real numbers and real support on the table from Day 1 — no fluff, no empty promises.\n\n👇 DM “REAL TALK” and let’s run your numbers together over coffee!\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#NewRealEstateAgent #TorontoRealEstate #RealNumbers #AvisionHome #GTACareer",
     "platform": "instagram",
-    "platformLabel": "Instagram"
+    "platformLabel": "Instagram",
+    "setId": "set_real_numbers"
   },
   {
     "id": "rec_30",
@@ -1348,7 +1371,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "直接展示 Avision 的实战带教文化，吸引渴望跟着老兵跑现场的新人经纪。",
     "adCopy": "🔥 STOP watching endless YouTube videos and wondering why you’re not closing deals — GO SHADOW!\n\nReading textbooks won’t teach you how to handle a tense multiple-offer night in Toronto.\nListening to theory won’t teach you how to calm down a nervous seller when inspections uncover a surprise.\n\nThe fastest shortcut in GTA real estate?\n**SHADOW a real deal. Watch how pros negotiate. Ask questions. Absorb the playbook.**\n\nAt AVISION HOME, we don’t lock new agents in a corner with boring PDFs — we bring you into the real action so you learn in 30 days what takes others 2 years!\n\n👇 Ready to shadow, learn & grow? DM “SHADOW” and let’s talk!\n🏢 Avision Home Realty Inc., Brokerage | 📞 905-531-3388\n#ShadowAnAgent #NewTorontoRealtor #RealEstateMentorship #AvisionHome #GTARealtor",
     "platform": "instagram",
-    "platformLabel": "Instagram"
+    "platformLabel": "Instagram",
+    "setId": "set_go_shadow"
   },
   {
     "id": "rec_43",
@@ -1381,7 +1405,8 @@ window.RECRUITMENT_POSTERS = [
     "copyIdea": "英文卖房创意海报，向潜在经纪展示公司中英双语一致的高级设计产出。",
     "adCopy": "📱 Listed your home and suddenly your phone won’t stop buzzing — yet ZERO serious offers are coming in?!\n\nSelling a home in the GTA shouldn’t feel like a full-time crisis management job.\nWithout a structured system, sellers end up stressed by unqualified showings, chaotic schedules, and radio silence when it actually matters.\n\nAt AVISION HOME REALTY INC., our end-to-end listing system handles the chaos for you:\n✨ Luxury-grade staging, photography & multi-platform digital launch\n✨ Smart showing coordination & buyer qualification\n✨ Clear weekly performance reports & sharp negotiation from List to Sold\n\nWhether you’re a homeowner ready to sell smarter, or an agent who wants a brokerage with real systems behind you — let’s talk!\n📞 905-531-3388 | 🏢 Avision Home Realty Inc., Brokerage\n#SellYourHomeGTA #TorontoListingAgent #AvisionHome #RealEstateSystems",
     "platform": "instagram",
-    "platformLabel": "Instagram"
+    "platformLabel": "Instagram",
+    "setId": "set_listed_notifications"
   },
   {
     "id": "rec_177",
@@ -1633,5 +1658,546 @@ window.RECRUITMENT_POSTERS = [
     "platformLabel": "小红书",
     "isXhsSafe": true,
     "setId": "set_dont_rush"
+  },
+  {
+    "id": "xhs_rec_147",
+    "setId": "set_myth03_en_dark",
+    "routeId": "route_1",
+    "file": "xhs_rec_147.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "myth03_en_dark",
+    "title": "【小红书合规版】英文不够母语级，就不能做多伦多地产？",
+    "topic": "语言迷思破冰",
+    "style": "小红书人物干货海报",
+    "hook": "客户找你买几百万的房，根本不是考雅思口语，而是看你能不能解决真问题！",
+    "copyIdea": "小红书防限流合规版：零敏感词、零联系方式、纯干货破冰，适合多伦多新人笔记。",
+    "adCopy": "💡 很多想在多伦多转行做地产的朋友，第一步就卡在一句：“我英文不够母语级，是不是根本做不来？”\n\n其实真不用自己吓自己！多伦多本就是全球最多元的城市，客户托付几百万资产，看重的从来不是口音多像本地人，而是这 3 件事：\n✅ 能不能听懂他们真正的居住需求与预算顾虑\n✅ 能不能看穿房源背后的结构与地段暗雷，帮他们避坑省钱\n✅ 关键节点稳重靠谱，把每一份合同和交易安全落地\n\n双语沟通在大多伦多反而是天然优势，把专业功底打扎实才是硬道理！\n💬 你刚考牌或准备入行时，最担心的第一件事是什么？欢迎在评论区聊聊，点赞收藏备用～\n#多伦多地产笔记 #大多伦多生活 #地产新人成长 #多伦多转行"
+  },
+  {
+    "id": "xhs_rec_8",
+    "setId": "set_myth08_steady",
+    "routeId": "route_1",
+    "file": "xhs_rec_8.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "myth08_steady",
+    "title": "【小红书合规版】新手迷思 08：做得最稳的经纪，真的有神秘诀窍吗？",
+    "topic": "长期主义心态",
+    "style": "小红书杂志干货海报",
+    "hook": "没有一夜爆红的玄学，只有把别人嫌麻烦的基本功持续做到极致。",
+    "copyIdea": "小红书防限流合规版：用长期主义心法引发同频互动，无敏感词。",
+    "adCopy": "📌 刚入行时，大家总爱打听：“那些每个月都能稳定开单的前辈，到底有什么不外传的秘籍？”\n\n观察久了你会发现，真正做得稳的人，根本没有什么玄学，只是把 3 件最朴素的事一直做下去：\n1️⃣ 内容持续输出：不三天打鱼两天晒网，每周稳稳分享实用市场解读\n2️⃣ 跟进有节奏感：不卑不亢、不消失也不硬催，把每个潜在客户养成长期信任\n3️⃣ 坚持复盘借力：多跟有实战经验的导师交流，少走弯路持续迭代\n\n地产是一场长跑，拼的从来不是一时冲动，而是可复制的日常系统。\n💬 你觉得做地产最难坚持的习惯是哪一个？评论区一起打卡交流～\n#多伦多地产干货 #长期主义 #地产新人必看 #成长思维"
+  },
+  {
+    "id": "xhs_rec_153",
+    "setId": "set_myth04_campus",
+    "routeId": "route_1",
+    "file": "xhs_rec_153.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "myth04_campus",
+    "title": "【小红书合规版】新手迷思 04：考安省地产牌，必须辞职去学校坐班吗？",
+    "topic": "考牌课程科普",
+    "style": "小红书实景科普海报",
+    "hook": "别再被旧观念耽误几个月！在职也能按自己节奏稳步推进考牌。",
+    "copyIdea": "小红书防限流合规版：客观科普安省考牌节奏，适合在职转行人群收藏。",
+    "adCopy": "📚 还有人以为考安省地产牌，必须先辞职天天去学校坐班上课吗？\n\n早就不是这样啦！这个误区真的让很多想转行的朋友白白犹豫了好几个月：\n✨ 课程模块高度灵活，大量理论内容都支持在线自主安排时间学习\n✨ 上班族完全可以利用下班后和周末稳步推进，不用承受断收入的压力\n✨ 备考期间还可以提前了解带看流程、市场数据与合规常识，一拿牌就能顺畅上手\n\n万事开头难，先迈出了解第一步，往往比空想更有用！\n💬 有正在备考或刚拿牌的小伙伴吗？你们平时一天抽几个小时复习？评论区交流一下～\n#安省地产考牌 #多伦多转行 #多伦多生活笔记 #副业成长"
+  },
+  {
+    "id": "xhs_rec_96",
+    "setId": "set_market_keep",
+    "routeId": "route_2",
+    "file": "xhs_rec_96.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "market_keep",
+    "title": "【小红书合规版】市场越难，越要算清账：成一单你最后真正留下多少？",
+    "topic": "抽成与实际到手算账",
+    "style": "小红书人物干货海报",
+    "hook": "表面数字 ≠ 真正到手！入行前一定要把 4 项隐性成本算明白。",
+    "copyIdea": "小红书防限流合规版：避开“公司/招募”等敏感词，聚焦新人财务规划干货。",
+    "adCopy": "🧮 市场精耕细作的阶段，更要学会给自己算一笔明白账！\n\n很多新人刚入行，只看表面佣金比例就匆匆做决定，年底一复盘才发现实际到手差了一大截：\n🔹 固定月费、行政杂费、牌照维护等日常开销\n🔹 房源拍摄、视觉排版、内容制作等推广投入\n🔹 遇到复杂条款或谈判卡壳时，有没有靠谱的资深导师及时把关\n\n真正划算的选择，从来不是只看表面数字，而是算清“净到手 + 成长效率 + 少踩坑省下的隐性成本”！\n💬 你入行算账时，觉得最容易被忽略的开销是哪一项？欢迎评论区分享避坑～\n#多伦多地产新人 #财务规划 #职场干货 #大多伦多笔记"
+  },
+  {
+    "id": "xhs_rec_154",
+    "setId": "set_real_numbers",
+    "routeId": "route_2",
+    "file": "xhs_rec_154.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "real_numbers",
+    "title": "【小红书合规版】第一单成交后，你的真实净到手怎么算？",
+    "topic": "抽成与实际到手算账",
+    "style": "小红书杂志干货海报",
+    "hook": "别只看毛佣金数字，看懂真实支出结构才能走得更稳更远。",
+    "copyIdea": "小红书防限流合规版：第一单财务复盘笔记，实用性强、高收藏率。",
+    "adCopy": "📊 刚拿到多伦多地产第一单，先别急着按毛佣金庆祝，把真实账本拆清楚才心里有底！\n\n一笔交易落袋前，建议新人养成习惯核对这 3 栏数字：\n1️⃣ 毛佣金 vs 实际留存比例（把所有扣项列清楚）\n2️⃣ 这笔单子的获客、交通、物料与视觉包装成本\n3️⃣ 预留税务与下阶段个人品牌投入的资金池\n\n把第一单当成小型创业项目的复盘，后面的每一单都会越做越顺、利润率越来越高！\n💬 你的第一单成交后，最让你意外的体验是什么？评论区一起聊聊～\n#多伦多地产笔记 #第一单复盘 #新人成长日记 #加拿大生活"
+  },
+  {
+    "id": "xhs_rec_25",
+    "setId": "set_sys_ai_team",
+    "routeId": "route_3",
+    "file": "xhs_rec_25.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "sys_ai_team",
+    "title": "【小红书合规版】让经纪真正变强的不是口号，是「系统 + AI + 团队」",
+    "topic": "AI 系统 + 团队提效",
+    "style": "小红书实景干货海报",
+    "hook": "单打独斗最耗精力，把杂活交给系统，把宝贵时间留给客户沟通。",
+    "copyIdea": "小红书防限流合规版：聚焦效率方法论，完全去除招商招募敏感字眼。",
+    "adCopy": "⚙️ 在多伦多单打独斗做地产，为什么很多人越做越累？\n\n因为一个人既要做市场分析、带看谈判，又要熬夜当美工、写双语内容、研究合规……精力全耗在杂活上，哪还有时间深耕客户？\n\n真正能帮你拉开差距的，是这 3 件硬核配置：\n🔹 标准化 SOP：从获客、带看到卖房复盘，每一步有章可循\n🔹 AI 效率工具链：房源整理、海报视觉、双语笔记几分钟高效产出\n🔹 实战团队同行：遇到棘手问题随时有人复盘支招，不再孤军奋战\n\n把重复工作交给系统，你只管专注建立信任与拿结果！\n💬 你平时工作中最耗时、最想交给 AI 解决的环节是哪一个？评论区聊聊～\n#AI效率工具 #多伦多地产日常 #个人成长系统 #职场提效"
+  },
+  {
+    "id": "xhs_rec_56",
+    "setId": "set_ai_not_hype",
+    "routeId": "route_3",
+    "file": "xhs_rec_56.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "ai_not_hype",
+    "title": "【小红书合规版】AI 不是噱头：把每天 4 小时杂活压缩到 10 分钟",
+    "topic": "AI 营销工具方法论",
+    "style": "小红书杂志干货海报",
+    "hook": "把熬夜改图写字的时间省下来，多约两位靠谱客户喝咖啡。",
+    "copyIdea": "小红书防限流合规版：分享 AI 实战提效心得，无品牌硬广与敏感词。",
+    "adCopy": "🤖 别再把 AI 当成遥远的概念了！现在很多高产的多伦多地产人，早就用 AI 把每天 4 小时的琐碎杂活压缩到 10 分钟！\n\n看看把工作流升级之后，日常有多丝滑：\n✨ 房源信息一整理好，配套海报排版和亮点摘要同步生成\n✨ 同一套房源，一键切换适配不同平台的阅读节奏与双语表达\n✨ 视觉风格统一克制，告别到处找模板拼贴的廉价感\n\nAI 永远替代不了人与人之间的真诚信任，但它能让懂工具的人比同行快上十倍！\n💬 你现在有用 AI 辅助日常工作吗？最常用在哪个场景？评论区交换一下好用的思路～\n#AI工作流 #效率神器 #多伦多职场 #地产人日常"
+  },
+  {
+    "id": "xhs_rec_130",
+    "setId": "set_not_alone",
+    "routeId": "route_3",
+    "file": "xhs_rec_130.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "not_alone",
+    "title": "【小红书合规版】做多伦多地产，真的不用什么都一个人硬扛",
+    "topic": "团队托底情感共鸣",
+    "style": "小红书人物共鸣海报",
+    "hook": "做久了才明白，最宝贵的不是喊口号，而是需要时身后有人接得住。",
+    "copyIdea": "小红书防限流合规版：温暖职场共鸣笔记，无招募导流敏感词。",
+    "adCopy": "🙌 深夜改条款没人商量、客户临时砍价心里没底、拿到挂牌不知道怎么包装才高级……\n\n做地产久了就会发现，最消耗人的往往不是跑盘的辛苦，而是那种什么都要自己硬扛的孤立感。\n\n身边有一群靠谱的实战伙伴，体验真的完全不同：\n🛡️ 关键条款和复杂谈判，有资深前辈帮你把关兜底，心里踏实\n🎨 房源视觉与推广物料有成熟体系支撑，不再熬夜硬撑\n🤝 日常案例互助复盘，彼此打气一起稳步成长\n\n一个人或许走得快，但一群同频的人，才能走得更稳更远。\n💬 做这一行以来，哪个瞬间让你最希望身边有人能搭把手？评论区聊聊吧～\n#多伦多地产生活 #职场共鸣 #成长伙伴 #大多伦多"
+  },
+  {
+    "id": "xhs_rec_e3_58",
+    "setId": "set_rookie_vibe_var",
+    "routeId": "route_4",
+    "file": "xhs_rec_e3_58.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "rookie_vibe_var",
+    "title": "【小红书合规版】实战访谈：3 招彻底去掉身上的「新手味」",
+    "topic": "去新手味与专业感",
+    "style": "小红书人物干货海报",
+    "hook": "不是装成熟，而是说话有章法、做事有准备、判断有分寸。",
+    "copyIdea": "小红书防限流合规版：实操型新人专业感提升干货，收藏率极高。",
+    "adCopy": "🎬 明明态度很好、跑得很勤，为什么客户还是一眼就觉得你像“刚入行的新手”？\n\n其实暴露“新手味”的，往往不是你的入行年限，而是这 3 个小细节：\n1️⃣ 客户一问市场走势就发慌，只会顺着附和，不敢用数据给客观判断\n2️⃣ 回复消息缺乏节奏感，把自己做成了随叫随到的客服，而不是专业顾问\n3️⃣ 帯看前功课没做透，等客户发现问题才支支吾吾查资料\n\n去掉新手味最好的办法，不是硬装老练，而是每次见面都多做一步准备——把数据和潜在隐患讲在客户前面，专业感立刻拉满！\n💬 你觉得一个专业顾问最打动你的特质是什么？评论区聊聊～\n#地产新人成长 #沟通技巧 #多伦多地产笔记 #职场进阶"
+  },
+  {
+    "id": "xhs_rec_e3_198",
+    "setId": "set_go_shadow",
+    "routeId": "route_4",
+    "file": "xhs_rec_e3_198.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "go_shadow",
+    "title": "【小红书合规版】新人提速最快的方法：别光刷视频，去一线实战跟学！",
+    "topic": "实战跟学 Shadow 体系",
+    "style": "小红书实景干货海报",
+    "hook": "书本教不会抢单现场的临场气场，亲眼跟学一次胜读十遍书。",
+    "copyIdea": "小红书防限流合规版：分享 Shadow 跟学法，激发新人实战行动力。",
+    "adCopy": "🔥 很多新人拿牌后天天在家刷教程、背话术，结果一到真实带看还是紧张到大脑空白！\n\n想最快跨过从 0 到 1 的门槛，最有效的方法其实是两个字：跟学（Shadow）！\n✅ 跟学 Open House：近距离看资深前辈怎么自然破冰、不生硬地留下客户印象\n✅ 跟学带看与验房：亲眼学怎么一眼识别户型硬伤、维护细节和议价空间\n✅ 跟学谈判与交割：把真实交易里的节奏和应变刻进肌肉记忆\n\n纸上得来终觉浅，多泡在一线实战现场，三个月顶别人摸索一年！\n💬 你刚开始跑现场时，最紧张的环节是带看、开放屋还是谈价格？评论区分享一下～\n#多伦多地产新人 #实战成长 #学习方法 #大多伦多生活"
+  },
+  {
+    "id": "xhs_rec_50",
+    "setId": "set_1_listing_15",
+    "routeId": "route_5",
+    "file": "xhs_rec_50.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "1_listing_15",
+    "title": "【小红书合规版】房源少发不了内容？1 套挂牌其实能拆 15 条笔记！",
+    "topic": "社媒内容拆解方法论",
+    "style": "小红书杂志干货海报",
+    "hook": "别只发上市和成交！从上市前到交割后复盘，处处都是高互动选题。",
+    "copyIdea": "小红书防限流合规版：超实用自媒体选题拆解，天然契合小红书算法。",
+    "adCopy": "🤯 总觉得手里房源少、不知道小红书该发什么？其实 1 套房完全能拆出 15 条高质量选题！\n\n别再只发干巴巴的“新上市”和“已成交”啦，试试按时间线拆解：\n📌 上市前（3 条）：软装整理前后对比 + 周边生活圈步行实探 + 筹备清单\n📌 上市中（8 条）：30 秒户型快剪 + 采光与动线大实话 + 买家高频 3 问 + 开放屋现场花絮\n📌 成交后（4 条）：定价逻辑复盘 + 谈判关键转折点 + 卖方最满意的细节总结\n\n用讲故事和分享干货的方式拍房，不仅不缺素材，还能吸引真正认可你专业度的同频粉丝！\n💬 这 3 个阶段里，你最爱看哪一类房产内容？点赞收藏慢慢用～\n#小红书运营思路 #多伦多看房笔记 #内容创作干货 #自媒体成长"
+  },
+  {
+    "id": "xhs_rec_135",
+    "setId": "set_listed_notifications",
+    "routeId": "route_6",
+    "file": "xhs_rec_135.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "listed_notifications",
+    "title": "【小红书合规版】房子一挂牌通知响不停？全流程卖房托管怎么降噪",
+    "topic": "卖房服务 SOP 展示",
+    "style": "小红书实景干货海报",
+    "hook": "预约、反馈、报价、交割繁琐琐碎，理顺流程就能从容卖房。",
+    "copyIdea": "小红书防限流合规版：面向房主与地产同行分享卖房 SOP 价值，无敏感词。",
+    "adCopy": "📱 准备在多伦多卖房的朋友，最怕的是不是房子一挂出去，手机通知响个不停，全家天天手忙脚乱配合看房？\n\n其实一套成熟的卖房流程，核心就是帮房主把无效噪音挡在门外：\n✅ 上市前精准定价与高质感视觉包装，第一时间吸引真正有预算的诚意买家\n✅ 统一规划看房时段与买家反馈整理，不用每天被迫打乱生活节奏\n✅ 报价沟通与合同细节层层把关，让你每一步都清楚透明、从容决策\n\n你专注安心生活，繁琐的执行细节交给清晰的流程来推进！\n💬 你在卖房或帮客户挂牌时，觉得最头疼的是筹备阶段还是看房安排？评论区聊聊～\n#多伦多卖房攻略 #加拿大房产笔记 #卖房SOP #家居生活"
+  },
+  {
+    "id": "xhs_rec_105",
+    "setId": "set_sell_not_nightmare",
+    "routeId": "route_6",
+    "file": "xhs_rec_105.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "sell_not_nightmare",
+    "title": "【小红书合规版】卖房不等于噩梦：从定价到谈判的优雅升级",
+    "topic": "城市地标品牌心法",
+    "style": "小红书实景干货海报",
+    "hook": "同样卖一套房，决定体验与价格差距的从来是背后的执行细节。",
+    "copyIdea": "小红书防限流合规版：分享高品质卖房执行标准，优雅专业零硬广。",
+    "adCopy": "🌆 为什么有的房主卖完房精疲力竭，有的房主却从容优雅、顺利拿到理想价格？\n\n差距往往不在房子本身，而在上市前后这 3 个关键细节有没有做到位：\n🏆 视觉第一印象：清洁、软装搭配与专业灯光摄影，让房子在海量房源里一眼出挑\n🏆 推广节奏精准：线上多平台内容曝光 + 线下精致折页，把房子送到对的买家眼前\n🏆 数据支撑谈判：摸透周边近期成交与市场心理，每一轮博弈都有理有据\n\n把复杂留给专业流程，把从容留给自己的生活，卖房也可以是一场愉快的资产升级！\n💬 如果你准备卖房，最看重哪一步的准备？欢迎评论区交流～\n#多伦多卖房 #大多伦多房产 #卖房心得 #生活升级"
+  },
+  {
+    "id": "xhs_rec_82",
+    "setId": "set_visual_benchmark",
+    "routeId": "route_6",
+    "file": "xhs_rec_82.jpg",
+    "lang": "中文",
+    "platform": "xiaohongshu",
+    "platformLabel": "小红书",
+    "isXhsSafe": true,
+    "isPrimary": true,
+    "variantGroup": "visual_benchmark",
+    "title": "【小红书合规版】房源视觉标杆：把普通 1 房公寓拍出杂志大片感",
+    "topic": "房源视觉美学案例",
+    "style": "小红书实景美学海报",
+    "hook": "第一眼高级感，直接决定客户停不停下来看你的房源。",
+    "copyIdea": "小红书防限流合规版：去掉具体门牌地址与公司名，聚焦房源视觉美学分享。",
+    "adCopy": "🎨 同样是一套北约克 1 房公寓，为什么有的宣传图滑过去毫无印象，有的却一眼像家居杂志封面？\n\n秘诀其实藏在 3 个视觉排版细节里：\n✨ 克制统一的配色：深海蓝搭配香槟金，高级耐看，一眼建立专业信任感\n✨ 3 秒读懂的重点层级：户型亮点、地段交通与核心优势清晰分区，不堆砌杂乱文字\n✨ 标准化模板体系：无论是精巧租盘还是独立屋，都能保持一致的高水准呈现\n\n好的视觉包装，本身就是无声的实力背书。审美在线，客户自然更愿意停下来细看！\n💬 你刷房产笔记时，最先吸引你点进去的是封面排版还是价格标题？评论区说说看～\n#房产视觉设计 #多伦多租房笔记 #美学排版 #地产日常"
+  },
+  {
+    "id": "ig_rec_147",
+    "setId": "set_myth03_en_dark",
+    "routeId": "route_1",
+    "file": "ig_rec_147.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "myth03_en_dark",
+    "title": "Myth #03: Think Your English Isn't Fluent Enough for GTA Real Estate?",
+    "topic": "Language Myth Buster",
+    "style": "Instagram English Editorial",
+    "hook": "Clients don't hire you for a perfect accent — they hire you for clarity, trust, and execution.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "💬 Stop letting the 'my English isn't native-level' myth hold back your Toronto real estate career.\n\nIn one of the most multicultural cities in the world, clients trusting you with a $1M+ home aren't grading your accent. They care about 3 things:\n✅ Do you truly understand their goals and concerns?\n✅ Can you spot hidden property risks and protect their money?\n✅ Are you calm, prepared, and dependable when closing gets tense?\n\nBeing bilingual in the GTA isn't a weakness—it's a competitive edge when backed by the right brokerage system.\n👇 DM 'START' for a 1-on-1 coffee chat with Kenny Liu, FRI.\n🏢 Avision Home Realty Inc., Brokerage\n#TorontoRealEstate #GTARealtor #NewRealEstateAgent #BilingualRealtor #AvisionHome"
+  },
+  {
+    "id": "ig_rec_8",
+    "setId": "set_myth08_steady",
+    "routeId": "route_1",
+    "file": "ig_rec_8.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "myth08_steady",
+    "title": "Myth #08: What's the Real 'Secret' Behind Consistent Top Agents?",
+    "topic": "Long-Term Consistency",
+    "style": "Instagram English Editorial",
+    "hook": "It isn't luck or a hidden shortcut—it's repeating the right fundamentals week after week.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "📌 Everyone asks top-producing GTA agents: 'What's your secret trick?'\n\nThe honest answer? There's no magic hack. Consistent closers simply master the unglamorous habits everyone else skips:\n1️⃣ Consistent weekly content that builds local authority\n2️⃣ Disciplined follow-up—never pushy, never ghosting\n3️⃣ Real broker mentorship and repeatable systems that keep you sharp\n\nConsistency beats hype in every single market cycle.\n👇 DM 'SYSTEM' if you want a structured brokerage behind your growth.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateMindset #TorontoRealtor #GTARealEstate #AgentGrowth #AvisionHome"
+  },
+  {
+    "id": "ig_rec_96",
+    "setId": "set_market_keep",
+    "routeId": "route_2",
+    "file": "ig_rec_96.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "market_keep",
+    "title": "Tough Market? Know What You Actually Keep Per Deal.",
+    "topic": "Commission & Net Take-Home",
+    "style": "Instagram English Editorial",
+    "hook": "2.5% gross commission is never your net take-home. Audit the real numbers before you choose a brokerage.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "💸 In a tighter Toronto market, choosing the wrong brokerage gets expensive fast.\n\nBefore you celebrate a gross commission headline, look at what actually stays in your pocket after every deal:\n📉 Brokerage splits, desk fees, and surprise transaction charges\n📉 Out-of-pocket photography, flyer design, and social ad spend\n📉 The hidden cost of figuring out tough negotiations with zero broker backup\n\nAt AVISION HOME, we put transparent numbers, in-house AI marketing, and real broker mentorship on the table from Day 1.\n👇 DM 'NUMBERS' for a private, no-pressure breakdown.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateCommission #TorontoRealtor #GTABrokerage #RealEstateCareers #AvisionHome"
+  },
+  {
+    "id": "ig_rec_25",
+    "setId": "set_sys_ai_team",
+    "routeId": "route_3",
+    "file": "ig_rec_25.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "sys_ai_team",
+    "title": "Hype Doesn't Scale Agents. Systems + AI + Team Do.",
+    "topic": "AI System & Team Recruiting",
+    "style": "Instagram English Editorial",
+    "hook": "Stop trying to be salesperson, graphic designer, copywriter, and admin all by yourself.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🚀 Pep talks don't close deals. Real infrastructure does.\n\nTrying to run your GTA real estate business completely solo means burning hours on flyers, captions, and admin instead of meeting clients.\n\nAt AVISION HOME, we equip new and experienced agents with:\n⚙️ Proven SOPs for lead gen, listing launches, and client follow-up\n🤖 In-House AI Marketing Hub for luxury bilingual posters & social campaigns\n🤝 Direct Broker of Record Mentorship whenever negotiations get complex\n\nTurn efficiency into your sharpest competitive edge.\n👇 DM 'TEAM' to book a private coffee chat.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateTech #GTARealtor #TorontoBrokerage #RealEstateTeam #AvisionHome"
+  },
+  {
+    "id": "ig_rec_56",
+    "setId": "set_ai_not_hype",
+    "routeId": "route_3",
+    "file": "ig_rec_56.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "ai_not_hype",
+    "title": "AI Isn't a Buzzword — Cut 4 Hours of Busywork to 10 Minutes.",
+    "topic": "AI Marketing Workspace",
+    "style": "Instagram English Editorial",
+    "hook": "Spend less time formatting listing flyers at midnight and more time closing clients.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🤖 AI isn't a gimmick—top GTA agents are already using it to turn 4 hours of marketing busywork into 10 minutes.\n\nInside the AVISION HOME Agent Marketing Studio, our agents get:\n✨ Instant luxury templates tailored to every new listing\n✨ Ready-to-post bilingual captions built for Instagram, WeChat, and RedNote\n✨ 5-second animated promos & print-ready Open House brochures\n\nAI will never replace trusted advisors—but AI-powered agents will outperform everyone still doing it manually.\n👇 DM 'DEMO' to see our marketing workspace in action.\n🏢 Avision Home Realty Inc., Brokerage\n#AIinRealEstate #RealEstateMarketing #TorontoRealtor #GTARealEstate #AvisionHome"
+  },
+  {
+    "id": "ig_rec_130",
+    "setId": "set_not_alone",
+    "routeId": "route_3",
+    "file": "ig_rec_130.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "not_alone",
+    "title": "You Don't Have to Carry Your Real Estate Career Alone.",
+    "topic": "Brokerage Backing & Culture",
+    "style": "Instagram English Editorial",
+    "hook": "The hardest part of real estate isn't showings—it's feeling unsupported when a deal is on the line.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🙌 Revising an offer late at night with no one to call? Staring at a tough negotiation wishing someone had your back?\n\nOnce you've been in real estate a while, you realize a brokerage shouldn't just be a licence hanger—it should be real backup when it counts:\n🛡️ Broker of Record guidance on complex deals and clauses\n🎨 Agency-grade listing design without hiring a full-time designer\n🤝 A collaborative GTA team that shares real strategies, not empty slogans\n\nRight team. Real backup. Faster growth.\n👇 DM 'COFFEE' for a confidential 1-on-1 chat with Kenny Liu, FRI.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateSupport #TorontoBrokerage #GTARealtor #RealtorLife #AvisionHome"
+  },
+  {
+    "id": "ig_rec_e3_58",
+    "setId": "set_rookie_vibe_var",
+    "routeId": "route_4",
+    "file": "ig_rec_e3_58.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "rookie_vibe_var",
+    "title": "3 Moves to Drop the 'Rookie Vibe' Fast (Kenny Interview)",
+    "topic": "Executive Presence & Confidence",
+    "style": "Instagram English Editorial",
+    "hook": "Confidence isn't faking 10 years of experience—it's showing up with preparation and structure.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🎬 Working hard, answering fast, and STILL sensing clients see you as a 'rookie'? Here's why—and how to flip it fast.\n\nIn our latest mentorship session, Kenny Liu, FRI broke down the 3 habits that instantly elevate your presence:\n1️⃣ Bring data-backed opinions instead of just nodding along\n2️⃣ Communicate on a calm advisor cadence—not anxious 24/7 customer support\n3️⃣ Prep every showing in advance so you flag risks before your client notices them\n\nPreparation is the fastest shortcut to trust.\n👇 DM 'MENTOR' to learn how we coach new GTA agents.\n🏢 Avision Home Realty Inc., Brokerage\n#NewRealtorTips #RealEstateCoaching #TorontoRealEstate #GTAAgent #AvisionHome"
+  },
+  {
+    "id": "ig_rec_93",
+    "setId": "set_follow_up",
+    "routeId": "route_4",
+    "file": "ig_rec_93.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "follow_up",
+    "title": "When Should You Follow Up Without Being Annoying?",
+    "topic": "Client Follow-Up SOP",
+    "style": "Instagram English Editorial",
+    "hook": "Stop texting 'Just checking in!' Follow a clean value-first timeline that converts without pressure.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "😰 Follow up too fast and you feel pushy. Wait too long and they buy with another agent.\n\nHere's the exact value-first follow-up cadence we teach our GTA agents:\n📅 Days 3–7: Share a newly sold comparable on their target street\n📅 Weeks 1–2: Send 1–2 curated listings with your honest pros & cons\n📅 Weeks 3–8: Drop a quick neighbourhood price or rate update—zero pressure\n\nEvery touchpoint should deliver fresh insight, never beg for a reply.\n👇 Save this framework & DM 'SOP' for more of our agent playbooks.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateFollowUp #RealtorSOP #TorontoRealtor #LeadConversion #AvisionHome"
+  },
+  {
+    "id": "ig_rec_50",
+    "setId": "set_1_listing_15",
+    "routeId": "route_5",
+    "file": "ig_rec_50.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "1_listing_15",
+    "title": "Low on Listings? Turn 1 Listing Into 15 High-Impact Posts.",
+    "topic": "Social Content Multiplication",
+    "style": "Instagram English Editorial",
+    "hook": "Don't stop at 'Just Listed' and 'Just Sold'—document the entire lifecycle from prep to closing.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🤯 Think you can't build a strong Instagram presence without 10 active listings? Think again.\n\nOne well-documented listing can easily fuel 15 high-converting posts:\n🔥 Pre-Launch: Staging before/after, prep checklist & neighbourhood walk-through\n🔥 Active: 30-second room tour, honest floorplan review & top buyer FAQs\n🔥 Post-Sale: Pricing strategy breakdown, offer-night lessons & seller story\n\nGreat content attracts clients long before they're ready to call.\n👇 Save this checklist & DM 'CONTENT' to see our agent content system.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateSocialMedia #RealtorContent #TorontoRealEstate #InstagramForRealtors #AvisionHome"
+  },
+  {
+    "id": "ig_rec_225",
+    "setId": "set_marketing_materials",
+    "routeId": "route_5",
+    "file": "ig_rec_225.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "marketing_materials",
+    "title": "New Agent Kit #05: Essential Marketing Materials You Actually Need",
+    "topic": "New Agent Marketing Kit",
+    "style": "Instagram English Editorial",
+    "hook": "Skip expensive fluff. Look polished and established from Day 1 with these 4 core essentials.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "📦 Just got your Ontario real estate licence? Don't waste thousands on random print swag nobody reads.\n\nFocus on the 4 core marketing essentials that make you look sharp from Day 1:\n🪪 Clean print + digital QR business card\n📱 Cohesive branded social templates for listings & market updates\n🏡 A crisp 1-page buyer/seller roadmap & Open House feature sheet\n🌐 A clear, professional online bio where clients can trust you instantly\n\nAt AVISION HOME, our new agents plug straight into our studio templates on Week 1.\n👇 DM 'KIT' to see how we launch new agents fast.\n🏢 Avision Home Realty Inc., Brokerage\n#NewRealEstateAgent #RealtorBranding #TorontoRealtor #RealEstateMarketing #AvisionHome"
+  },
+  {
+    "id": "ig_rec_201",
+    "setId": "set_sell_calm",
+    "routeId": "route_6",
+    "file": "ig_rec_201.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "sell_calm",
+    "title": "Selling Your Home Doesn't Have to Be Chaos.",
+    "topic": "Calm Full-Service Selling",
+    "style": "Instagram English Editorial",
+    "hook": "Pricing, prep, staging, showings, and negotiation—every step handled in calm, clear order.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "😮‍💨 Packing, repairs, staging, showings, buyer feedback, offer negotiations… selling a home can feel overwhelming when there's no system.\n\nWith the right team, it becomes a smooth, well-orchestrated upgrade:\n🔹 Pre-Market: Strategic pricing, staging & editorial-grade photography\n🔹 Launch: Multi-channel digital + luxury print exposure across the GTA\n🔹 Offer Night: Calm, data-driven negotiation protecting every dollar of your equity\n\nWhether you're a homeowner planning a move or an agent who wants luxury seller backing—let's talk.\n👇 DM 'SELL' to connect with our team.\n🏢 Avision Home Realty Inc., Brokerage\n#TorontoRealEstate #GTASellers #LuxuryRealEstate #HomeSellingTips #AvisionHome"
+  },
+  {
+    "id": "ig_rec_105",
+    "setId": "set_sell_not_nightmare",
+    "routeId": "route_6",
+    "file": "ig_rec_105.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "sell_not_nightmare",
+    "title": "Selling Your Home Shouldn't Be a Nightmare.",
+    "topic": "Flagship Seller Standard",
+    "style": "Instagram English Editorial",
+    "hook": "From pricing strategy to closing keys—leave the stress to us and keep living your life.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🌆 Why do some GTA homeowners end a sale exhausted while others close smoothly above expectations?\n\nThe difference is never luck—it's execution:\n🏆 Luxury visual presentation that makes buyers stop mid-scroll\n🏆 Targeted multi-platform exposure reaching qualified local & international buyers\n🏆 Experienced negotiation and step-by-step transaction management\n\nAt AVISION HOME REALTY INC., every listing gets flagship treatment.\n👇 DM 'FLAGSHIP' to learn how we market GTA homes.\n🏢 Avision Home Realty Inc., Brokerage\n#TorontoHomes #GTARealEstate #SellYourHome #LuxuryMarketing #AvisionHome"
+  },
+  {
+    "id": "ig_rec_149",
+    "setId": "set_buyer_value",
+    "routeId": "route_6",
+    "file": "ig_rec_149.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "buyer_value",
+    "title": "What Does a Great Buyer's Agent Actually Do? (5 Key Values)",
+    "topic": "Buyer Representation Value",
+    "style": "Instagram English Editorial",
+    "hook": "Opening doors is 5% of the job. Here's the 95% behind the scenes that protects your investment.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "❓ Ever heard someone say 'Buyers' agents just unlock doors'?\n\nHere's what a true GTA advisor is actually doing behind the scenes to protect your money:\n1️⃣ Deep comparable & neighbourhood trend analysis so you never overpay\n2️⃣ On-site red flag checks—structure, drainage, unpermitted renos & resale risk\n3️⃣ Reading seller motivation to craft a winning offer strategy\n4️⃣ Structuring protective clauses, inspections & financing conditions\n5️⃣ Guiding lawyers, appraisals & closing details cleanly to key day\n\nReal representation pays for itself many times over.\n👇 Save this post & DM 'BUYER' for our GTA Buyer's Guide.\n🏢 Avision Home Realty Inc., Brokerage\n#TorontoHomeBuyers #GTARealEstate #RealEstateAdvisor #BuyerAgent #AvisionHome"
+  },
+  {
+    "id": "ig_rec_82",
+    "setId": "set_visual_benchmark",
+    "routeId": "route_6",
+    "file": "ig_rec_82.jpg",
+    "lang": "English",
+    "platform": "instagram",
+    "platformLabel": "Instagram",
+    "isPrimary": true,
+    "variantGroup": "visual_benchmark",
+    "title": "Visual Benchmark: Magazine-Grade Marketing for Every Listing",
+    "topic": "Brokerage Visual Standard",
+    "style": "Instagram English Editorial",
+    "hook": "Even a 1-bedroom North York lease deserves luxury presentation—built right into our agent studio.",
+    "copyIdea": "Instagram English edition paired 1-to-1 with WeChat & Xiaohongshu versions.",
+    "adCopy": "🎨 Look what happens when even a 1-bedroom North York condo lease gets magazine-grade design.\n\nWhy do some listings blend into the feed while ours stop buyers and tenants immediately?\n✨ Signature Deep Navy & Champagne Gold visual identity\n✨ Clean 3-second hierarchy for floorplan, transit, and lifestyle highlights\n✨ Built directly into our in-house Agent Marketing Workspace—ready in minutes\n\nWhen every listing looks flagship, your personal brand climbs fast.\n👇 DM 'STUDIO' to see how Avision agents create campaigns like this in 3 minutes.\n🏢 Avision Home Realty Inc., Brokerage\n#RealEstateDesign #TorontoCondos #NorthYorkRealEstate #AgentBranding #AvisionHome"
+  },
+  {
+    "id": "wc_rec_153",
+    "setId": "set_myth04_campus",
+    "routeId": "route_1",
+    "file": "wc_rec_153.jpg",
+    "lang": "中文",
+    "platform": "wechat",
+    "platformLabel": "微信",
+    "isPrimary": true,
+    "variantGroup": "myth04_campus",
+    "title": "新手迷思 04：考安省地产牌，必须辞职去学校坐班吗？",
+    "topic": "考牌课程科普",
+    "style": "微信完整实景海报",
+    "hook": "别再被旧印象耽误几个月！Humber 课程支持灵活在线推进，在职也能稳步拿牌。",
+    "copyIdea": "微信朋友圈/公众号完整版，含 Avision 考牌规划与 1 对 1 咨询入口。",
+    "adCopy": "🤯 还有人以为考安省地产牌，必须先辞职天天去学校坐班吗？！\n\n千万别让这个过时的误区白白耽误你几个月！\n现在安省地产课程高度灵活：\n✅ 核心课程支持在线自主学习，上班族下班和周末就能稳步推进\n✅ 备考期间就能提前对接 AVISION HOME 实战团队，熟悉带看、市场与合规流程\n✅ 拿牌后直接接入 90 天首单落地陪跑 + AI 营销工作台，起步不迷茫！\n\n想了解安省考牌路线、时间规划及兼职起步方案？\n📞 欢迎预约 1 对 1 Coffee Chat：905-531-3388\n🏢 AVISION HOME REALTY INC., BROKERAGE | 1A-7100 Warden Ave, Markham\n#多伦多地产考牌 #安省地产经纪 #AvisionHome #多伦多转行"
+  },
+  {
+    "id": "wc_rec_154",
+    "setId": "set_real_numbers",
+    "routeId": "route_2",
+    "file": "wc_rec_154.jpg",
+    "lang": "中文",
+    "platform": "wechat",
+    "platformLabel": "微信",
+    "isPrimary": true,
+    "variantGroup": "real_numbers",
+    "title": "地产新人第一单：别只看表面，算清真实到手账！",
+    "topic": "抽成与实际到手算账",
+    "style": "微信完整人物海报",
+    "hook": "Real Numbers, Real Talk — 选对团队，才能算明白每一单的真实净留存。",
+    "copyIdea": "微信朋友圈/公众号完整版，与英文版 rec_154 1对1 对应。",
+    "adCopy": "📊 刚入行多伦多地产？别被华丽的宣传口号晃花眼，我们先聊聊第一单之后的【真实到手账】！\n\n很多公司招聘只展示漂亮的毛佣金数字，却闭口不提背后的固定月费、交易杂费、设计外包和获客成本。\n在 AVISION HOME，我们坚持 Real Numbers, Real Talk：\n✅ 透明拆解分成结构与各项费用，明明白白算账\n✅ 自带公司级 AI 营销与海报设计工作台，帮你省下大笔外包费\n✅ Founder & FRI Kenny Liu 亲自实战带教，助你把第一单变成稳定复购！\n\n选对平台，少走 3 年弯路。\n📞 欢迎预约 1 对 1 咨询：905-531-3388\n🏢 AVISION HOME REALTY INC., BROKERAGE | 1A-7100 Warden Ave, Markham\n#多伦多地产经纪 #AvisionHome #地产新人 #佣金算账"
+  },
+  {
+    "id": "wc_rec_e3_198",
+    "setId": "set_go_shadow",
+    "routeId": "route_4",
+    "file": "wc_rec_e3_198.jpg",
+    "lang": "中文",
+    "platform": "wechat",
+    "platformLabel": "微信",
+    "isPrimary": true,
+    "variantGroup": "go_shadow",
+    "title": "新人提速秘籍：别光刷视频了，去一线实战跟学 SHADOW！",
+    "topic": "实战跟学 Shadow 体系",
+    "style": "微信完整实景海报",
+    "hook": "真实成交现场的经验 > 纸上谈兵！跟学 Open House、验房、带看与交割全流程。",
+    "copyIdea": "微信朋友圈/公众号完整版，与英文版 rec_e3_198 1对1 对应。",
+    "adCopy": "🔥 别再只靠刷视频和背课本苦苦摸索了！多伦多地产新人提速最快的方法——去一线实战跟学 SHADOW！\n\n课本教不会你多方抢 Offer 夜晚的临场气场，也教不会你在客户面前如何自然化解疑虑。\n在 AVISION HOME，我们为新人开放真实一线 Shadow 实战跟学：\n✅ 跟学 Open House：直击资深经纪如何自然破冰、锁客跟进\n✅ 跟学带看与验房：现场学会看穿房屋隐患与谈判筹码\n✅ 跟学谈判与交割：手把手走完完整交易闭环，把专业变成肌肉记忆！\n\nShadow → Learn → Grow，让你的成长速度甩开同龄新人！\n📞 欢迎预约 1 对 1 Coffee Chat：905-531-3388\n🏢 AVISION HOME REALTY INC., BROKERAGE | 1A-7100 Warden Ave, Markham\n#AvisionHome #多伦多地产实战 #地产新人带教 #Shadow跟学"
   }
 ];
