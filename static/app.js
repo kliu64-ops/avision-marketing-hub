@@ -580,7 +580,15 @@ const DEFAULT_LISTINGS = [
     parking: "1",
     open_house_time: "By Appointment",
     highlights: "万锦 Commerce Valley (Hwy 7 / Leslie) 黄金地段，600-699 sqft (约 621 sqft) 朝北无遮挡\n1 卧 1 卫 + 1 地下车库车位，9 尺层高，方正实用户型带阳台与室内洗衣房\n开放式厨房配花岗岩台面及中岛，中央空调 + 天然气暖气，无地毯易打理\n紧邻 Hwy 404 & 407 及公共交通，近学校、公园、商场与餐厅（允许限制性宠物）",
-    photos: [],
+    photos: [
+      "assets/listings/n14267358/n14267358_1.jpg",
+      "assets/listings/n14267358/n14267358_2.jpg",
+      "assets/listings/n14267358/n14267358_3.jpg",
+      "assets/listings/n14267358/n14267358_4.jpg",
+      "assets/listings/n14267358/n14267358_5.jpg",
+      "assets/listings/n14267358/n14267358_6.jpg",
+      "assets/listings/n14267358/n14267358_7.jpg"
+    ],
     agent_id: 8
   }
 ];
@@ -11509,14 +11517,20 @@ function renderApp() {
     localStorage.setItem("avision_seed_nicole_v2", "1");
   }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
-  if (!localStorage.getItem("avision_seed_n14267358_v1")) {
+  if (!localStorage.getItem("avision_seed_n14267358_v2")) {
     const newMls = "N14267358";
     const defItem = DEFAULT_LISTINGS.find(x => x.mls_number === newMls);
-    if (defItem && !state.listings.some(x => (x.mls_number || "").toUpperCase() === newMls)) {
-      state.listings.unshift({ ...defItem });
+    if (defItem) {
+      const existing = state.listings.find(x => (x.mls_number || "").toUpperCase() === newMls);
+      if (existing) {
+        existing.photos = [...defItem.photos];
+        if (!existing.agent_id) existing.agent_id = defItem.agent_id;
+      } else {
+        state.listings.unshift({ ...defItem, photos: [...defItem.photos] });
+      }
       saveStore(STORAGE_LISTINGS_KEY, state.listings);
     }
-    localStorage.setItem("avision_seed_n14267358_v1", "1");
+    localStorage.setItem("avision_seed_n14267358_v2", "1");
   }
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
