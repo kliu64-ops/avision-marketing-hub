@@ -566,6 +566,22 @@ const DEFAULT_LISTINGS = [
     highlights: "列治文山 Crosby 名校学区独立平房 Bungalow 主层整租\n3 卧 1 卫配超长车道与单车库，步行 5 分钟可达 Bayview Secondary School\n近 GO Train、Viva 公交、购物中心及图书馆\nAvision Home Realty Inc. 成功出租案例",
     photos: ["../design_assets/Listing/437 Fernleigh Circle.png"],
     agent_id: null
+  },
+  {
+    id: 21,
+    mls_number: "N14267358",
+    address: "325 South Park Rd #901",
+    city: "万锦 Markham (Commerce Valley)",
+    price: "$2,300 / mo",
+    status: "FOR LEASE",
+    deal_type: "lease",
+    beds: "1",
+    baths: "1",
+    parking: "1",
+    open_house_time: "By Appointment",
+    highlights: "万锦 Commerce Valley (Hwy 7 / Leslie) 黄金地段，600-699 sqft (约 621 sqft) 朝北无遮挡\n1 卧 1 卫 + 1 地下车库车位，9 尺层高，方正实用户型带阳台与室内洗衣房\n开放式厨房配花岗岩台面及中岛，中央空调 + 天然气暖气，无地毯易打理\n紧邻 Hwy 404 & 407 及公共交通，近学校、公园、商场与餐厅（允许限制性宠物）",
+    photos: [],
+    agent_id: 8
   }
 ];
 
@@ -11493,6 +11509,15 @@ function renderApp() {
     localStorage.setItem("avision_seed_nicole_v2", "1");
   }
   state.listings = loadStore(STORAGE_LISTINGS_KEY, DEFAULT_LISTINGS);
+  if (!localStorage.getItem("avision_seed_n14267358_v1")) {
+    const newMls = "N14267358";
+    const defItem = DEFAULT_LISTINGS.find(x => x.mls_number === newMls);
+    if (defItem && !state.listings.some(x => (x.mls_number || "").toUpperCase() === newMls)) {
+      state.listings.unshift({ ...defItem });
+      saveStore(STORAGE_LISTINGS_KEY, state.listings);
+    }
+    localStorage.setItem("avision_seed_n14267358_v1", "1");
+  }
   state.savedAssets = loadStore(STORAGE_SAVED_KEY, []);
   if (state.agents[0]) state.selectedAgentId = state.agents[0].id;
   if (state.listings[0]) state.selectedListingId = state.listings[0].id;
